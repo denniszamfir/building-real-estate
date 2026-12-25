@@ -2,3 +2,6 @@ node_modules
 dist
 .DS_Store
 dist-local
+# cărți cu drepturi de autor: rămân doar local
+resurse/*
+!resurse/README.md
