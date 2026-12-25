@@ -216,7 +216,7 @@ const m: Module = {
           type: 'facts',
           title: 'Bani și cantități, orientativ',
           rows: [
-            { label: 'Radier complet', value: 'circa 400-600 lei/mp', note: 'O singură estimare de presă, din 2025, cu beton, armătură și hidroizolație. Cere ofertă actuală.' },
+            { label: 'Radier complet', value: 'circa 400-600 lei/mp', note: 'O singură estimare de presă, din 2025. Cu săpătură, izolație, regia firmei și TVA poate trece de 1.000 lei/mp. Cere ofertă actuală.' },
             { label: 'Autobetonieră', value: 'cam 6-9 mc pe cursă' },
             { label: 'Rezervă de beton', value: '5-10% peste calcul', note: 'Șanțurile nu sunt niciodată perfect drepte.' },
             { label: 'Surpriză frecventă', value: 'apa în săpătură', note: 'Pompele, drenajul și betonul special pot ridica mult costul.' },
