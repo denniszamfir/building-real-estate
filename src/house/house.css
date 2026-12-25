@@ -1,0 +1,6 @@
+/* etichete pe casă */
+.pins { position: absolute; inset: 0; overflow: hidden; pointer-events: none; } .pin { position: absolute; left: 0; top: 0; visibility: hidden; } .pin__dot { position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; border-radius: 50%; pointer-events: auto; background: radial-gradient(circle, var(--ember) 0 5px, #fff 5.5px 8.5px, rgba(255, 106, 36, .28) 9px 15px); transition: transform .25s var(--ease); } .pin__dot:hover, [data-open=true] .pin__dot { transform: scale(1.18); }
+.pin__line { position: absolute; left: 0; bottom: 14px; width: 1px; height: 44px; background: var(--ink); opacity: .55; }
+.pin__card { position: absolute; left: 0; bottom: 56px; width: max-content; max-width: 250px; padding: 9px 14px; border-radius: 16px; background: var(--card); color: var(--ink); box-shadow: var(--shadow); font-size: 14.5px; line-height: 1.4; } .pin__card b { font-weight: 500; white-space: nowrap; }
+.pin__card p { display: none; } [data-open=true] { z-index: 5; } [data-open=true] .pin__card { width: 250px; } [data-open=true] .pin__card p { display: block; margin-top: 4px; color: var(--ink-2); }
+.pin--left .pin__card { left: auto; right: 0; }
