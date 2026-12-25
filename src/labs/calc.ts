@@ -21,17 +21,17 @@ export interface WallMat {
 /** λ calibrat ca să dea exact U-urile din lecția „Peretele exterior, un sistem”. Prețuri: mijlocul intervalelor din biblioteca de materiale. */
 export const WALL_MATS: WallMat[] = [
   { id: 'caramida', name: 'Cărămidă cu goluri', short: 'Cărămidă cu goluri', kind: 'zid', texture: 'hollowbrick', lambda: 0.208, mu: 10, rho: 850, lei: 600, mm: 250, min: 100, max: 380, step: 10 },
-  { id: 'bca', name: 'BCA', short: 'BCA', kind: 'zid', texture: 'bca', lambda: 0.107, mu: 7, rho: 500, lei: 505, mm: 250, min: 100, max: 450, step: 10 },
-  { id: 'caramida-plina', name: 'Cărămidă plină, veche', short: 'Cărămidă plină', kind: 'zid', texture: 'brick', lambda: 0.8, mu: 10, rho: 1800, lei: 950, mm: 250, min: 120, max: 510, step: 10 },
+  { id: 'bca', name: 'BCA', short: 'BCA', kind: 'zid', texture: 'bca', lambda: 0.107, mu: 7, rho: 500, lei: 585, mm: 250, min: 100, max: 450, step: 10 },
+  { id: 'caramida-plina', name: 'Cărămidă plină, veche', short: 'Cărămidă plină', kind: 'zid', texture: 'brick', lambda: 0.8, mu: 10, rho: 1800, lei: 1600, mm: 250, min: 120, max: 510, step: 10 },
   { id: 'beton', name: 'Beton armat', short: 'Beton armat', kind: 'zid', texture: 'reinforced', lambda: 1.74, mu: 100, rho: 2500, lei: 950, mm: 200, min: 100, max: 300, step: 10 },
-  { id: 'clt', name: 'Panou de lemn masiv', short: 'Lemn masiv', kind: 'zid', texture: 'clt', lambda: 0.13, mu: 50, rho: 480, lei: 3400, mm: 100, min: 60, max: 240, step: 10 },
+  { id: 'clt', name: 'Panou de lemn masiv', short: 'Lemn masiv', kind: 'zid', texture: 'clt', lambda: 0.13, mu: 50, rho: 480, lei: 4750, mm: 100, min: 60, max: 240, step: 10 },
   { id: 'montanti', name: 'Montanți de lemn cu vată', short: 'Montanți cu vată', kind: 'zid', texture: 'mineralwool', lambda: 0.045, mu: 2, rho: 90, lei: 450, mm: 160, min: 80, max: 300, step: 10 },
-  { id: 'eps', name: 'Polistiren EPS', short: 'EPS', kind: 'izolatie', texture: 'eps', lambda: 0.037, mu: 30, rho: 16, lei: 340, mm: 100, min: 20, max: 300, step: 10 },
+  { id: 'eps', name: 'Polistiren EPS', short: 'EPS', kind: 'izolatie', texture: 'eps', lambda: 0.038, mu: 30, rho: 16, lei: 340, mm: 100, min: 20, max: 300, step: 10 },
   { id: 'vata', name: 'Vată bazaltică', short: 'Vată bazaltică', kind: 'izolatie', texture: 'mineralwool', lambda: 0.036, mu: 1, rho: 110, lei: 730, mm: 100, min: 20, max: 300, step: 10 },
   { id: 'xps', name: 'Polistiren XPS', short: 'XPS', kind: 'izolatie', texture: 'xps', lambda: 0.035, mu: 100, rho: 33, lei: 670, mm: 100, min: 20, max: 200, step: 10 },
   { id: 'pir', name: 'Placă PIR', short: 'PIR', kind: 'izolatie', texture: 'pur', lambda: 0.023, mu: 60, rho: 32, lei: 1300, mm: 80, min: 20, max: 200, step: 10 },
   { id: 'fibra', name: 'Fibră de lemn', short: 'Fibră de lemn', kind: 'izolatie', texture: 'wood', lambda: 0.038, mu: 5, rho: 140, lei: 1300, mm: 100, min: 20, max: 240, step: 10 },
-  { id: 'osb', name: 'Placă OSB', short: 'OSB', kind: 'placa', texture: 'osb', lambda: 0.13, mu: 150, rho: 620, lei: 3000, mm: 15, min: 9, max: 25, step: 1 },
+  { id: 'osb', name: 'Placă OSB', short: 'OSB', kind: 'placa', texture: 'osb', lambda: 0.13, mu: 150, rho: 620, lei: 2150, mm: 15, min: 9, max: 25, step: 1 },
   { id: 'gips', name: 'Gips-carton', short: 'Gips-carton', kind: 'placa', texture: 'gypsum', lambda: 0.25, mu: 10, rho: 720, lei: 1600, mm: 12.5, min: 9.5, max: 25, step: 0.5 },
   { id: 'deco', name: 'Tencuială decorativă cu plasă', short: 'Tencuială decorativă', kind: 'finisaj', texture: 'plaster', lambda: 0.8, mu: 18, rho: 1700, lei: 0, leiFix: 45, mm: 6, min: 3, max: 12, step: 1 },
   { id: 'ciment', name: 'Tencuială ciment-var', short: 'Tencuială ciment-var', kind: 'finisaj', texture: 'screed', lambda: 0.8, mu: 20, rho: 1800, lei: 1530, mm: 20, min: 5, max: 40, step: 1 },
@@ -54,7 +54,7 @@ export const layer = (mat: string, mm = wallMat(mat).mm): WallLayer => ({ key: k
 export const presetLayers = (id: string) => WALL_PRESETS.find(p => p.id === id)!.layers.map(([m, mm]) => layer(m, mm))
 
 export const RSI = 0.13, RSE = 0.04, T_IN = 20, RH_IN = 0.5, RH_OUT = 0.8
-/** Reperele din lecții: Mc 001-2022 cere cel mult 0,25; ținta uzuală pentru o casă nouă e 0,20. */
+/** Reperele din lecții: Mc 001-2022 recomandă cel mult 0,25; ținta uzuală pentru o casă nouă e 0,20. */
 export const U_LIMIT = 0.25, U_TARGET = 0.2
 
 export const pSat = (t: number) => 611 * Math.exp(t >= 0 ? (17.27 * t) / (237.7 + t) : (21.875 * t) / (265.5 + t))
@@ -137,15 +137,15 @@ export const SHORT: Record<string, string> = { 'centrala-gaz-condensatie': 'Gaz 
 export const ART: Record<string, string> = { 'centrala-gaz-condensatie': 'centrala pe gaz', 'pompa-caldura-aer-apa': 'pompa aer-apă', 'pompa-caldura-sol-apa': 'pompa sol-apă', 'centrala-peleti': 'centrala pe peleți', 'centrala-lemne': 'centrala pe lemne', 'centrala-electrica': 'centrala electrică', 'aer-conditionat-inverter': 'aerul condiționat' }
 
 export interface HeatInput { m2: number; need: number; floor: boolean; prices: Record<Fuel, number>; distribution: boolean; replace: boolean }
-/** W/m² la ger pentru un consum anual dat; repere din lecția despre necesar: 35 nZEB, 45 anii 2000, 120 neizolată. */
+/** W/m² la ger pentru un consum anual dat; repere din lecția despre necesar: 35 nZEB, 60 anii 2000, 120 neizolată. */
 export const wattsPerM2 = (need: number) => {
-  const p = [[15, 18], [50, 35], [100, 45], [250, 120]]
+  const p = [[15, 18], [50, 35], [100, 60], [250, 120]]
   for (let i = 1; i < p.length; i++) if (need <= p[i][0] || i === p.length - 1) { const [a, b] = [p[i - 1], p[i]]; return a[1] + ((need - a[0]) * (b[1] - a[1])) / (b[0] - a[0]) }
   return 0
 }
 /** energie.json dă randamentul cu apă la 35 °C; la radiatoare cu apă la 50 °C pompele pierd cam o cincime. */
 export const efficiency = (s: Sistem, floor: boolean) => floor ? s.randament : s.id === 'pompa-caldura-aer-apa' ? 3.1 : s.id === 'pompa-caldura-sol-apa' ? 3.7 : s.randament
-export const DISTRIB = { floor: 155, rad: 120 } // lei/m²
+export const DISTRIB = { floor: 195, rad: 120 } // lei/m²: mijlocul intervalului din lecție; radiatoarele sunt estimare
 export interface HeatRow { s: Sistem; id: string; eff: number; perKwh: number; fuelYear: number; year: number; device: number; invest: number; line: number[]; swaps: number[] }
 export const YEARS = 20
 export function heating(i: HeatInput): { kwh: number; kw: number; rows: HeatRow[] } {
@@ -223,7 +223,7 @@ export const MONO_KW = 11
 // ---------------------------------------------------------------- scurgere
 
 export type Pipe = 50 | 75 | 110
-/** min = panta minimă din lecție (cm/m); max = panta de la care pelicula de apă nu mai ridică solidele (regulă de meserie, 4-6 cm/m). */
+/** min = de unde începe zona bună din lecție (cm/m), peste minimul din I9; max = panta de la care pelicula de apă nu mai ridică solidele (regulă de meserie, 4-6 cm/m). */
 export const PIPES: Record<Pipe, { inner: number; q: number; min: number; max: number; use: string }> = {
   50: { inner: 46, q: 0.58, min: 3, max: 6, use: 'lavoar, duș, mașină de spălat' },
   75: { inner: 71, q: 0.8, min: 2.5, max: 5, use: 'mai multe obiecte pe aceeași țeavă' },
@@ -276,7 +276,7 @@ export function mix(vol: number, clasa: Clasa, apa: number, lossPct: number, sac
 }
 export type Order = 'galeata' | 'malaxor' | 'statie'
 export const orderAdvice = (total: number): Order => total <= 0.3 ? 'galeata' : total <= 1 ? 'malaxor' : 'statie'
-export const TRUCK = 7 // m³, mijlocul intervalului 6-8 din lecție
+export const TRUCK = 7.5 // m³, mijlocul intervalului 6-9 din lecție
 
 // ---------------------------------------------------------------- camera (cm)
 

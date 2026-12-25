@@ -16,7 +16,7 @@ const ALL: Record<HouseLayer, Phase> = {
   sanitare: { layer: 'sanitare', name: 'Sanitare', weeks: 2, module: 'sanitare', line: 'Apa rece și caldă vin sub presiune, scurgerea pleacă doar prin pantă. De aici pornește poziția băilor.' },
   incalzire: { layer: 'incalzire', name: 'Încălzire', weeks: 3, module: 'incalzire', line: 'Sursa face căldura, distribuția o duce în camere. Cu cât apa din instalație e mai rece, cu atât plătești mai puțin.' },
   ventilatie: { layer: 'ventilatie', name: 'Ventilație', weeks: 1, module: 'incalzire', line: 'O casă etanșă trebuie aerisită controlat. Recuperatorul păstrează căldura aerului care iese.' },
-  finisaje: { layer: 'finisaje', name: 'Finisaje', weeks: 8, module: 'finisaje', line: 'Tencuială, șapă, gresie, glet, vopsea, parchet. Ordinea și timpii de uscare fac diferența.' },
+  finisaje: { layer: 'finisaje', name: 'Finisaje', weeks: 13, module: 'finisaje', line: 'Tencuială, șapă, gresie, glet, vopsea, parchet. Ordinea și timpii de uscare fac diferența.' },
   mobilier: { layer: 'mobilier', name: 'Interior', weeks: 3, module: 'interior', line: 'Mobilă, lumină, textile. Un plan bun de mobilare s-a făcut deja în faza de proiect.' },
 }
 

@@ -1,7 +1,7 @@
 import type { HouseParams } from './params.ts'
 import { area, makePlan, STOREY, type Plan } from './plan.ts'
 
-export const LAMBDA = { caramida: 0.2, bca: 0.105, lemn: 0.05, eps: 0.038, vata: 0.036, fibra: 0.039 }
+export const LAMBDA = { caramida: 0.2, bca: 0.105, lemn: 0.05, eps: 0.038, vata: 0.036, fibra: 0.038 }
 export const WALL_T = { caramida: 0.25, bca: 0.25, lemn: 0.16 }
 
 export interface Loss { id: 'pereti' | 'acoperis' | 'pardoseala' | 'ferestre' | 'aer'; label: string; wPerK: number }
@@ -50,12 +50,12 @@ export function estimate(p: HouseParams, plan: Plan = makePlan(p)): Estimate {
     { layer: 'structura', label: 'Stâlpișori, centuri, scară', lei: footprint * p.floors * (p.wall === 'lemn' ? 190 : 270) },
     { layer: 'plansee', label: 'Planșee', lei: footprint * (p.floors === 2 ? 1 : 0.55) * 430 },
     { layer: 'acoperis', label: 'Acoperiș', lei: roofArea * { 'doua-ape': 480, 'patru-ape': 560, 'o-apa': 440, terasa: 620 }[p.roof] },
-    { layer: 'ferestre', label: 'Ferestre și uși exterioare', lei: windowArea * 1500 + 6000 },
+    { layer: 'ferestre', label: 'Ferestre și uși exterioare', lei: windowArea * 1100 + 5000 },
     { layer: 'izolatie', label: 'Termoizolație și fațadă', lei: wallArea * (170 + p.insulationCm * { eps: 5, vata: 8, fibra: 12 }[p.insulation] + { alb: 0, grafit: 10, lemn: 260, caramida: 220 }[p.facade]) },
     { layer: 'electric', label: 'Instalație electrică', lei: usable * 290 },
     { layer: 'sanitare', label: 'Instalații sanitare', lei: 9000 + usable * 190 },
-    { layer: 'incalzire', label: 'Încălzire', lei: { pompa: 48000, gaz: 19000, peleti: 27000, electric: 9000 }[p.heating] + usable * (p.floorHeating ? 170 : 120) },
-    ...(p.ventilation ? [{ layer: 'ventilatie', label: 'Ventilație cu recuperare', lei: 14000 + usable * 95 }] : []),
+    { layer: 'incalzire', label: 'Încălzire', lei: { pompa: 26000, gaz: 11000, peleti: 16500, electric: 6000 }[p.heating] + usable * (p.floorHeating ? 170 : 120) },
+    ...(p.ventilation ? [{ layer: 'ventilatie', label: 'Ventilație cu recuperare', lei: 5000 + usable * 60 }] : []),
     { layer: 'finisaje', label: 'Finisaje interioare', lei: usable * 1150 },
     { layer: 'mobilier', label: 'Mobilier și corpuri de iluminat', lei: usable * 750 },
   ]

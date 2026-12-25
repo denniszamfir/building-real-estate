@@ -510,7 +510,7 @@ function makePins(p: HouseParams, plan: Plan, g: { ox: number; oz: number; hx: n
     { layer: 'sanitare', at: [hx * 0.5, -0.88, -hz - 1.4], title: 'Scurgerea în pantă', text: 'În jur de 2 cm la fiecare metru. Apa trebuie să ducă totul cu ea.' },
     { layer: 'incalzire', at: [lx, 0.05, lz + 0.4], title: p.floorHeating ? 'Serpentina din pardoseală' : 'Radiator sub fereastră', text: p.floorHeating ? 'Suprafață mare, apă la doar 30-35 °C. Exact ce îi place unei pompe de căldură.' : 'Căldura care urcă oprește curentul rece de la geam.' },
     { layer: 'incalzire', at: [X(tech.x1) - 0.45, 1.7, Z(tech.z1) - 0.55], title: 'Boilerul', text: 'Rezerva de apă caldă. Camera tehnică aproape de băi înseamnă apă caldă repede.' },
-    { layer: 'finisaje', at: [lx, 0.05, lz], title: 'Șapă, apoi pardoseală', text: 'Șapa trebuie să se usuce câteva săptămâni înainte de parchet. Graba aici umflă lemnul.' },
+    { layer: 'finisaje', at: [lx, 0.05, lz], title: 'Șapă, apoi pardoseală', text: 'Șapa trebuie să se usuce 6-12 săptămâni înainte de parchet. Graba aici umflă lemnul.' },
     { layer: 'finisaje', at: [bx, 0.6, tz], title: 'Zona umedă', text: 'Sub gresie stă o hidroizolație. Gresia și chitul nu țin apa.' },
     { layer: 'mobilier', at: [lx - 0.6, 0.8, lz], title: 'Locul de trecere', text: 'Lasă cam 90 cm pe traseele principale. Mobila se decide odată cu prizele, nu după.' },
   ]

@@ -7,7 +7,7 @@ const r2 = (v: number) => Math.round(v * 100) / 100
 describe('perete', () => {
   it('dă exact U-urile din lecții', () => {
     const cu = (mm: number) => r2(w([['deco', 6], ...(mm ? [['eps', mm] as [string, number]] : []), ['caramida', 250], ['interior', 15]]).u)
-    expect([0, 50, 100, 150, 200].map(cu)).toEqual([0.71, 0.36, 0.24, 0.18, 0.15])
+    expect([0, 50, 100, 150, 200].map(cu)).toEqual([0.71, 0.37, 0.25, 0.19, 0.15])
     expect(r2(w([['deco', 6], ['bca', 250], ['interior', 15]]).u)).toBe(0.39)
   })
   it('punctul de rouă și pragul de mucegai sunt cele din lecția despre condens', () => { expect(DEW_ROOM).toBeCloseTo(9.3, 1); expect(MOULD_LIMIT).toBeCloseTo(12.6, 1) })

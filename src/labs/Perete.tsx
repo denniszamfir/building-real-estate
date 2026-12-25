@@ -64,8 +64,8 @@ function explain(layers: WallLayer[], r: WallResult): { tone: Tone; title: strin
   }
   if (r.tSurf < MOULD_LIMIT + 0.05) return { tone: 'pericol', title: `Fața interioară are doar ${deg(r.tSurf)}.`, text: `Sub ${deg(MOULD_LIMIT)} aerul de lângă perete trece de 80% umiditate și apare mucegaiul, întâi în colțuri și după dulapuri. Peretele trebuie încălzit, adică izolat.` }
   const dew = r.dewAt ? ` Punctul de rouă cade în stratul de ${name(r.dewAt.layer)}, ${kind(r.dewAt.layer) === 'izolatie' ? 'unde ajung puțini vapori, deci peretele rămâne uscat' : 'dar vaporii ies mai repede decât se adună'}.` : ' Nicăieri în perete nu e destul de rece ca să se facă apă.'
-  if (r.u > U_LIMIT + 0.005) return { tone: 'atentie', title: ins < 0 ? 'Uscat, dar pierde multă căldură.' : 'Aproape, dar mai trebuie izolație.', text: `La U ${num(r.u, 2)} prin 100 m² pleacă ${num(r.u * 100 * 30)} W când afară sunt -10 °C. Casa nouă cere cel mult ${num(U_LIMIT, 2)}.${dew}` }
-  return { tone: 'bun', title: r.u <= U_TARGET + 0.0049 ? 'Perete bun pentru o casă nouă.' : 'Trece de cerința minimă.', text: `${inside ? 'Bariera oprește vaporii înainte să ajungă la frig.' : core >= 0 && ins >= 0 ? cold(r.points.filter(p => p.layer === core)[0].t) : 'Un singur material face toată treaba, de aceea e atât de gros.'}${dew}` }
+  if (r.u > U_LIMIT + 0.005) return { tone: 'atentie', title: ins < 0 ? 'Uscat, dar pierde multă căldură.' : 'Aproape, dar mai trebuie izolație.', text: `La U ${num(r.u, 2)} prin 100 m² pleacă ${num(r.u * 100 * 30)} W când afară sunt -10 °C. La casa nouă se recomandă cel mult ${num(U_LIMIT, 2)}.${dew}` }
+  return { tone: 'bun', title: r.u <= U_TARGET + 0.0049 ? 'Perete bun pentru o casă nouă.' : 'Se încadrează în valoarea recomandată.', text: `${inside ? 'Bariera oprește vaporii înainte să ajungă la frig.' : core >= 0 && ins >= 0 ? cold(r.points.filter(p => p.layer === core)[0].t) : 'Un singur material face toată treaba, de aceea e atât de gros.'}${dew}` }
 }
 
 const KINDS: { kind: MatKind; label: string }[] = [{ kind: 'zid', label: 'Zid și structură' }, { kind: 'izolatie', label: 'Izolație' }, { kind: 'placa', label: 'Plăci' }, { kind: 'finisaj', label: 'Tencuieli' }, { kind: 'folie', label: 'Folii' }]
@@ -95,8 +95,8 @@ export default function Perete({ compact }: { compact?: boolean }) {
       <Say {...say} />
       <div className="lab-perete__nums">
         <div className="lab-u">
-          <div className="lab-u__head"><Big value={res.u} dec={2} unit="W/m²K" /><Tag tone={res.u <= U_TARGET + 0.0049 ? 'bun' : res.u <= U_LIMIT + 0.0049 ? 'info' : 'atentie'}>{res.u <= U_TARGET + 0.0049 ? 'ținta casei noi' : res.u <= U_LIMIT + 0.0049 ? 'sub limită' : 'peste limita de 0,25'}</Tag></div>
-          <div className="lab-u__scale" role="img" aria-label={`U ${num(res.u, 2)}. Ținta e 0,20, limita 0,25.`}><i style={{ width: uPos(res.u) }} /><s style={{ left: uPos(U_TARGET) }}><small>0,20 țintă</small></s><s style={{ left: uPos(U_LIMIT) }}><small className="is-r">0,25 limită</small></s></div>
+          <div className="lab-u__head"><Big value={res.u} dec={2} unit="W/m²K" /><Tag tone={res.u <= U_TARGET + 0.0049 ? 'bun' : res.u <= U_LIMIT + 0.0049 ? 'info' : 'atentie'}>{res.u <= U_TARGET + 0.0049 ? 'ținta casei noi' : res.u <= U_LIMIT + 0.0049 ? 'în valoarea recomandată' : 'peste 0,25 recomandat'}</Tag></div>
+          <div className="lab-u__scale" role="img" aria-label={`U ${num(res.u, 2)}. Ținta e 0,20, valoarea recomandată e cel mult 0,25.`}><i style={{ width: uPos(res.u) }} /><s style={{ left: uPos(U_TARGET) }}><small>0,20 țintă</small></s><s style={{ left: uPos(U_LIMIT) }}><small className="is-r">0,25 maxim</small></s></div>
         </div>
         <Stat label="Grosime" value={res.mm / 10} dec={1} unit="cm" />
         <Stat label="Materiale" value={res.lei} unit="lei/m²" />

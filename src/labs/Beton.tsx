@@ -70,7 +70,7 @@ function explain(vol: number, clasa: Clasa, apa: number, m: ReturnType<typeof mi
   const o = orderAdvice(m.total)
   if (o === 'galeata') return { tone: 'bun', title: 'Merge cu saci.', text: `Sub 0,3 m³ amesteci singur, la betonieră mică sau în cuvă. Măsoară apa cu găleata: ${num(m.wc * sac, 1)} litri la fiecare sac de ${sac} kg de ciment.` }
   if (o === 'malaxor') return { tone: 'info', title: 'Merge cu saci, dar e o zi de muncă.', text: `Ai de mutat ${num(m.kg / 1000, 1)} tone cu lopata și trebuie turnat fără pauze. Pentru stâlpi și grinzi comandă la stație: fiecare șarjă făcută pe loc iese altfel.` }
-  return { tone: 'bun', title: 'Comandă autobetonieră.', text: `Sunt ${num(m.total, 1)} m³, adică ${num(m.kg / 1000)} tone de amestecat. O mașină aduce 6‑8 m³ gata făcuți, cu aceeași rețetă de la primul la ultimul litru, și primești hârtie pentru clasa ${clasa}.` }
+  return { tone: 'bun', title: 'Comandă autobetonieră.', text: `Sunt ${num(m.total, 1)} m³, adică ${num(m.kg / 1000)} tone de amestecat. O mașină aduce 6‑9 m³ gata făcuți, cu aceeași rețetă de la primul la ultimul litru, și primești hârtie pentru clasa ${clasa}.` }
 }
 const SHAPES: { value: Shape; label: string }[] = [{ value: 'talpa', label: 'Talpă continuă' }, { value: 'placa', label: 'Placă' }, { value: 'stalp', label: 'Stâlpi' }]
 const RANGE: Record<Shape, { l: [string, number, number, number]; w: [string, number, number, number]; h: [string, number, number, number] }> = {
