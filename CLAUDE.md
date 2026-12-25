@@ -1,0 +1,24 @@
+# Temelie
+
+Platformă web în română, doar pentru desktop, care generează case 3D și învață un începător cum se construiește o casă. Cu utilizatorul se vorbește în română. Citește `STADIU.md` înainte să începi: spune ce e gata, ce e în lucru și pe ce ramură.
+
+## Comenzi
+`npm install`, `npm run dev`. Înainte de orice commit: `npx tsc --noEmit`, `npm test`, `npm run check:content`, `npm run build`. `npm run build:local` face `Temelie.html`, care se deschide cu dublu clic.
+
+## Unde e fiecare lucru
+- `src/content/`: lecții (`modules/`), materiale, comparații, `energie.json`; contractul e în `types.ts`
+- `src/engine/`: generatorul, planul, costurile. `src/house/`: casa 3D și planul cotat
+- `src/labs/`: laboratoarele. `src/pages/`, `src/ui/`: paginile și exercițiile
+- `src/lib/textures.ts`, `src/pages/materiale/looks.ts`: imaginile materialelor
+
+## Reguli
+- Progresul salvat (`temelie.v1` în localStorage) ține de id-ul lecției și poziția pasului. Nu schimba id-uri, ordinea, numărul sau tipul pașilor.
+- Textele: diacritice corecte, propoziții scurte, fără linii lungi, fără săgeți, fără emoji. Orice cifră, lege sau preț are sursă reală în `sources` sau e spusă ca estimare.
+- Costurile din `src/engine/estimate.ts` și valorile din laboratoare trebuie să spună același lucru ca lecțiile.
+- Design: gri de studio, panouri de sticlă, cifre mari subțiri, galben pentru selecție, portocaliu ca accent, raze X pe fundal închis.
+- Imagini: doar cu licență liberă, salvate în proiect, cu autorul și licența notate. Pinterest și Dribbble sunt inspirație, nu surse de fișiere. Din cărți se iau idei, nu text.
+- `three` rămâne sub 0.188, cerut de postprocessing.
+- Fără documentație lungă.
+
+## Mai multe conversații în paralel
+Fiecare conversație lucrează pe ramura ei și atinge doar aria ei. Fișierele comune (`types.ts`, `package.json`, `src/ui/kit.tsx`) se schimbă doar dacă e nevoie, în commituri mici. La final actualizează rândul ei din `STADIU.md`.

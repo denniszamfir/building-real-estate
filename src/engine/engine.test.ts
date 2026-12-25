@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest'
+import { LIMITS, normalize, randomHouse, type HouseParams } from './params.ts'
+import { area, makePlan } from './plan.ts'
+import { estimate, uValue } from './estimate.ts'
+
+const many: HouseParams[] = Array.from({ length: 400 }, (_, i) => randomHouse(i + 1))
+for (const floors of [1, 2] as const) for (const w of LIMITS.width(floors)) for (const depth of LIMITS.depth) many.push(normalize({ ...many[0], floors, width: w, depth }))
+
+describe('planul generat', () => {
+  it('camerele acoperă exact fiecare nivel, fără suprapuneri', () => {
+    for (const p of many) {
+      const pl = makePlan(p)
+      for (let l = 0; l < p.floors; l++) {
+        const rs = pl.rooms.filter(r => r.level === l)
+        expect(rs.reduce((s, r) => s + area(r), 0)).toBeCloseTo(p.width * p.depth, 4)
+        for (const r of rs) { expect(r.x1 - r.x0, `${p.width} ${r.name}`).toBeGreaterThan(1.4); expect(r.z1 - r.z0).toBeGreaterThan(1.2) }
+        for (const r of rs.filter(r => r.kind === 'dormitor')) expect(area(r), `${p.width}x${p.depth} ${r.name}`).toBeGreaterThan(7.9)
+      }
+    }
+  })
+  it('se ajunge în fiecare cameră din hol', () => {
+    for (const p of many) {
+      const pl = makePlan(p)
+      for (let l = 0; l < p.floors; l++) {
+        const rs = pl.rooms.filter(r => r.level === l), seen = new Set([rs.find(r => r.kind === 'hol')!.id])
+        for (let k = 0; k < 9; k++) for (const w of pl.inner) if (w.opening) { const [a, b] = w.rooms; if (seen.has(a)) seen.add(b); if (seen.has(b)) seen.add(a) }
+        expect(rs.filter(r => !seen.has(r.id)).map(r => `${p.floors}/${p.width}x${p.depth} ${r.name}`)).toEqual([])
+      }
+    }
+  })
+  it('golurile încap în pereți și nu se suprapun; camerele de stat au fereastră', () => {
+    for (const p of many) {
+      const pl = makePlan(p)
+      for (const o of pl.outer) o.openings.forEach((g, i) => {
+        expect(g.at).toBeGreaterThan(0.1); expect(g.at + g.width).toBeLessThan(o.length - 0.1)
+        if (i) expect(g.at).toBeGreaterThan(o.openings[i - 1].at + o.openings[i - 1].width)
+      })
+      for (const w of pl.inner) if (w.opening) { expect(w.opening.at).toBeGreaterThanOrEqual(w.from); expect(w.opening.at + w.opening.width).toBeLessThanOrEqual(w.to + 1e-6) }
+      const lit = new Set(pl.outer.flatMap(o => o.openings.map(g => g.room)))
+      for (const r of pl.rooms) if (['living', 'dormitor', 'birou', 'bucatarie'].includes(r.kind)) expect(lit.has(r.id), `${p.floors}/${p.width} ${r.name}`).toBe(true)
+    }
+  })
+})
+
+describe('estimarea', () => {
+  it('U pentru 25 cm cărămidă și 15 cm vată e în jur de 0,17', () => expect(uValue([{ m: 0.25, lambda: 0.17 }, { m: 0.15, lambda: 0.036 }])).toBeCloseTo(0.174, 2))
+  it('dă valori plauzibile pe toată plaja', () => {
+    for (const p of many) {
+      const e = estimate(p)
+      expect(e.kwhPerM2, JSON.stringify(p)).toBeGreaterThan(5); expect(e.kwhPerM2).toBeLessThan(140)
+      expect(e.perM2).toBeGreaterThan(4800); expect(e.perM2).toBeLessThan(11000)
+      expect(e.peakKw).toBeGreaterThan(2); expect(e.peakKw).toBeLessThan(16)
+    }
+  })
+  it('izolația mai groasă scade consumul și crește costul', () => {
+    const p = many[0], a = estimate({ ...p, insulationCm: 10 }), b = estimate({ ...p, insulationCm: 20 })
+    expect(b.kwhYear).toBeLessThan(a.kwhYear); expect(b.total).toBeGreaterThan(a.total)
+  })
+})

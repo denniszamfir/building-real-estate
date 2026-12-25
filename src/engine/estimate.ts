@@ -1,0 +1,66 @@
+import type { HouseParams } from './params.ts'
+import { area, makePlan, STOREY, type Plan } from './plan.ts'
+
+export const LAMBDA = { caramida: 0.2, bca: 0.105, lemn: 0.05, eps: 0.038, vata: 0.036, fibra: 0.039 }
+export const WALL_T = { caramida: 0.25, bca: 0.25, lemn: 0.16 }
+
+export interface Loss { id: 'pereti' | 'acoperis' | 'pardoseala' | 'ferestre' | 'aer'; label: string; wPerK: number }
+export interface CostRow { layer: string; label: string; lei: number }
+export interface Estimate {
+  usable: number; built: number; footprint: number; volume: number; wallArea: number; windowArea: number; roofArea: number
+  uWall: number; losses: Loss[]; peakKw: number; kwhPerM2: number; kwhYear: number
+  costs: CostRow[]; total: number
+  /** la cheie, fără mobilier, pe metru pătrat construit */
+  perM2: number
+}
+
+/** U = 1 / (Rsi + suma d/lambda + Rse) */
+export const uValue = (layers: { m: number; lambda: number }[]) => 1 / (0.13 + 0.04 + layers.reduce((s, l) => s + l.m / l.lambda, 0))
+
+/** Grade-zile pentru București (C107), în K·zi/an. */
+export const DEGREE_DAYS = 3170
+const T_OUT = -15, T_IN = 20
+
+export function estimate(p: HouseParams, plan: Plan = makePlan(p)): Estimate {
+  const t = WALL_T[p.wall] + p.insulationCm / 100, W = p.width + 2 * t, D = p.depth + 2 * t
+  const footprint = W * D, built = footprint * p.floors + (p.annex === 'garaj' ? 24 : 0), usable = plan.rooms.reduce((s, r) => s + area(r), 0) * 0.95
+  const slope = p.roof === 'terasa' ? 1 : 1 / Math.cos((p.pitch * Math.PI) / 180), roofArea = (W + 0.8) * (D + 0.8) * slope
+  const gross = 2 * (W + D) * STOREY * p.floors, windowArea = plan.outer.flatMap(o => o.openings).reduce((s, o) => s + o.width * o.height, 0)
+  const wallArea = gross - windowArea, volume = usable * 2.7
+  const uWall = uValue([{ m: WALL_T[p.wall], lambda: LAMBDA[p.wall] }, { m: p.insulationCm / 100, lambda: LAMBDA[p.insulation] }, { m: 0.02, lambda: 0.7 }])
+  const uRoof = 0.14, uFloor = 0.25, uWin = 0.95, air = p.ventilation ? 0.17 : 0.6
+  const losses: Loss[] = [
+    { id: 'pereti', label: 'Pereți', wPerK: wallArea * uWall * 1.1 },
+    { id: 'ferestre', label: 'Ferestre', wPerK: windowArea * uWin },
+    { id: 'acoperis', label: 'Acoperiș', wPerK: footprint * uRoof },
+    { id: 'pardoseala', label: 'Pardoseală', wPerK: footprint * uFloor * 0.6 },
+    { id: 'aer', label: 'Aer schimbat', wPerK: 0.34 * air * volume },
+  ]
+  const H = losses.reduce((s, l) => s + l.wPerK, 0)
+  const south = plan.outer.filter(o => o.side === 'sud').flatMap(o => o.openings).reduce((s, o) => s + o.width * o.height, 0)
+  // aporturi: soare prin ferestre și căldura din casă, folosite parțial
+  const gains = (south * 260 + (windowArea - south) * 110) * 0.5 * 0.7 * 0.75 + usable * 15
+  const loss = 0.024 * DEGREE_DAYS * H, kwhYear = Math.max(loss * 0.2, loss - gains * 0.8)
+
+  // prețuri orientative, lei: cost direct cu manoperă, apoi regia și profitul constructorului (25%) și TVA (21%)
+  const c: CostRow[] = [
+    { layer: 'teren', label: 'Proiect, avize, organizare', lei: 45000 + usable * 90 },
+    { layer: 'fundatie', label: 'Fundație și placă pe sol', lei: footprint * 760 },
+    { layer: 'pereti', label: 'Pereți', lei: gross * { caramida: 270, bca: 235, lemn: 430 }[p.wall] + plan.inner.reduce((s, w) => s + (w.to - w.from), 0) * 2.7 * 150 },
+    { layer: 'structura', label: 'Stâlpișori, centuri, scară', lei: footprint * p.floors * (p.wall === 'lemn' ? 190 : 270) },
+    { layer: 'plansee', label: 'Planșee', lei: footprint * (p.floors === 2 ? 1 : 0.55) * 430 },
+    { layer: 'acoperis', label: 'Acoperiș', lei: roofArea * { 'doua-ape': 480, 'patru-ape': 560, 'o-apa': 440, terasa: 620 }[p.roof] },
+    { layer: 'ferestre', label: 'Ferestre și uși exterioare', lei: windowArea * 1500 + 6000 },
+    { layer: 'izolatie', label: 'Termoizolație și fațadă', lei: wallArea * (170 + p.insulationCm * { eps: 5, vata: 8, fibra: 12 }[p.insulation] + { alb: 0, grafit: 10, lemn: 260, caramida: 220 }[p.facade]) },
+    { layer: 'electric', label: 'Instalație electrică', lei: usable * 290 },
+    { layer: 'sanitare', label: 'Instalații sanitare', lei: 9000 + usable * 190 },
+    { layer: 'incalzire', label: 'Încălzire', lei: { pompa: 48000, gaz: 19000, peleti: 27000, electric: 9000 }[p.heating] + usable * (p.floorHeating ? 170 : 120) },
+    ...(p.ventilation ? [{ layer: 'ventilatie', label: 'Ventilație cu recuperare', lei: 14000 + usable * 95 }] : []),
+    { layer: 'finisaje', label: 'Finisaje interioare', lei: usable * 1150 },
+    { layer: 'mobilier', label: 'Mobilier și corpuri de iluminat', lei: usable * 750 },
+  ]
+  if (p.annex !== 'fara') c.find(x => x.layer === 'structura')!.lei += p.annex === 'garaj' ? 62000 : 21000
+  for (const x of c) if (x.layer !== 'teren' && x.layer !== 'mobilier') x.lei *= 1.25 * 1.21
+  const total = c.reduce((s, x) => s + x.lei, 0)
+  return { usable, built, footprint, volume, wallArea, windowArea, roofArea, uWall, losses, peakKw: (H * (T_IN - T_OUT)) / 1000, kwhPerM2: kwhYear / usable, kwhYear, costs: c, total, perM2: (total - c.at(-1)!.lei) / built }
+}

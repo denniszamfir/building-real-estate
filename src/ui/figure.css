@@ -1,0 +1,21 @@
+.layers { display: grid; gap: 14px; }
+.layers__ends { display: flex; justify-content: space-between; font-size: var(--t-s); color: var(--mute); }
+.layers__cut { display: flex; border-radius: var(--r-card); overflow: hidden; box-shadow: var(--shadow); }
+.layers__slab { flex: 1 1 0; border-radius: 0; min-width: 5px; min-height: 5px; } .layers__slab + .layers__slab { box-shadow: -1px 0 0 rgba(21, 24, 26, .5); }
+.layers--h .layers__cut { height: 230px; }
+.layers--v { grid-template-columns: minmax(120px, 34%) 1fr; column-gap: 24px; } .layers--v .layers__ends { grid-column: 1 / -1; } .layers--v .layers__list { display: flex; flex-direction: column; justify-content: center; } .layers--v .layers__cut { flex-direction: column; min-height: 300px; } .layers--v .layers__slab + .layers__slab { box-shadow: 0 -1px 0 rgba(21, 24, 26, .5); }
+.layers--v .layers__ends { flex-direction: column; gap: 2px; } .layers--v .layers__ends span::before { content: 'Sus: '; } .layers--v .layers__ends span + span::before { content: 'Jos: '; }
+.layers__list li { display: grid; grid-template-columns: 26px 1fr auto; gap: 12px; align-items: center; padding: 9px 0; font-size: 15px; } .layers__list li + li { border-top: 1px solid var(--line); }
+.layers__list b { font-weight: 500; display: block; } .layers__list .mute { display: block; }
+.layers__chip { width: 26px; height: 26px; border-radius: 9px; }
+.bars figcaption { font-size: var(--t-l); margin-bottom: 18px; }
+.bars li { display: grid; grid-template-columns: 1fr auto; gap: 5px 14px; padding: 9px 0; font-size: 15.5px; align-items: baseline; }
+.bars small { font-size: 13px; color: var(--mute); }
+.bars__val { font-weight: 500; }
+.bars__track { grid-column: 1 / -1; height: 16px; border-radius: 5px; background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 7px); }
+.bars__track i { display: block; height: 100%; border-radius: 5px; background: var(--ink); } .bars .is-best .bars__track i { background: var(--sun); }
+.bars > p { margin-top: 10px; }
+.seq li { display: grid; grid-template-columns: 44px 1fr; gap: 16px; position: relative; padding-bottom: 22px; } .seq li:last-child { padding-bottom: 0; }
+.seq li:not(:last-child)::before { content: ''; position: absolute; left: 21.5px; top: 44px; bottom: 0; width: 1px; background: repeating-linear-gradient(var(--ink) 0 3px, transparent 3px 8px); opacity: .5; }
+.seq__n { width: 44px; height: 44px; border-radius: 50%; background: var(--card); display: grid; place-items: center; font-size: 18px; font-weight: 300; }
+.seq b { font-weight: 500; display: block; padding-top: 9px; } .seq p { font-size: 15.5px; color: var(--ink-2); }

@@ -1,0 +1,13 @@
+.track { min-height: 100%; min-width: 1120px; background: var(--studio); padding: 100px 28px 40px; }
+.track__scene, .track__scene .scene { position: fixed; inset: 0; } .track__scene { min-width: 1120px; }
+.track__me { position: fixed; left: 28px; top: 92px; width: 400px; pointer-events: none; } .track__me p { margin-top: 10px; color: var(--ink-2); font-size: 18px; }
+.track__next { position: fixed; left: 28px; bottom: 28px; right: 660px; display: grid; grid-template-columns: auto 1fr auto; gap: 28px; align-items: center; padding: 22px 26px; } .track__next h2 { font-size: 20px; font-weight: 400; } .track__next .big { display: grid; gap: 6px; } .track__next .big__unit { margin: 0; font-size: 14px; } .track__acts { display: grid; gap: 8px; }
+.track__list { position: relative; margin-left: auto; width: 600px; display: grid; gap: 8px; }
+.mod { border-radius: 28px; background: var(--glass); backdrop-filter: blur(26px); transition: background .25s; } .mod.is-open { background: var(--card); box-shadow: var(--shadow); }
+.mod__head { width: 100%; display: grid; grid-template-columns: 38px 1fr auto 18px; gap: 14px; align-items: center; min-height: 66px; padding: 0 24px; border-radius: 28px; } .mod__head svg { transition: transform .25s var(--ease); } .is-open .mod__head svg { transform: rotate(180deg); } .mod__head:hover { background: var(--hover); } .is-open .mod__head:hover { background: none; }
+.mod__n { font-size: 26px; font-weight: 250; letter-spacing: -.04em; } .mod__title { font-size: 20px; }
+.mod__bar { display: flex; gap: 5px; } .mod__bar i { width: 20px; height: 7px; border-radius: 9px; background: var(--line); } .mod__bar .is-on { background: var(--ember); }
+.mod__body { padding: 0 12px 12px; } .mod__body > p { padding: 0 12px 12px 64px; color: var(--ink-2); font-size: 16px; }
+.mod__body a { display: grid; grid-template-columns: 28px 1fr auto; gap: 14px; align-items: center; min-height: 52px; padding: 6px 14px; margin-left: 2px; border-radius: 18px; text-decoration: none; line-height: 1.35; } .mod__body a:hover { background: var(--hover); } .mod__body .is-next { background: var(--sun); } .mod__body .is-next:hover { background: #ffd663; } .mod__body .is-next .mute { color: var(--ink); }
+.mod__dot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--line); } .mod__dot.is-on { background: var(--ink); color: #fff; box-shadow: none; } .is-next .mod__dot { box-shadow: none; background: var(--card); }
+.recap { display: flex; flex-direction: column; padding-bottom: 130px; } .recap__meta { width: min(100%, 860px); margin: 0 auto; display: flex; justify-content: space-between; gap: 20px; font-size: 15px; }

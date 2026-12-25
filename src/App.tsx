@@ -1,0 +1,26 @@
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { useRoute } from './lib/router.ts'
+import { Shell } from './ui/Shell.tsx'
+import Laborator from './pages/Laborator.tsx'
+import Materiale from './pages/Materiale.tsx'
+import Dictionar from './pages/Dictionar.tsx'
+
+const Casa = lazy(() => import('./pages/Casa.tsx')), Lectii = lazy(() => import('./pages/Lectii.tsx')), Lectie = lazy(() => import('./pages/Lectie.tsx')), Recapitulare = lazy(() => import('./pages/Recapitulare.tsx'))
+
+export function App() {
+  const r = useRoute(), [dark, setDark] = useState(false)
+  useEffect(() => { scrollTo(0, 0); if (r.page !== 'casa') setDark(false) }, [r.page, 'id' in r ? r.id : ''])
+  const page = (() => {
+    switch (r.page) {
+      case 'casa': return <Casa onDark={setDark} />
+      case 'lectii': return <Lectii />
+      case 'lectie': return <Lectie key={r.id} id={r.id} />
+      case 'recapitulare': return <Recapitulare />
+      case 'materiale': case 'material': case 'comparatii': case 'comparatie': return <Materiale />
+      case 'laborator': case 'lab': return <Laborator />
+      case 'dictionar': return <Dictionar />
+    }
+  })()
+  if (r.page === 'lectie') return <Suspense fallback={<div className="page" />}>{page}</Suspense>
+  return <Shell dark={dark}><Suspense fallback={<div className="page"><p className="wrap mute">Se încarcă...</p></div>}>{page}</Suspense></Shell>
+}

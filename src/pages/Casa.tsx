@@ -1,0 +1,148 @@
+import { ArrowCounterClockwise, BookOpen, Cube, DiceFive, House, Lightning, Pause, Play, Ruler, SquareSplitVertical } from '@phosphor-icons/react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import energie from '../content/energie.json'
+import { MODULES } from '../content/index.ts'
+import { estimate, LAMBDA, WALL_T } from '../engine/estimate.ts'
+import { LABELS, LIMITS, type Annex, type FacadeType, type HeatingType, type InsulationType, type InteriorStyle, type RoofType, type WallType } from '../engine/params.ts'
+import { phasesFor } from '../engine/phases.ts'
+import { makePlan } from '../engine/plan.ts'
+import HouseScene, { type View } from '../house/HouseScene.tsx'
+import { viewFor } from '../house/view.ts'
+import { INTERIORS } from '../house/materials.ts'
+import { Plan2D } from '../house/Plan2D.tsx'
+import { href } from '../lib/router.ts'
+import { useStore } from '../lib/store.ts'
+import { Big, Button, IconButton, LinkButton, num, Pills, Slider, Swatch, Switch, Thermal } from '../ui/kit.tsx'
+import './casa.css'
+
+type Mode = View | 'plan'
+const VIEWS: { value: Mode; label: string; icon: typeof House }[] = [
+  { value: 'exterior', label: 'Exterior', icon: House }, { value: 'sectiune', label: 'Secțiune', icon: SquareSplitVertical }, { value: 'interior', label: 'Interior', icon: Cube },
+  { value: 'raze', label: 'Raze X', icon: Lightning }, { value: 'plan', label: 'Plan cotat', icon: Ruler },
+]
+const TABS = ['Formă', 'Pereți', 'Energie', 'Interior'] as const
+const opts = <T extends string>(l: Record<T, string>) => (Object.keys(l) as T[]).map(value => ({ value, label: l[value] }))
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+/** Sistemele din energie.json, după id. */
+const SYSTEM_ID: Record<HeatingType, RegExp> = { pompa: /aer-apa/, gaz: /gaz/, peleti: /peleti/, electric: /electric/ }
+
+export default function Casa({ onDark }: { onDark: (d: boolean) => void }) {
+  const { params: p, set, generate, back, past } = useStore()
+  const phases = useMemo(() => phasesFor(p), [p.wall, p.ventilation]), last = phases.length - 1
+  const intro = useRef(!reduced() && !sessionStorage.getItem('intro')).current
+  const [step, setStep] = useState(intro ? 0 : last), [playing, setPlaying] = useState(intro), [explain, setExplain] = useState(false)
+  const [mode, setMode] = useState<Mode>('exterior'), [cutAt, setCut] = useState(0.5), [level, setLevel] = useState(0), [tab, setTab] = useState<(typeof TABS)[number]>('Formă')
+  const at = Math.min(step, last), phase = phases[at], lv = Math.min(level, p.floors - 1), dark = mode === 'raze'
+  const plan = useMemo(() => makePlan(p), [p]), e = useMemo(() => estimate(p, plan), [p, plan])
+
+  useEffect(() => { onDark(dark) }, [dark, onDark])
+  useEffect(() => {
+    if (!playing) return
+    if (at >= last) { const t = setTimeout(() => { setPlaying(false); setMode('exterior'); setExplain(false); try { sessionStorage.setItem('intro', '1') } catch { /* fără stocare */ } }, explain ? 2200 : 500); return () => clearTimeout(t) }
+    // intro-ul trece repede peste etape; „Construiește” se oprește la fiecare
+    const t = setTimeout(() => { const n = at + 1; setStep(n); if (explain) setMode(viewFor(phases[n].layer)) }, explain ? 3400 : 430)
+    return () => clearTimeout(t)
+  }, [playing, at, last, explain, phases])
+  const pick = (i: number) => { setPlaying(false); setExplain(true); setStep(i); setMode(viewFor(phases[i].layer)) }
+  const play = () => { if (playing) return setPlaying(false); setExplain(true); if (at >= last) { setStep(0); setMode('exterior') } setPlaying(true) }
+
+  const sys = energie.sisteme.find(s => SYSTEM_ID[p.heating].test(s.id) && !/sol/.test(s.id))
+  const perKwh = sys ? sys.leiPeKwhIntrat / (p.heating === 'pompa' && !p.floorHeating ? sys.randament * 0.82 : sys.randament) : 0
+  const lossSum = e.losses.reduce((s, l) => s + l.wPerK, 0), worst = [...e.losses].sort((a, b) => b.wPerK - a.wPerK)[0]
+  const order = phases.map(f => f.layer as string), spent = e.costs.filter(c => order.indexOf(c.layer) <= at).reduce((s, c) => s + c.lei, 0)
+  const module = MODULES.find(m => m.id === phase.module), weeks = phases.slice(0, at + 1).reduce((s, f) => s + f.weeks, 0)
+  const [lo, hi] = LIMITS.width(p.floors), [pl, ph] = LIMITS.pitch(p.roof)
+
+  return (
+    <main className="casa">
+      <div className="casa__scene">
+        {mode === 'plan'
+          ? <div className="casa__plan"><Plan2D params={p} level={lv} /></div>
+          : <HouseScene params={p} upTo={phase.layer} view={mode} focus={explain ? phase.layer : null} cutAt={cutAt} level={lv} inset={{ left: 348, right: 316, top: 84, bottom: 206 }} />}
+      </div>
+
+      <section className="casa__left" aria-label="Setările casei">
+        <div className="casa__title">
+          <h1>Casa {p.seed}</h1>
+          <p className="small">{p.floors === 2 ? 'Parter și etaj' : 'Doar parter'}, {plan.rooms.filter(r => r.kind === 'dormitor').length} dormitoare, {LABELS.roof[p.roof].toLowerCase()}</p>
+          <div className="casa__gen"><Button onClick={() => { generate(); setExplain(false); setPlaying(false); setStep(99); setMode(m => (m === 'plan' ? m : 'exterior')) }}><DiceFive size={20} />Generează altă casă</Button><IconButton label="Înapoi la casa anterioară" disabled={!past.length} onClick={back}><ArrowCounterClockwise size={19} /></IconButton></div>
+        </div>
+        <div className="panel glass casa__config">
+          <div className="casa__tabs" role="tablist" aria-label="Ce modifici">{TABS.map(t => <button key={t} role="tab" aria-selected={t === tab} onClick={() => setTab(t)}>{t}</button>)}</div>
+          <div role="tabpanel" className="casa__fields">
+            {tab === 'Formă' && <>
+              <Pills small label="Niveluri" value={p.floors} options={[{ value: 1, label: 'Parter' }, { value: 2, label: 'Cu etaj' }]} onChange={floors => set({ floors: floors as 1 | 2 })} />
+              <Slider label="Lungime" unit="m" value={p.width} min={lo} max={hi} step={0.2} onChange={width => set({ width })} />
+              <Slider label="Lățime" unit="m" value={p.depth} min={LIMITS.depth[0]} max={LIMITS.depth[1]} step={0.2} onChange={depth => set({ depth })} />
+              <Pills small label="Acoperiș" value={p.roof} options={opts<RoofType>(LABELS.roof)} onChange={roof => set({ roof, pitch: roof === 'o-apa' ? 10 : 36 })} />
+              {p.roof !== 'terasa' && <Slider label="Panta acoperișului" value={p.pitch} min={pl} max={ph} format={v => `${v}°`} onChange={pitch => set({ pitch })} />}
+              <Pills small label="Anexă" value={p.annex} options={opts<Annex>(LABELS.annex)} onChange={annex => set({ annex })} />
+            </>}
+            {tab === 'Pereți' && <>
+              <Pills small label="Zidul" value={p.wall} options={opts<WallType>(LABELS.wall)} onChange={wall => set({ wall })} />
+              <div className="casa__wall" role="img" aria-label="Straturile peretelui, de afară spre interior">
+                <Swatch texture={p.facade === 'lemn' ? 'wood' : p.facade === 'caramida' ? 'brick' : 'plaster'} size={90} style={{ flex: '0 0 12px' }} />
+                <Swatch texture={p.insulation === 'eps' ? 'eps' : p.insulation === 'vata' ? 'mineralwool' : 'cellulose'} size={90} style={{ flex: `${p.insulationCm} 0 0` }} />
+                <Swatch texture={p.wall === 'caramida' ? 'hollowbrick' : p.wall === 'bca' ? 'bca' : 'clt'} size={110} style={{ flex: `${WALL_T[p.wall] * 100} 0 0` }} />
+                <Swatch texture="plaster" size={90} style={{ flex: '0 0 7px' }} />
+              </div>
+              <p className="small casa__u"><span>U = <b className="num">{num(e.uWall, 2)}</b> W/m²K</span><a href={href('lab', 'perete')}>Strat cu strat</a></p>
+              <Pills small label="Izolația" value={p.insulation} options={opts<InsulationType>(LABELS.insulation)} onChange={insulation => set({ insulation })} />
+              <Slider label="Grosimea izolației" unit="cm" value={p.insulationCm} min={5} max={30} step={1} onChange={insulationCm => set({ insulationCm })} />
+              <Pills small label="Fațada" value={p.facade} options={opts<FacadeType>(LABELS.facade)} onChange={facade => set({ facade })} />
+            </>}
+            {tab === 'Energie' && <>
+              <Slider label="Cât de multă sticlă" value={p.glazing} min={0.2} max={1} step={0.05} format={() => `${num(e.windowArea)} m²`} onChange={glazing => set({ glazing })} />
+              <Pills small label="Sursa de căldură" value={p.heating} options={opts<HeatingType>(LABELS.heating)} onChange={heating => set({ heating })} />
+              <Switch label="Încălzire în pardoseală" on={p.floorHeating} onChange={floorHeating => set({ floorHeating })} />
+              <Switch label="Ventilație cu recuperare" on={p.ventilation} onChange={ventilation => set({ ventilation })} />
+              <p className="small mute">{p.heating === 'pompa' && !p.floorHeating ? 'Pompa de căldură merge mai greu cu radiatoare mici: apa trebuie să fie mai fierbinte.' : p.ventilation ? 'Recuperatorul păstrează căldura din aerul pe care îl dai afară.' : 'Fără ventilație deschizi geamul, iar căldura iese odată cu aerul.'}</p>
+            </>}
+            {tab === 'Interior' && <>
+              <Pills small label="Stilul" value={p.interior} options={opts<InteriorStyle>(LABELS.interior)} onChange={interior => { set({ interior }); setStep(99); setMode('interior') }} />
+              <div className="casa__palette">{[INTERIORS[p.interior].wallpaint, INTERIORS[p.interior].fabric2, INTERIORS[p.interior].fabric, INTERIORS[p.interior].joinery.color, INTERIORS[p.interior].accent].map((c, i) => <i key={i} style={{ background: c, flexGrow: [6, 2, 2, 1.4, 0.6][i] }} />)}</div>
+              <p className="small">{INTERIORS[p.interior].note}</p><p className="small mute">Banda de sus arată proporția: mult neutru, puțin accent. De aceea o cameră pare liniștită.</p>
+            </>}
+          </div>
+        </div>
+      </section>
+
+      <aside className="casa__right" aria-label="Cifrele casei">
+        <div className="casa__area"><Big value={e.usable} dec={1} unit="m² utili" size="l" /></div>
+        <Thermal heat={(e.kwhPerM2 - 18) / 70} className="casa__heat">
+          <h2>Căldura de care are nevoie</h2>
+          <Big value={e.kwhPerM2} dec={0} unit="kWh/m² pe an" />
+          <ul>{e.losses.map(l => <li key={l.id}><span>{l.label}</span><i><b style={{ width: `${(l.wPerK / worst.wPerK) * 100}%` }} /></i><span className="num">{num((l.wPerK / lossSum) * 100)}%</span></li>)}</ul>
+          <p>Cel mai mult pierde prin {({ pereti: 'pereți', acoperis: 'acoperiș', pardoseala: 'pardoseală', ferestre: 'ferestre', aer: 'aerul schimbat' })[worst.id]}.{perKwh > 0 && <> Încălzirea ar costa cam <b className="num">{num(Math.round((e.kwhYear * perKwh) / 100) * 100)} lei</b> pe an.</>}</p>
+        </Thermal>
+        <div className="panel glass casa__cost">
+          <h2>Cost estimat</h2>
+          <Big value={e.total / 1e6} dec={2} unit="mil. lei" size="s" /><span className="small mute">orientativ, 2026</span>
+          <div className="casa__bar" aria-hidden="true">{e.costs.map(c => <i key={c.layer} title={c.label} className={order.indexOf(c.layer) <= at ? (c.layer === phase.layer && explain ? 'is-now' : 'is-on') : ''} style={{ flexGrow: c.lei }} />)}</div>
+          <p className="small">{explain ? <>{phase.name}: <b className="num">{num((e.costs.find(c => c.layer === phase.layer)?.lei ?? 0) / 1000)} mii</b>. Până aici, {num((spent / e.total) * 100)}%.</> : <>Cu mobilă, fără teren. Doar construcția, la cheie, e cam {num(Math.round(e.perM2 / 50) * 50)} lei/m².</>}</p>
+        </div>
+      </aside>
+
+      <div className="casa__views">
+        {mode === 'sectiune' && <div className="glass casa__extra"><Slider label="Mută tăietura" value={cutAt} min={0.06} max={0.98} step={0.01} format={() => ''} onChange={setCut} /></div>}
+        {(mode === 'interior' || mode === 'plan') && p.floors === 2 && <Pills small label="Nivel" value={lv} options={[{ value: 0, label: 'Parter' }, { value: 1, label: 'Etaj' }]} onChange={setLevel} />}
+        <div className="pills pills--bar glass" role="radiogroup" aria-label="Vedere">{VIEWS.map(v => <button key={v.value} role="radio" aria-checked={mode === v.value} className="pill" onClick={() => { setMode(v.value); setPlaying(false) }}><v.icon size={18} />{v.label}</button>)}</div>
+      </div>
+
+      <section className="casa__time glass" aria-label="Etapele construcției">
+        <div className="casa__phase">
+          <h2>{explain ? phase.name : 'Cum se face casa asta?'}</h2>
+          <p className="small">{explain ? phase.line : 'Pornește șantierul sau apasă pe o etapă. Casa se desface și îți arată ce e în ea.'}</p>
+        </div>
+        <div className="casa__track">
+          <div className="casa__trackhead">
+            <Button kind={playing && explain ? 'line' : 'sun'} onClick={play}>{playing && explain ? <Pause size={17} weight="fill" /> : <Play size={17} weight="fill" />}{playing && explain ? 'Oprește' : 'Construiește'}</Button>
+            {explain && module && <LinkButton kind="line" href={module.lessons[0] ? href('lectie', module.lessons[0].id) : href('lectii')}><BookOpen size={18} />Învață: {module.title.toLowerCase()}</LinkButton>}
+            <span className="small mute num casa__week">Săptămâna {weeks} din {phases.reduce((s, f) => s + f.weeks, 0)}</span>
+          </div>
+          <ol className="casa__ruler">{phases.map((f, i) => <li key={f.layer} className={i < at ? 'is-past' : i === at ? 'is-now' : ''}><button onClick={() => pick(i)} aria-current={i === at ? 'step' : undefined}><span>{f.name}</span></button></li>)}</ol>
+        </div>
+      </section>
+    </main>
+  )
+}
