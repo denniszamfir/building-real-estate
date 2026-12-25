@@ -1,6 +1,6 @@
 # Temelie
 
-Platformă web în română, doar pentru desktop, care generează case 3D și învață un începător cum se construiește o casă. Cu utilizatorul se vorbește în română. Citește `STADIU.md` înainte să începi: spune ce e gata, ce e în lucru și pe ce ramură.
+Platformă web în română, doar pentru desktop, care generează case 3D și învață un începător cum se construiește o casă. Cu utilizatorul se vorbește în română. Citește `STATUS.md` înainte să începi: spune ce e gata, ce e în lucru și pe ce ramură.
 
 ## Comenzi
 `npm install`, `npm run dev`. Înainte de orice commit: `npx tsc --noEmit`, `npm test`, `npm run check:content`, `npm run build`. `npm run build:local` face `Temelie.html`, care se deschide cu dublu clic.
@@ -21,4 +21,4 @@ Platformă web în română, doar pentru desktop, care generează case 3D și î
 - Fără documentație lungă.
 
 ## Mai multe conversații în paralel
-Fiecare conversație lucrează pe ramura ei și atinge doar aria ei. Fișierele comune (`types.ts`, `package.json`, `src/ui/kit.tsx`) se schimbă doar dacă e nevoie, în commituri mici. La final actualizează rândul ei din `STADIU.md`.
+Fiecare conversație lucrează pe ramura ei și atinge doar aria ei. Fișierele comune (`types.ts`, `package.json`, `src/ui/kit.tsx`) se schimbă doar dacă e nevoie, în commituri mici. La final actualizează rândul ei din `STATUS.md`.
