@@ -30,7 +30,7 @@ Legendă sursă: D = pagină sau PDF deschis; R = doar rezumat din căutare; C =
 | structura / cutremur | stâlpișori la colțuri, intersecții, goluri mari | confirmat | R CR 6-2013 (goluri de la 1,5 mp la ag mare, 2,5 mp în rest) | - |
 | structura / ce nu tai | Legea 169/2026 în vigoare 25.08.2026, abrogă L50/1991 | confirmat | R avocatnet, schoenherr | - |
 | structura / ce nu tai | pereți nestructurali cu notificare | precizat | R alba24, contractorii.ro | notificare + confirmare de specialist |
-| structura / ce sistem | zidărie 640-945 euro/mp | N, înlocuit | R brig, playtech: 700-1.400 la cheie | interval lărgit |
+| structura / ce sistem | zidărie la cheie 700-1.400 euro/mp | corectat | R Gândul, Financiarul, brig; aliniat cu teren / buget (5.300-8.000 lei) | 1.000-1.550 euro/mp construit, cu firmă și TVA |
 | structura / ce sistem | metal ușor 300-600 lei/mp | N (o sursă) | R brig.ro | marcat ca o singură sursă |
 | structura / ce sistem | lemn 450-1.000 euro/mp | slăbit | R 250-900 la roșu | „câteva sute” |
 | structura / scări | 2h + l = 60-64; 289/17; 464/405/350 cm; +6 cm | confirmat | R hornbach (max 19 cm la treaptă), C | - |
@@ -46,3 +46,26 @@ Legendă sursă: D = pagină sau PDF deschis; R = doar rezumat din căutare; C =
 | fundatie / beton | turnare 5-30 °C; termen decofrare prelungit cu zilele sub 5 °C | confirmat, adăugat | R NE 012-1/2, D fișă ciment Romcim (5 °C) | text schimbat |
 | fundatie / apă | drenaj minimum 1%, soclu minimum 30 cm | N | - | „în jur de 1%”, „cam 30 cm” |
 | fundatie / apă | tub sub nivelul tălpii | siguranță | R hornbach drenaj | „niciodată săpat sub ea” |
+
+## Citire integrală, 25.12.2026
+Toate cele 4 module, 2 fișiere de materiale și 2 de comparații au fost citite cap-coadă. „N” = neverificat, lăsat ca orientativ.
+| Fișier / lecție | Afirmație | Verdict | Sursă | Schimbare |
+|---|---|---|---|---|
+| fundatie / tipuri | radier 400-600 lei/mp | precizat | R playtech 2025; Financiarul 9.700-14.000 euro săpătură și fundație la 100 mp utili; C | notă: poate trece de 1.000 lei/mp cu tot cu regie și TVA |
+| fundatie / beton | a/c 0,60 și 0,70; 20 l/mc, o cincime; 60, 78, 90% | confirmat | C | - |
+| fundatie / apă | trotuar 2%, straturi, cote | N | - | - |
+| structura / scări | 60-64 cm | aliniat cu lecția despre proiect | N | 62-64 |
+| structura / ce nu tai | amenda fără autorizație | corectat | D COD art. 357, 301 | 50.000-1.000.000 lei |
+| structura / ce nu tai | perete nestructural la bloc | precizat | D COD art. 294 | doar ușor, demontabil |
+| structura / ce sistem | grosimi, straturi lemn, oțel 50 W/mK | N, valori uzuale | - | - |
+| pereti / U | 0,71, 0,36, 0,24, 0,18, 0,15 | corectat | C cu λ 0,202 și EPS 0,038 | 0,71, 0,37, 0,25, 0,19, 0,15; 570 W |
+| pereti / U | „limite” Mc 001-2022 | corectat | coordonator, izolatii.ts | valori recomandate, obligatoriu e consumul total |
+| pereti / material | echipă la roșu 300-550 euro/mp | corectat | R playtech: 150-230 euro/mp (2025), 100.000-130.000 lei la 135 mp (2026); Gândul 300-550 | 750-1.200 lei/mp, unele la dublu |
+| pereti / material | BCA 500-660, cărămidă 520-680 | aliniat lecție și fișă | R | 500-670 și 520-670 |
+| pereti / feluri, zidire | 270 kg/mp, 2,5 t, 6,7 blocuri, diagonala 5 m | confirmat | C | - |
+| acoperis / apă | coș 40 cm peste coamă | confirmat | R ghiduri de coșuri (sub 8 m de coamă); textul C 58 nedeschis | - |
+| acoperis / toate | 2,8 m, 5,5 t, 3.600 l, 2-5 cm, grade și procente | confirmat | C | - |
+| acoperis / învelitori | prețuri montate și de material, pante la tablă și șindrilă, greutăți | N, orientative | - | - |
+| materials/zidarie-structura | KVH, CLT, OSB, bolțari, piatră, cărămidă plină: prețuri, durate, scoruri | N | - | - |
+| materials/acoperis | tablă, șindrilă, EPDM: prețuri, durate, scoruri | N | - | - |
+| comparisons/structura | valori comune cu lecțiile | coerent | C | - |

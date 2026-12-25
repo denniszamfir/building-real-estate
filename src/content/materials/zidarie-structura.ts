@@ -21,7 +21,7 @@ export default [
       { label: 'Consum', value: '11 bucăți/mp la 25 cm' },
     ],
     lambda: 0.2,
-    price: { min: 520, max: 680, unit: 'lei/mc' },
+    price: { min: 520, max: 670, unit: 'lei/mc' },
     lifespan: 'Peste 100 de ani, dacă zidul rămâne uscat',
     scores: { cost: 3, durability: 5, insulation: 3, ease: 3, eco: 3 },
     alternatives: ['bca', 'lemn-structural', 'caramida-plina'],

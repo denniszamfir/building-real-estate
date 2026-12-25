@@ -33,3 +33,37 @@ Coloana Sursă: „deschis” = text citit; „rezumat” = doar rezumat din că
 | renovare / ce-ai-voie | regularizare orice lucrare până la 25.08.2027 | precizat | COD art. 301, deschis | după termen, doar P/P+1 ≤150 mp, anexe, balcoane |
 | renovare / buget | ce faci singur | precizat | COD art. 285(1), deschis | doar întreținere și reparații curente |
 | teren / alegere | 60 cm și 2 m față de vecin | confirmat | Codul civil art. 612, 615, lege5 (612 deschis, 615 rezumat) | surse înlocuite |
+
+## Teren și proiect, restul afirmațiilor (citite integral)
+C = calcul propriu; rezumat = doar rezumatul din căutare.
+| Fișier / lecție | Afirmația | Verdict | Sursa | Ce am schimbat |
+|---|---|---|---|---|
+| teren / alegere | POT, CUT; garajul și terasa acoperită intră la POT | confirmat | COD, definiții (terasa descoperită, pergola și copertina în consolă nu intră), deschis | - |
+| teren / alegere | 500 x 0,35 = 175; front 11 și 20 m | confirmat | C | - |
+| teren / alegere | adâncimi de îngheț pe orașe, foraj 5-6 m | neverificat, spus ca orientativ | STAS 6054-77 nedeschis | - |
+| teren / acte, echipa | casa P sau P+1 e CC1; verificator neobligatoriu la CC1; garanție 1 an | reconfirmat | COD art. 440(3), anexa 6, deschis | - |
+| teren / echipa | proiect 80-160 lei/mp | corectat | brig, rezumat: 50-190, media 130 | 50-190 |
+| teren / echipa | geotehnic 800-2.500 | precizat | brig, rezumat | până la 5.000 pe teren dificil |
+| teren / echipa | diriginte 1-3%, 150-300 euro pe lună | neverificat | - | rămâne „de obicei” |
+| teren / buget | la cheie 5.300-8.000 lei/mp construit | păstrat ca estimare | rezumat: Gândul 1.100-1.350 euro/mp util, Financiarul peste 1.500 euro/mp util cu TVA, dar brig 3.250-4.000 lei | notă despre reclame |
+| teren / buget | la roșu 2.400-4.500 | corectat | rezumat: 350-500 și 450-600 euro/mp; Financiarul: roșul e cam jumătate din total | 2.000-4.000 |
+| teren / buget | la gri 3.700-7.000 | corectat | rezumat: brig 2.400-3.800 lei; Financiarul 140.000 euro la 115 mp, cu firmă, până la finisaje | 3.000-6.000 |
+| teren / buget | împărțirea pe etape | corectat, orientativ | Financiarul (defalcare, rezumat) și C: 14/24/12/7/18/25 | lipseau ferestrele și fațada |
+| teren / buget | proiect și taxe 3-8% | neverificat | cota ISC 0,5%: COD, deschis | adăugată cota ISC |
+| teren / buget | 897.000; 84.000 lei | confirmat | C | - |
+| proiect / spații | 74 mp la 4 persoane, 19, 24, 5,5 mp, hol 120 cm, 2,55 m | confirmat | Legea 114/1996 anexa 1, deschis | - |
+| proiect / spații | soare 69 și 22 grade, 156 și 24 cm; perimetre 44, 52, 58 m | confirmat | C | - |
+| proiect / spații | suprafețe confortabile, 110 mp util | neverificat, recomandare | - | - |
+| proiect / 3D | AutoCAD LT 540, AutoCAD 2.095 dolari | confirmat | Autodesk, rezumat | - |
+| proiect / 3D | SketchUp Go 129, Revit 3.005 dolari | neverificat | - | „orientativ” în titlu |
+| proiect / prima casă | 104 mp, 127 mp, 289/17, 464 cm | confirmat | C | - |
+| proiect / prima casă | 2h + l = 62-64 (NP 063) | neverificat acum | - | - |
+| renovare / diagnostic | închirierea interzisă la RsI; ordonanță pentru clasa de risc în cartea funciară, decembrie 2025 | confirmat | rezumat: Legea 212/2022, Mediafax | - |
+| renovare / diagnostic | fisuri 1, 5, 25 mm | neverificat acum, scară britanică | - | - |
+| renovare / diagnostic | azbest: nu se taie, nu se spală, firmă autorizată | coerent cu sursele citate, nedeschise acum | - | - |
+| renovare / ordine | U 1,9, 0,32, 0,22 | confirmat | C cu λ 0,8 și EPS 0,038 | - |
+| renovare / buget | 156.000, 23.000, 10-20%, 40% | confirmat | C | - |
+| renovare / buget | prețuri pe mp și manoperă | neverificat acum, repere publicate | - | - |
+| comparisons/proiect | proiect la comandă 15-30 euro/mp | corectat | brig, rezumat | 50-190 lei/mp |
+| comparisons/proiect | proiect tip 500-2.000 euro, scoruri | neverificat | - | - |
+| comparisons/proiect | blaturi: prețuri | coerent cu fișele din materials/interior | - | - |
