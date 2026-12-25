@@ -27,11 +27,12 @@ export const LABS = [
   'scurgere',  // panta țevii de scurgere: prea mică, bună, prea mare
   'beton',     // calculezi volumul de beton, saci, apă și raportul apă/ciment
   'camera',    // așezi mobila într-o cameră și verifici distanțele de trecere
+  'plan',      // desenezi pe caroiaj planul unei case mici și afli ce ai greșit
 ] as const
 export type LabId = (typeof LABS)[number]
 
 /** Straturile unui plan, în ordinea în care se desenează. */
-export const PLAN_LAYERS = ['foaie', 'amprenta', 'pereti', 'goluri', 'scara', 'cote', 'nume'] as const
+export const PLAN_LAYERS = ['foaie', 'amprenta', 'pereti', 'goluri', 'scara', 'cote', 'nume', 'mobila'] as const
 export type PlanLayer = (typeof PLAN_LAYERS)[number]
 
 export type Figure =

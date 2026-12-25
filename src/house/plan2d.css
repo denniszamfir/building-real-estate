@@ -2,6 +2,7 @@
 .plan2d { width: 100%; height: 100%; color: var(--ink); } .plan2d text { text-anchor: middle; fill: var(--ink); font-weight: 400; }
 .pl-wall { fill: var(--ink); } .pl-ins { fill: #e2c36a; } .pl-floor { fill: #fff; } .pl-gap { fill: #fff; } .pl-thin { fill: none; stroke: var(--ink); stroke-width: .022; } .pl-glass { stroke: #2f7fc4; stroke-width: .06; fill: none; }
 .pl-area { fill: var(--mute) !important; } .pl-dim path { fill: none; stroke: var(--mute); stroke-width: .018; } .pl-dim text { font-size: .27px; fill: var(--ink-2); } .pl-north circle { fill: none; stroke: var(--mute); stroke-width: .02; } .pl-north text { font-size: .28px; } .pl-north path { fill: var(--ink); }
+.pl-furn { fill: #fff; stroke: var(--ink); stroke-width: .022; } .is-new .pl-furn { stroke: var(--ember); } .pl-name text { paint-order: stroke; stroke: #fff; stroke-width: .09; stroke-linejoin: round; }
 .is-new .pl-wall { fill: var(--ember); } .is-new .pl-thin, .is-new .pl-glass, .plan2d .pl-dim .is-new path { stroke: var(--ember); } .pl-grid { stroke: var(--line); stroke-width: .02; fill: none; }
 /* foaia: 1 unitate = 1 m în realitate = 2 cm pe hârtie */
 .pl-paper { fill: #fff; } .pl-frame { fill: none; stroke: var(--ink); stroke-width: .05; } .plan2d .pl-note text { font-size: .5px; } .plan2d .pl-note .is-start { text-anchor: start; } .plan2d .pl-note .is-mute { fill: var(--mute); }

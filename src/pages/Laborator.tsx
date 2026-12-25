@@ -9,6 +9,8 @@ import { Breaker } from '../labs/Electric.tsx'
 import { HeatChart } from '../labs/Incalzire.tsx'
 import { calm } from '../labs/parts.tsx'
 import { WallStage } from '../labs/Perete.tsx'
+import { SketchPlan } from '../labs/Schita.tsx'
+import { checkPlan, FAULTY, GOOD } from '../labs/schita.ts'
 import { DrainStage } from '../labs/Scurgere.tsx'
 import { href, useRoute } from '../lib/router.ts'
 
@@ -19,6 +21,7 @@ const INFO: Record<LabId, { title: string; nav: string; text: string }> = {
   scurgere: { title: 'Panta care nu se înfundă', nav: 'Scurgere', text: 'Prea mică se depune, prea mare fuge apa.' },
   beton: { title: 'Cât beton comanzi', nav: 'Beton', text: 'Volum, saci și ce strică un strop de apă în plus.' },
   camera: { title: 'Încape mobila?', nav: 'Cameră', text: 'Tragi piesele și vezi pe unde mai treci.' },
+  plan: { title: 'Desenează un plan', nav: 'Plan', text: 'Tragi pereții pe caroiaj și afli pe loc ce ai greșit.' },
 }
 /** Un ceas lent pentru previzualizări; stă pe loc dacă omul a cerut mișcare redusă. */
 const useBeat = (n: number, ms: number) => { const [i, set] = useState(0); useEffect(() => { if (calm()) return; const t = setInterval(() => set(x => (x + 1) % n), ms); return () => clearInterval(t) }, [n, ms]); return i }
@@ -29,15 +32,16 @@ function PWall() {
 }
 function PDrain() { const b = useBeat(3, 7000), s = [1, 2.5, 9][b]; return <><DrainStage mini d={110} slope={s} reset={b} /><span className="lab-peek__note">{['1 cm pe metru: se depune', '2,5 cm pe metru: trece tot', '9 cm pe metru: apa fuge'][b]}</span></> }
 function PRoom() { const b = useBeat(2, 3600), r = useMemo<Room[]>(() => { const a = ROOMS.dormitor(), c = structuredClone(a); c.items[0] = { ...c.items[0], w: 140, y: 80 }; c.items[2] = { ...c.items[2], w: 100, d: 50, y: 290 }; return [a, c] }, []), d = useMemo(() => r.map(x => ({ p: widestPath(x), c: checks(x) })), [r]); return <Plan mini room={r[b]} path={d[b].p} marks={d[b].c} /> }
+function PPlan() { const b = useBeat(2, 3600), s = b ? GOOD : FAULTY, m = useMemo(() => checkPlan(s), [s]); return <><SketchPlan mini s={s} marks={m} /><span className="lab-peek__note">{b ? 'Fiecare ușă are loc' : 'Două uși se lovesc'}</span></> }
 function PBeton() { const b = useBeat(2, 5200), f = useFill(String(b), 3200); return <PourStage mini shape={b ? 'stalp' : 'talpa'} dims={b ? { ...BETON_DEFAULT.stalp, n: 3 } : BETON_DEFAULT.talpa} fill={f} /> }
 function PHeat() { const b = useBeat(3, 2600), pair = ([['centrala-electrica', 'pompa-caldura-aer-apa'], ['centrala-peleti', 'centrala-lemne'], ['centrala-electrica', 'centrala-peleti']] as [string, string][])[b], rows = useMemo(() => heating({ m2: 130, need: 60, floor: true, prices: FUEL_PRICE, distribution: false, replace: false }).rows, []); return <HeatChart mini rows={rows} pair={pair} year={15} /> }
 function PBoard() { const b = useBeat(2, 1900), cs: Circuit[] = [{ section: 1.5, breaker: 10 }, { section: 2.5, breaker: 16 }, { section: 6, breaker: 32 }].map((x, i) => ({ key: i, rcd: true, items: ['iluminat', 'cuptor', 'plita'].slice(i, i + 1), tripped: i === 1 && b === 1, ...x }) as Circuit); return <div className="lab-peek__rail">{cs.map((c, i) => <Breaker key={i} c={c} st={circuitState(c, new Set())} i={i} />)}</div> }
-const PEEK: Record<LabId, () => ReactNode> = { perete: PWall, scurgere: PDrain, camera: PRoom, beton: PBeton, incalzire: PHeat, electric: PBoard }
+const PEEK: Record<LabId, () => ReactNode> = { perete: PWall, scurgere: PDrain, camera: PRoom, beton: PBeton, incalzire: PHeat, electric: PBoard, plan: PPlan }
 
 function Index() {
   return <main className="page"><div className="wrap lab-index">
     <header><h1>Laborator</h1><p>Aici strici fără să coste nimic. Fiecare masă de lucru îți arată pe loc ce se întâmplă și de ce.</p></header>
-    {(['perete', 'camera', 'scurgere', 'beton', 'incalzire', 'electric'] as LabId[]).map(id => { const P = PEEK[id]; return <a key={id} href={href('lab', id)} className={`lab-peek lab-peek--${id}`}><div className="lab-peek__pic" aria-hidden inert><P /></div><div className="lab-peek__text"><h2>{INFO[id].title}</h2><p>{INFO[id].text}</p></div><span className="icon" aria-hidden><ArrowUpRight size={20} /></span></a> })}
+    {(['perete', 'camera', 'scurgere', 'plan', 'beton', 'incalzire', 'electric'] as LabId[]).map(id => { const P = PEEK[id]; return <a key={id} href={href('lab', id)} className={`lab-peek lab-peek--${id}`}><div className="lab-peek__pic" aria-hidden inert><P /></div><div className="lab-peek__text"><h2>{INFO[id].title}</h2><p>{INFO[id].text}</p></div><span className="icon" aria-hidden><ArrowUpRight size={20} /></span></a> })}
   </div></main>
 }
 

@@ -15,7 +15,7 @@ describe('planul pe straturi', () => {
   it('doar ultimul strat e evidențiat, iar planul din pagina casei nu are niciunul', () => {
     for (const l of PLAN_LAYERS.slice(2)) expect([...new Set([...draw(l).matchAll(/data-layer="([a-z]+)" class="is-new"/g)].map(m => m[1]))]).toEqual([l])
     const full = renderToStaticMarkup(<Plan2D params={DEFAULT_PARAMS} level={1} />)
-    expect(full).not.toContain('is-new'); expect(full).not.toContain('pl-grid')
+    expect(full).not.toContain('is-new'); expect(full).not.toContain('pl-grid'); expect(full).not.toContain('mobila')
   })
   it('foaia goală nu arată casa, amprenta o arată cu măsurile din lecție', () => {
     expect(renderToStaticMarkup(<PlanSheet params={MODEL_HOUSE} />)).not.toContain('10,80')

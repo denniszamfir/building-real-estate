@@ -3,6 +3,7 @@ import { PLAN_LAYERS, type PlanLayer } from '../content/types.ts'
 import type { HouseParams } from '../engine/params.ts'
 import { area, makePlan, type Opening } from '../engine/plan.ts'
 import { num } from '../ui/kit.tsx'
+import { ModelFurniture } from './ModelFurniture.tsx'
 import './plan2d.css'
 
 const masonry = (p: HouseParams) => (p.wall === 'lemn' ? 0.16 : 0.25)
@@ -33,7 +34,7 @@ export function Plan2D({ params, level, upTo }: { params: HouseParams; level: nu
         : <><path className="pl-thin" d={s ? `M${a} ${lo}H${b}M${a} ${lo + T}H${b}` : `M${lo} ${a}V${b}M${lo + T} ${a}V${b}`} /><path className="pl-glass" d={s ? `M${a} ${mid}H${b}` : `M${mid} ${a}V${b}`} /></>}
     </g>
   }
-  const has = (l: PlanLayer) => !upTo || PLAN_LAYERS.indexOf(l) <= PLAN_LAYERS.indexOf(upTo)
+  const has = (l: PlanLayer) => !upTo ? l !== 'mobila' : PLAN_LAYERS.indexOf(l) <= PLAN_LAYERS.indexOf(upTo)
   const layer = (l: PlanLayer, children: ReactNode) => has(l) && <g data-layer={l} className={upTo === l ? 'is-new' : undefined}>{children}</g>
   const pad = 1.9, st = plan.stair
   return (
@@ -52,6 +53,7 @@ export function Plan2D({ params, level, upTo }: { params: HouseParams; level: nu
         const room = rooms.find(r => r.id === o.room)!, into = w.axis === 'z' ? Math.sign((room.x0 + room.x1) / 2 - w.pos) : Math.sign((room.z0 + room.z1) / 2 - w.pos)
         return <path key={i} className="pl-thin" d={w.axis === 'z' ? `M${w.pos} ${o.at}h${into * o.width}A${o.width} ${o.width} 0 0 ${into > 0 ? 1 : 0} ${w.pos} ${o.at + o.width}` : `M${o.at} ${w.pos}v${into * o.width}A${o.width} ${o.width} 0 0 ${into > 0 ? 0 : 1} ${o.at + o.width} ${w.pos}`} />
       })}{outer.flatMap(o => o.openings.map((g, i) => opening(g, o.side, i)))}</>)}
+      {layer('mobila', <ModelFurniture />)}
       {layer('nume', rooms.map(r => {
         const w = r.x1 - r.x0, cx = (r.x0 + r.x1) / 2, onStair = st && r.kind === 'hol' && Math.abs(r.x0 - st.x) < 1e-6
         const x = onStair ? (r.x0 + st.width + r.x1) / 2 : cx, ww = onStair ? w - st.width : w, fs = Math.min(0.34, (ww * 1.5) / r.name.length), y = (r.z0 + r.z1) / 2

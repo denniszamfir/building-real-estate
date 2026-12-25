@@ -20,3 +20,5 @@
 .seq__n { width: 44px; height: 44px; border-radius: 50%; background: var(--card); display: grid; place-items: center; font-size: 18px; font-weight: 300; }
 .seq b { font-weight: 500; display: block; padding-top: 9px; } .seq p { font-size: 15.5px; color: var(--ink-2); }
 .planfig figcaption { font-size: var(--t-l); margin-bottom: 14px; } .planfig svg { display: block; width: 100%; height: auto; max-height: min(560px, 58vh); }
+/* în lecții planul e mai mic decât pe pagina casei, deci cifrele cresc */
+.planfig .pl-dim text { font-size: .36px; } .planfig .pl-name text { font-size: .4px !important; } .planfig .pl-name .pl-area { font-size: .34px !important; }
