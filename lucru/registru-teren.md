@@ -58,3 +58,12 @@ C = calcul propriu; rezumat = doar rezumatul din căutare.
 | proiect / 3D | SketchUp Go 129, Revit 3.005 dolari | neverificat | - | „orientativ” în titlu |
 | proiect / prima casă | 104 mp, 127 mp, 289/17, 464 cm | confirmat | C | - |
 | proiect / prima casă | 2h + l = 62-64 (NP 063) | neverificat acum | - | - |
+| renovare / diagnostic | închirierea interzisă la RsI; ordonanță pentru clasa de risc în cartea funciară, decembrie 2025 | confirmat | rezumat: Legea 212/2022, Mediafax | - |
+| renovare / diagnostic | fisuri 1, 5, 25 mm | neverificat acum, scară britanică | - | - |
+| renovare / diagnostic | azbest: nu se taie, nu se spală, firmă autorizată | coerent cu sursele citate, nedeschise acum | - | - |
+| renovare / ordine | U 1,9, 0,32, 0,22 | confirmat | C cu λ 0,8 și EPS 0,038 | - |
+| renovare / buget | 156.000, 23.000, 10-20%, 40% | confirmat | C | - |
+| renovare / buget | prețuri pe mp și manoperă | neverificat acum, repere publicate | - | - |
+| comparisons/proiect | proiect la comandă 15-30 euro/mp | corectat | brig, rezumat | 50-190 lei/mp |
+| comparisons/proiect | proiect tip 500-2.000 euro, scoruri | neverificat | - | - |
+| comparisons/proiect | blaturi: prețuri | coerent cu fișele din materials/interior | - | - |

@@ -38,7 +38,7 @@ export default [
       {
         name: 'Proiect la comandă', texture: 'paint', scores: [2, 5, 5, 3, 4],
         pros: ['Planul pornește de la lot, soare și viața ta', 'Structura e calculată direct pentru zona ta', 'Un om răspunde de coordonare'],
-        cons: ['De obicei 15-30 euro/mp, plus câteva luni de discuții', 'Cere decizii și timp din partea ta', 'Rezultatul depinde mult de arhitect'],
+        cons: ['De obicei 50-190 lei/mp, plus câteva luni de discuții', 'Cere decizii și timp din partea ta', 'Rezultatul depinde mult de arhitect'],
         pickIf: 'Lotul are o particularitate sau construiești o singură dată. La o casă de sute de mii de lei, diferența de proiect e mică.',
       },
     ],
