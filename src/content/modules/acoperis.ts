@@ -299,7 +299,7 @@ const m: Module = {
           type: 'facts',
           title: 'Panta minimă, după producători',
           rows: [
-            { label: 'Țiglă ceramică', value: 'de la 15° la unele modele', note: 'Comod de la 25-30°. La pante mici se cer folie sau astereală etanșă.' },
+            { label: 'Țiglă ceramică', value: 'de la 10-25°, după model', note: 'Comod de la 30°. La pante mici se cer astereală continuă și folie hidroizolantă.' },
             { label: 'Țiglă de beton', value: '15-22°', note: 'Depinde de model și de folia de dedesubt.' },
             { label: 'Țiglă metalică', value: '8-14°', note: 'Verifică fișa profilului ales.' },
             { label: 'Șindrilă bituminoasă', value: 'în general 15°', note: 'Există modele și metode speciale pentru mai puțin.' },
@@ -362,6 +362,7 @@ const m: Module = {
         'Compară sisteme montate, cu toate accesoriile, nu prețul foii.',
       ],
       sources: [
+        { title: 'Țiglă ceramică Tondach: pante minime și ventilare', url: 'https://www.wienerberger.ro/content/dam/wienerberger/romania/marketing/documents-magazines/brochures/Brosura%20produse%20Tondach.pdf' },
         { title: 'Acoperiș din tablă sau țiglă ceramică, prețuri (Newsweek)', url: 'https://newsweek.ro/timp-liber/acoperis-tabla-tigla-ceramica-pret-eficienta-energetica' },
         { title: 'Cât costă să schimbi acoperișul în 2026 (Capital)', url: 'https://www.capital.ro/cat-costa-sa-schimbi-acoperisul-casei-in-2026-proprietarii-trebuie-sa-deschida-portofelul-preturile-au-crescut-fata-de-anii-anteriori.html' },
         { title: 'Fișă de produs Bramac Skandia', url: 'https://cdn.dedeman.ro/media/catalog/product/fise-tehnice/6006841_Fisa-produs-Bramac-Tigla-Skandia.pdf' },
@@ -405,7 +406,7 @@ const m: Module = {
           title: 'Coșul de fum: apă și foc',
           body: [
             'Tabla din jurul coșului urcă pe zidărie, iar marginea ei intră într-un șliț sau sub un profil etanșat. Doar siliconul pe cărămidă ține puțin: se desprinde după câteva ierni. În spatele coșului, spre coamă, apa și zăpada trebuie deviate.',
-            'Lemnul șarpantei păstrează distanța față de coș din fișa producătorului și din normativ. Coșul depășește coama cu **cel puțin 40 cm** când e lângă ea, ca să tragă bine. Sistemul îl verifică un specialist, înainte de primul foc.',
+            'Lemnul șarpantei păstrează distanța cerută în fișa coșului. La un sistem ceramic, de exemplu, **minimum 5 cm**, umpluți cu vată bazaltică. Coșul depășește coama cu **cel puțin 40 cm** când e lângă ea, ca să tragă bine. Sistemul îl verifică un specialist, înainte de primul foc.',
           ],
           figure: {
             kind: 'sequence',
@@ -482,6 +483,7 @@ const m: Module = {
       ],
       sources: [
         { title: 'Ghid de montaj sistem pluvial Bilka', url: 'https://www.bilka.ro/bilka/documentatie_files/Ghid_montaj_sistem_pluvial.pdf' },
+        { title: 'Ghid de instalare pentru sistemul de coș de fum (Wienerberger)', url: 'https://www.wienerberger.ro/content/dam/wienerberger/romania/marketing/documents-magazines/documente-tondach-2024/accesorii-neceramice/Ghid%20de%20instalare%20sistem%20complet%20cos%20de%20fum.pdf' },
         { title: 'Ce înălțime trebuie să aibă un coș de fum (Hornbach)', url: 'https://www.hornbach.ro/proiecte/ce-inaltime-trebuie-sa-aiba-un-cos-de-fum-din-caramida-sau-inox/' },
         { title: 'Motive pentru scurgerile din acoperiș', url: 'https://www.puterea.ro/?p=207337' },
         { title: 'De ce se umezesc pereții casei', url: 'https://www.bzi.ro/de-ce-se-umezesc-peretii-casei-5122606' },

@@ -11,22 +11,18 @@ const S = {
   lavabila: { title: 'Hornbach: vopsea lavabilă Meister Polar Weiss 15 l', url: 'https://www.hornbach.ro/p/vopsea-lavabila-hornbach-meister-polar-weiss-fara-adaos-de-conservanti-15-l/10360380/' },
   glet: { title: 'Dedeman: glet de finisaj Knauf Satengips', url: 'https://www.dedeman.ro/ro/glet-de-finisaj-knauf-satengips-pe-baza-de-ipsos-interior-20-kg/p/5018715' },
   gletM: { title: 'Brig: cât costă gletuirea în 2026', url: 'https://brig.ro/cat-costa/gletuit' },
-  sapa: { title: 'Hornbach: alegerea șapei potrivite', url: 'https://www.hornbach.ro/proiecte/alegerea-sapei-potrivite/' },
-  sapaF: { title: 'Adeplast TOP 1, 2: fișă tehnică șapă', url: 'https://cdn.dedeman.ro/media/catalog/product/fise-tehnice/Fisa_tehnica_ADEPLAST_TOP_1_2.pdf' },
+  oar: { title: 'OAR: tencuieli istorice, reparații și întreținere', url: 'https://oar.archi/wp-content/uploads/2024/05/Tencuieli-Uitate-Istorice-Reparatii-intretinere.pdf' },
+  sapaH: { title: 'Adeplast TOP 2: fișă tehnică șapă', url: 'https://media.hornbach.ro/hb/technicaldatasheet/as.47276221.pdf' },
+  anhid: { title: 'Ceresit CN 68: umidități admise ale șapei', url: 'https://media.hornbach.ro/hb/technicaldatasheet/as.47043518.pdf' },
   quick: { title: 'Quick-Step: cât aștepți până montezi parchet pe șapă', url: 'https://www.quick-step.co.uk/en-GB/frequently-asked-questions/hardwood/how-long-should-i-wait-before-i-can-install-quick-step-parquet-on-a-fresh-concrete-floor-or-screed' },
   sika: { title: 'Sika: umidități admise pentru lipirea parchetului', url: 'https://rou.sika.com/dms/getdocument.get/05b317ce-e6a4-3ee3-86f9-411dedc3f2e6/SikaBond' },
   egger: { title: 'Egger: rezistența termică a pardoselilor laminate', url: 'https://support.egger.com/hc/en-us/articles/360001068417-Laminate-flooring-thermal-resistance' },
   uponor: { title: 'Uponor: pardoseli potrivite pentru încălzire', url: 'https://www.uponor.com/en-gb/best-floor-coverings-for-underfloor-heating' },
-  pard: { title: 'Brig: cât costă montajul pardoselii în 2026', url: 'https://brig.ro/cat-costa/pardoseala' },
-  triplu: { title: 'Hornbach: parchet triplustratificat stejar 14 mm', url: 'https://www.hornbach.ro/p/parchet-triplustratificat-14-mm-stejar-standard-lacuit-mat/10695198/' },
-  spc: { title: 'Hornbach: parchet SPC 5,3 mm', url: 'https://www.hornbach.ro/p/parchet-spc-afirmax-5-3-mm-stejar-tucson/12553633/' },
   baie: { title: 'Hornbach: hidroizolația băii', url: 'https://www.hornbach.ro/proiecte/hidroizolatia-baii-cum-se-realizeaza/' },
-  baie2: { title: 'Ceresit CL 51: fișă tehnică', url: 'https://datasheets.tdx.henkel.com/CERESIT-CL-51-ro_RO.pdf' },
+  baie2: { title: 'Ceresit CL 51 Express: fișă tehnică', url: 'https://media.hornbach.ro/hb/technicaldatasheet/as.46819716.pdf' },
   baie3: { title: 'Ceresit: hidroizolații sub plăci ceramice', url: 'https://dm.henkel-dam.com/is/content/henkel/sistemele-de-placari-ceramice-si-hidroizolatiile-sub-placari' },
   colt: { title: 'Mapei: tratarea colțurilor înainte de hidroizolație', url: 'https://www.mapei.com/my/en/blog/detail/techical-talk-details/2020/10/07/pre-treatment-of-corners' },
   gk: { title: 'Hornbach: izolarea fonică în construcțiile din gips-carton', url: 'https://www.hornbach.ro/proiecte/izolarea-fonica-in-constructiile-din-gips-carton/' },
-  gkp: { title: 'Hornbach: placă gips-carton Knauf 12,5 mm', url: 'https://www.hornbach.ro/p/placa-gips-carton-knauf-2600x1200x12-5-mm/8045444/' },
-  rbi: { title: 'Dedeman: placă gips-carton Rigips RBI, pentru umiditate', url: 'https://www.dedeman.ro/ro/placa-gips-carton-tip-h-protectie-umiditate-rigips-rbi-12-5-x-1200-x-2000-mm/p/5006960' },
 }
 
 const m: Module = {
@@ -59,7 +55,7 @@ const m: Module = {
           '**Ipsos**: se întărește repede, iese neted, se dă într-un strat. Nu îi place apa. **Ciment-var**: rezistă la umezeală și lovituri, dar iese aspru și cere glet dacă vrei perete neted.',
           '**Var**: lasă vaporii să treacă, e bun la case vechi, dar se întărește lent. **Lut**: ia și dă umezeală aerului mai bine decât celelalte. Se zgârie ușor și nu suportă apă directă.',
         ], figure: { kind: 'bars', title: 'Material orientativ pentru 1,5 cm', unit: 'lei/mp', best: 'low', rows: [
-          { label: 'Ciment-var', value: 20 }, { label: 'Ipsos', value: 24 }, { label: 'Var', value: 45 }, { label: 'Lut', value: 80 },
+          { label: 'Ipsos', value: 24 }, { label: 'Ciment-var', value: 28 }, { label: 'Var', value: 45 }, { label: 'Lut', value: 80 },
         ] } },
         { type: 'match', question: 'Alege tencuiala pentru fiecare loc', pairs: [
           { left: 'Living și dormitoare noi', right: 'Ipsos' },
@@ -75,8 +71,8 @@ const m: Module = {
         ] },
         { type: 'facts', title: 'Repere de consum', rows: [
           { label: 'Ciment-var', value: 'cam 14 kg/mp la 1 cm' },
-          { label: 'Ipsos', value: 'cam 8-10 kg/mp la 1 cm' },
-          { label: 'Manoperă mecanizată', value: 'cam 35-60 lei/mp', note: 'orientativ 2026, diferă mult între orașe' },
+          { label: 'Ipsos', value: 'cam 10 kg/mp la 1 cm' },
+          { label: 'Manoperă mecanizată', value: 'cam 20-60 lei/mp', note: 'orientativ 2026, diferă mult; întreabă dacă include materialul' },
           { label: 'Umiditate înainte de finisaj, la ipsos', value: 'cel mult 1%', note: 'se măsoară, nu se ghicește cu palma' },
         ] },
         { type: 'scenario', situation: 'Ai o casă din 1935, cu ziduri groase din cărămidă plină, puțin umede jos. Echipa propune să bată ciment peste tot, ca să fie „tare”.', question: 'Ce faci?',
@@ -91,7 +87,7 @@ const m: Module = {
         'Tencuiala merge de la placă la planșeu, pentru că etanșează la aer.',
         'Lasă cam o zi de uscare pe milimetru, cu aerisire.',
       ],
-      sources: [S.mpi, S.mp75, S.mp75f, S.lut, S.lut2],
+      sources: [S.mp75f, S.oar, S.mpi, S.mp75, S.lut, S.lut2],
     },
     {
       id: 'finisaje-glet-si-vopsea',
@@ -106,7 +102,7 @@ const m: Module = {
         ], figure: { kind: 'sequence', steps: [
           { title: 'Amorsă', detail: 'Se usucă de obicei câteva ore.' },
           { title: 'Glet de încărcare', detail: 'Umple denivelările mici.' },
-          { title: 'Glet de finisaj', detail: 'Strat fin, sub 1-2 mm.' },
+          { title: 'Glet de finisaj', detail: 'Strat fin, până la 1 mm.' },
           { title: 'Șlefuire', detail: 'Cu lumină laterală și aspirator.' },
           { title: 'Vopsea', detail: 'Prima mână diluată după fișă, a doua normală.' },
         ] } },
@@ -171,7 +167,7 @@ const m: Module = {
           { name: 'Placă de beton', mm: 130, texture: 'reinforced' },
         ] } },
         { type: 'choice', question: 'Cum afli dacă șapa e destul de uscată pentru parchet?', options: [
-          { text: 'Cu testul CM, pe o probă scoasă din adâncime', correct: true, why: 'Se sparge o bucată, se cântărește și se pune cu carbid într-un recipient cu manometru. De obicei se cere cel mult 2% la ciment, 1,8% cu încălzire și 0,5% la anhidrit. Valoarea finală e în fișa parchetului.' },
+          { text: 'Cu testul CM, pe o probă scoasă din adâncime', correct: true, why: 'Se sparge o bucată, se cântărește și se pune cu carbid într-un recipient cu manometru. De obicei se cere cel mult 2% la ciment, 1,8% cu încălzire și 0,5% la anhidrit (0,3% cu încălzire). Valoarea finală e în fișa parchetului.' },
           { text: 'E deschisă la culoare și uscată la atingere pe toată suprafața', correct: false, why: 'Fața se usucă prima. La 5 cm adâncime apa e încă acolo și va urca sub parchet.' },
           { text: 'Cu folie lipită peste noapte', correct: false, why: 'Dacă apare condens, știi că e udă. Dacă nu apare, nu știi nimic sigur. E un indiciu, nu o măsurătoare.' },
         ] },
@@ -179,7 +175,7 @@ const m: Module = {
           '**Parchetul masiv** e lemn pe toată grosimea: se șlefuiește de multe ori, dar se umflă și se strânge cu umiditatea. **Triplustratificatul** are lemn nobil deasupra și straturi încrucișate dedesubt, deci stă mai cuminte.',
           '**Laminatul** e o fotografie pe placă din fibre de lemn. **SPC** este vinil cu miez de praf de piatră, rezistent la apă. **Gresia porțelanată** nu se teme de apă și lasă căldura să treacă aproape liber, dar e tare și rece fără încălzire.',
         ], figure: { kind: 'bars', title: 'Rezistența termică a pardoselii, aproximativ', unit: 'm²K/W', best: 'low', rows: [
-          { label: 'Gresie 10 mm', value: 0.01 }, { label: 'SPC 5 mm', value: 0.03 }, { label: 'Laminat 8 mm', value: 0.08 }, { label: 'Triplustratificat 14 mm', value: 0.1 }, { label: 'Limita pentru încălzire', value: 0.15 },
+          { label: 'Gresie 10 mm', value: 0.01 }, { label: 'SPC 5 mm', value: 0.04 }, { label: 'Laminat 8 mm', value: 0.08 }, { label: 'Triplustratificat 14 mm', value: 0.1 }, { label: 'Limita pentru încălzire', value: 0.15 },
         ] } },
         { type: 'match', question: 'Ce pardoseală alegi?', pairs: [
           { left: 'Baie și hol de intrare', right: 'Gresie porțelanată' },
@@ -188,7 +184,7 @@ const m: Module = {
           { left: 'Renovare de casă interbelică', right: 'Masiv, recondiționat' },
         ], why: 'La casa veche verifică întâi ce ai: parchetul masiv de stejar se poate șlefui și lăcui din nou, adesea mai ieftin decât înlocuirea.' },
         { type: 'facts', title: 'Repere înainte de montaj', rows: [
-          { label: 'Limită cu încălzire în pardoseală', value: '0,15 m²K/W', note: 'pardoseală plus folie împreună' },
+          { label: 'Limită cu încălzire în pardoseală', value: '0,15 m²K/W', note: 'pardoseală plus folie împreună; la lemn și vinil, suprafața stă sub cam 27 °C' },
           { label: 'Rost la perete', value: 'cam 10-15 mm', note: 'acoperit de plintă; fără el, parchetul se ridică' },
           { label: 'Aclimatizare', value: 'cam 48 de ore', note: 'pachete închise, în cameră' },
           { label: 'Denivelare acceptată', value: 'cam 2-3 mm la 2 m', note: 'altfel click-urile se rup' },
@@ -210,7 +206,7 @@ const m: Module = {
         'La încălzire în pardoseală: gresia e cea mai bună, triplustratificatul merge, totul sub 0,15.',
         'Lasă rost la perete. Lemnul se mișcă în fiecare an.',
       ],
-      sources: [S.sapa, S.sapaF, S.quick, S.sika, S.egger, S.uponor, S.triplu, S.spc],
+      sources: [S.sapaH, S.anhid, S.uponor, S.quick, S.sika, S.egger],
     },
     {
       id: 'finisaje-baie-si-ordine',
@@ -230,7 +226,7 @@ const m: Module = {
         ], figure: { kind: 'layers', direction: 'vertical', from: 'Cabina de duș', to: 'Șapă', layers: [
           { name: 'Gresie', mm: 9, texture: 'tile' },
           { name: 'Adeziv flexibil', mm: 6, texture: 'plaster' },
-          { name: 'Hidroizolație, două straturi', mm: 2, texture: 'membrane', note: 'bandă în colțuri' },
+          { name: 'Hidroizolație, două straturi', mm: 1, texture: 'membrane', note: 'bandă în colțuri' },
           { name: 'Șapă în pantă', mm: 55, texture: 'screed' },
         ] } },
         { type: 'order', question: 'Pune în ordine lucrările din baie', items: ['Țevi și cabluri în pereți, probate și fotografiate', 'Tencuială și șapă în pantă', 'Hidroizolație cu benzi la colțuri', 'Faianță și gresie', 'Chit de rosturi și silicon', 'Obiecte sanitare și baterii'], why: 'Proba de presiune se face înainte să acoperi. După faianță, o țeavă care picură înseamnă spart de la capăt.' },
@@ -276,7 +272,7 @@ const m: Module = {
         'Fotografiază și probează instalațiile înainte să le acoperi.',
         'De la ud la uscat, de la murdar la curat: parchetul și ușile la final.',
       ],
-      sources: [S.baie, S.baie2, S.baie3, S.colt, S.gk, S.gkp, S.rbi],
+      sources: [S.baie2, S.baie, S.baie3, S.colt, S.gk],
     },
   ],
   glossary: [

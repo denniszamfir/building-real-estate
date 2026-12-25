@@ -1,12 +1,8 @@
 import type { Module } from '../types.ts'
 
 const S = {
-  i9: { title: 'Normativul I9-2022, reglementarea publicată (Portal Legislativ)', url: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/262281' },
-  i9pdf: { title: 'Normativ I9-2022 privind instalațiile sanitare, Monitorul Oficial 1167', url: 'https://drimand.ro/download/45%20NORMATIV%20I9%20-%202022.pdf' },
-  i9ghid: { title: 'Normativul I9-2022 explicat', url: 'https://brig.ro/blog/normativul-i9-2022-explicat-ce-trebuie-sa-stii-despre-proiectarea-instalatiilor-sanitare-in-romania' },
+  i9: { title: 'Normativul I9-2022 privind instalațiile sanitare, text integral (PDF)', url: 'https://normativul.ro/upload-pdf/Normativ%20I9-2022.pdf' },
   canal: { title: 'Cum se face canalizarea la o casă', url: 'https://normativul.ro/230/cum-se-face-canalizarea-la-o-casa/' },
-  panta: { title: 'Increased pipe gradient: is it a practical response? (ICC)', url: 'https://www.iccsafe.org/building-safety-journal//increased-pipe-gradient-is-it-a-practical-response-to-reduced-flush-volumes' },
-  nhbc: { title: 'NHBC: design to avoid damage and blockages', url: 'https://nhbc-standards.co.uk/2020/5-substructure-ground-floors-drainage-and-basements/5-3-drainage-below-ground/5-3-7-design-to-avoid-damage-and-blockages/' },
   reductor: { title: 'Reductor de presiune, domeniu 0,5-6 bar (Bianchi, fișă tehnică)', url: 'https://cdn.contentspeed.ro/pimromstal.websales.ro/cs-content/cs-docs/products/reductorpresiunebianchifisatehnica746fisa20tehnica_9882_40_1696554951.pdf' },
   presiune: { title: 'Service water pressure (Building America Solution Center)', url: 'https://basc.pnnl.gov/resource-guides/service-water-pressure' },
   dedurizator: { title: 'Cum funcționează un dedurizator și de ce ai nevoie de el', url: 'https://www.hornbach.ro/proiecte/cum-functioneaza-un-dedurizator-si-de-ce-aveti-nevoie-de-el/' },
@@ -22,7 +18,6 @@ const S = {
   ord119: { title: 'Ordinul 119/2014, norme de igienă, text cu modificări (FAOLEX)', url: 'https://faolex.fao.org/docs/pdf/rom226031.pdf' },
   fosaPret: { title: 'Preț fosă septică montată', url: 'https://ghidamenajari.ro/instalatii-casa/cat-costa-fosa-septica-montata-pret/' },
   racord: { title: 'Obligația racordării la rețeaua de canalizare', url: 'https://www.puterea.ro/obligatia-racordarii-la-reteaua-de-canalizare/' },
-  proba: { title: 'Caiet de sarcini instalații sanitare: probe de presiune', url: 'https://www.ps2.ro/attachments/article/944/CS%20I.%20SANITARE.docx' },
 }
 
 const m: Module = {
@@ -47,7 +42,7 @@ const m: Module = {
           figure: { kind: 'sequence', steps: [
             { title: 'Branșament sau puț', detail: 'Țeavă de polietilenă, sub adâncimea de îngheț.' }, { title: 'Contor și robinet general', detail: 'Locul de unde oprești toată apa.' }, { title: 'Filtru de sedimente', detail: 'Reține nisip și rugină. Se curăță periodic.' }, { title: 'Reductor de presiune', detail: 'Coboară și ține constantă presiunea, uzual la 3 bar.' }, { title: 'Dedurizator, dacă apa e dură', detail: 'Scoate calcarul înainte de boiler.' }, { title: 'Distribuitor', detail: 'Câte o țeavă și un robinet pentru fiecare consumator.' } ] } },
         { type: 'estimate', question: 'La ce presiune se reglează de obicei apa într-o casă, după reductor?', min: 0.5, max: 10, step: 0.5, unit: 'bar', answer: 3, tolerance: 1,
-          why: 'Multe reductoare vin reglate din fabrică la 3 bar. Sub 1,5 bar dușul e slab, peste 5-6 bar țevile fac zgomot, bateriile picură și furtunurile flexibile cedează mai repede. Un etaj consumă cam 0,3 bar.' },
+          why: 'Multe reductoare vin reglate din fabrică la 3 bar. Normativul I9 recomandă să rămâi sub 4 bar la robinete și nu admite peste 6. Sub 1,5 bar dușul e slab, iar la presiune mare bateriile picură și furtunurile flexibile cedează mai repede. Un etaj consumă cam 0,3 bar.' },
         { type: 'choice', question: 'Ai deja 3 bar în stradă, măsurați ziua. Mai pui reductor?', options: [
           { text: 'Da, noaptea presiunea poate crește', correct: true, why: 'Când nimeni nu consumă, presiunea urcă, iar pompele rețelei pot da și lovituri scurte. Reductorul le ține departe de furtunul mașinii de spălat, care e veriga slabă.' },
           { text: 'Nu, trei bari sunt exact cât îmi trebuie', correct: false, why: 'Ai măsurat un moment. Presiunea se schimbă cu ora, cu consumul din cartier și cu intervențiile companiei de apă.' },
@@ -65,7 +60,7 @@ const m: Module = {
           { label: 'Foraj', value: 'cam 130-350 lei/m', note: 'Ofertă de firmă, cu tubaj. Pompa și instalația se adaugă separat.' },
           { label: 'Pompă submersibilă', value: 'de la circa 1.000 lei', note: 'Plus vas de expansiune sau convertizor, ca să nu pornească la fiecare pahar.' },
           { label: 'Analiza apei', value: 'înainte de a o bea', note: 'Cere nitrați, bacterii, fier, mangan și duritate.' },
-          { label: 'Acte', value: 'întrebi la Apele Române și la primărie', note: 'Sursele se contrazic despre cazurile scutite. Confirmă pentru zona ta.' } ] },
+          { label: 'Acte', value: 'întrebi la Apele Române și la primărie', note: 'Normativul I9 cere acordul autorităților înainte de foraj. Ce hârtii îți trebuie exact afli de la ele, pentru zona ta.' } ] },
         { type: 'scenario', situation: 'Apa din zona ta lasă depuneri albe pe fierbător. Vrei boiler nou și pui la socoteală tratarea apei.', question: 'Cum procedezi?', options: [
           { text: 'Cumpăr cel mai mare dedurizator la reducere', result: 'gresit', outcome: 'Supradimensionat, regenerează prost și consumă sare. Capacitatea se alege după duritate și numărul de persoane.' },
           { text: 'Fac analiza, apoi montez filtru și dedurizator potrivit, cu ocolire pentru grădină', result: 'bun', outcome: 'Protejezi boilerul și bateriile fără să uzi roșiile cu apă tratată. Dedurizatorul costă de obicei câteva mii de lei și cere sare.' },
@@ -103,7 +98,7 @@ const m: Module = {
           { text: 'Cupru moale, direct în șapă, fără protecție', correct: false, why: 'Cimentul și umezeala pot ataca metalul, iar dilatarea nu are loc. Metalul îngropat cere manta și izolație.' },
           { text: 'Multistrat sau PEX dintr-o bucată, în tub de protecție', correct: true, why: 'Zero îmbinări sub șapă. Tubul izolează, lasă loc de dilatare și, la PEX, permite uneori schimbarea țevii fără spart.' } ] },
         { type: 'facts', title: 'Detalii care fac diferența', rows: [
-          { label: 'Izolație pe apa caldă', value: 'obligatoriu gândită din start', note: 'Reduce pierderile și timpul de așteptare.' },
+          { label: 'Izolație pe apa caldă', value: 'obligatorie pe distribuție', note: 'O cere normativul I9, și la recirculare. Reduce pierderile și timpul de așteptare.' },
           { label: 'Izolație pe apa rece', value: 'tub subțire', note: 'Altfel, vara apare condens pe țeavă.' },
           { label: 'Barieră de oxigen', value: 'la încălzire', note: 'Fără ea, oxigenul trece prin plastic și ruginește piesele din oțel.' },
           { label: 'Soare', value: 'dușmanul plasticului', note: 'PPR și PEX nu se lasă la vedere în curte.' } ] },
@@ -115,7 +110,7 @@ const m: Module = {
           { text: 'Îl pun să facă multistrat, cu clește împrumutat', result: 'gresit', outcome: 'O presare cu profil greșit poate ține la probă și ceda peste doi ani. Sistemul cere scula lui și o mână obișnuită cu ea.' } ] },
       ],
       remember: [ 'Scurgerile apar la îmbinări, deci îngroapă cât mai puține.', 'Pentru o casă obișnuită: multistrat sau PEX din distribuitor, PPR la coloane drepte.', 'Nicio țeavă nu se acoperă înainte de proba de presiune și de poze.' ],
-      sources: [S.tevi, S.teviPret, S.cupru, S.i9pdf],
+      sources: [S.i9, S.tevi, S.teviPret, S.cupru],
     },
     {
       id: 'sanitare-scurgere-si-panta',
@@ -124,13 +119,13 @@ const m: Module = {
       goal: 'La final știi să alegi diametrul și panta unei scurgeri, să explici sifonul și să recunoști lipsa ventilației.',
       steps: [
         { type: 'scenario', situation: 'Țeava de la WC are 4 m până la coloană. Meșterul spune: „O fac cu pantă mare, 15 cm pe metru, să curgă bine.”', question: 'Ce îi răspunzi?', options: [
-          { text: 'Perfect, cu cât e mai înclinată, cu atât curge mai bine', result: 'gresit', outcome: 'Apa fuge înainte și lasă solidele pe țeavă. După câteva luni ai dop, tocmai pentru că panta e mare.' },
+          { text: 'Perfect, cu cât e mai înclinată, cu atât curge mai bine', result: 'gresit', outcome: 'Apa poate fugi înainte și lăsa solidele pe țeavă, iar în timp se face dop. În plus, cobori 60 cm pe 4 m, fără niciun câștig.' },
           { text: 'O pun aproape orizontală, să nu cobor tavanul', result: 'gresit', outcome: 'Apa abia se mișcă, grăsimea și hârtia se depun. E cealaltă cale spre aceeași înfundare.' },
           { text: 'Vreau cam 2 cm pe metru la țeava de 110', result: 'bun', outcome: 'Pe 4 m înseamnă 8 cm diferență. Apa are viteză destulă ca să care solidele, dar și adâncime destulă ca să le ridice.' } ] },
         { type: 'text', title: 'Apa trebuie să ducă și restul', body: [
-          'Scurgerea lucrează fără pompă, doar cu gravitația. Apa trebuie să aibă două lucruri deodată: **viteză**, ca să împingă, și **adâncime**, ca să plutească solidele. În practică se urmărește o viteză de cam 0,7 m/s.',
-          'Panta mică taie viteza. Panta mare taie adâncimea. Între ele e zona bună, și ea depinde de diametru.' ],
-          figure: { kind: 'bars', title: 'Pantă minimă recomandată, în funcție de diametru', unit: 'cm/m', best: 'none', rows: [ { label: '50 mm (lavoar, duș)', value: 3 }, { label: '75 mm', value: 2.5 }, { label: '110 mm (WC, coloană)', value: 2 } ] } },
+          'Scurgerea lucrează fără pompă, doar cu gravitația. Apa trebuie să aibă două lucruri deodată: **viteză**, ca să împingă, și **adâncime**, ca să plutească solidele. Normativul I9 cere o viteză de cel puțin 0,7 m/s.',
+          'Panta mică taie viteza. Panta mare taie adâncimea. Între ele e zona bună, și ea depinde de diametru. Minimul din I9 e 2,5 cm pe metru la 50 mm și 1,5 la 110 mm.' ],
+          figure: { kind: 'bars', title: 'Panta normală după I9, în funcție de diametru', unit: 'cm/m', best: 'none', rows: [ { label: '50 mm (lavoar, duș)', value: 3.5 }, { label: '75 mm', value: 2.5 }, { label: '110 mm (WC, coloană)', value: 2 } ] } },
         { type: 'lab', title: 'Joacă-te cu panta', lab: 'scurgere', mission: 'Pornește de la pantă zero și crește încet. Găsește punctul în care solidele încep să plece, apoi continuă până rămân din nou în urmă. Notează intervalul bun și compară-l cu regula de 2 cm pe metru.' },
         { type: 'match', question: 'Ce diametru primește fiecare obiect?', pairs: [
           { left: 'Lavoar', right: '40-50 mm' }, { left: 'Duș sau mașină de spălat', right: '50 mm' }, { left: 'WC', right: '110 mm' }, { left: 'Coloana casei', right: '110 mm' } ],
@@ -145,8 +140,8 @@ const m: Module = {
           { text: 'Un sifon mai mare la chiuvetă', correct: false, why: 'Un sifon mai adânc rezistă puțin mai mult, dar coloana tot va trage aer de undeva. Tratezi semnul, nu cauza.' },
           { text: 'O pantă mai mare la chiuvetă', correct: false, why: 'Panta țevii de chiuvetă nu schimbă presiunea din coloană. Gâlgâitul e semn de lipsă de aer.' } ] },
         { type: 'text', title: 'Coloana urcă până peste acoperiș', body: [
-          'Coloana de scurgere se prelungește în sus și iese prin învelitoare. E **ventilația primară** și lasă aerul să intre când apa coboară. Un aerator cu membrană poate ajuta la un obiect îndepărtat, dar nu ține loc de ieșirea pe acoperiș.',
-          'La piciorul coloanei folosești două coturi de 45 de grade, nu unul de 90. Lângă el lași o **piesă de curățire**, accesibilă.' ] },
+          'Coloana de scurgere se prelungește în sus și iese prin învelitoare, cu cel puțin 50 cm. E **ventilația primară** și lasă aerul să intre când apa coboară. Un aerator cu membrană se admite doar în cazuri justificate și în loc accesibil.',
+          'La piciorul coloanei folosești două coturi de 45 de grade, nu unul de 90. Lângă el lași o **piesă de curățire**, accesibilă. I9 cere și coloane separate pentru bucătărie și pentru băi.' ] },
         { type: 'estimate', question: 'Țeava de 110 mm are 6 m până la căminul din curte. Cu câți centimetri coboară, la 2%?', min: 0, max: 60, step: 1, unit: 'cm', answer: 12, tolerance: 1,
           why: 'Două procente înseamnă 2 cm la fiecare metru, deci 12 cm. De aici vine cota căminului și a fundației, așa că se calculează înainte de săpătură.' },
         { type: 'scenario', situation: 'Vrei să muți WC-ul în partea opusă a băii, la 5 m de coloană. Sub gresie ai doar 8 cm până la placă.', question: 'Ce alegi?', options: [
@@ -154,8 +149,8 @@ const m: Module = {
           { text: 'Las WC-ul lângă coloană și mut lavoarul', result: 'bun', outcome: 'Lavoarul are țeavă subțire și se mută ușor. WC-ul lângă coloană e regula de aur a unei băi ieftine și liniștite.' },
           { text: 'Trec țeava pe sub placă, în tavanul de jos', result: 'merge', outcome: 'Tehnic se poate, cu goluri aprobate de structurist și tavan fals. Se aude apa în camera de jos, deci ai nevoie de țeavă fonoabsorbantă.' } ] },
       ],
-      remember: [ 'Pantă: circa 2 cm pe metru la 110 mm, circa 3 cm la 50 mm.', 'Sifonul ține mirosul afară, iar aerisirea ține apa în sifon.', 'WC-ul stă aproape de coloană, restul se poate muta.' ],
-      sources: [S.i9, S.i9ghid, S.canal, S.panta, S.nhbc],
+      remember: [ 'Pantă: circa 2 cm pe metru la 110 mm, circa 3-3,5 cm la 50 mm.', 'Sifonul ține mirosul afară, iar aerisirea ține apa în sifon.', 'WC-ul stă aproape de coloană, restul se poate muta.' ],
+      sources: [S.i9, S.canal],
     },
     {
       id: 'sanitare-apa-calda-si-ape-uzate',
@@ -171,17 +166,17 @@ const m: Module = {
           figure: { kind: 'bars', title: 'Curent pe an pentru apa caldă a 4 persoane (estimare)', unit: 'kWh', best: 'low', rows: [ { label: 'Boiler electric clasic', value: 2400 }, { label: 'Boiler termodinamic', value: 800 } ] } },
         { type: 'choice', question: 'La ce temperatură ții apa în boiler?', options: [
           { text: '40 °C, ca să economisesc și să nu se ardă nimeni', correct: false, why: 'Între 20 și 45 °C se înmulțește Legionella, o bacterie care ajunge în plămâni prin aburii dușului. Economia nu merită riscul.' },
-          { text: '80 °C, ca să fiu în siguranță', correct: false, why: 'Omoară bacteriile, dar arde pielea în secunde, depune calcar repede și crește pierderile.' },
-          { text: 'În jur de 60 °C, cu amestec la ieșire', correct: true, why: 'Ghidurile de sănătate recomandă stocare la cel puțin 60 °C și minimum 50 °C la robinet. Un ventil de amestec sau o baterie termostatică te apără de opărire. Unele pompe fac asta prin încălzire periodică.' } ] },
+          { text: '80 °C, ca să fiu în siguranță', correct: false, why: 'Omoară bacteriile, dar arde pielea aproape instantaneu, depune calcar repede și crește pierderile. I9 nu admite apă de consum peste 60 °C.' },
+          { text: 'În jur de 60 °C, cu amestec la ieșire', correct: true, why: 'I9 cere 55-60 °C în țevile de distribuție, contra Legionella. Dar la 60 °C pielea se arde într-o secundă, așa că în baie temperatura se limitează la 50 °C sau mai puțin. Pui ventil de amestec ori baterie termostatică, mai ales dacă ai copii.' } ] },
         { type: 'text', title: 'De ce aștepți apa caldă', body: [
           'Între boiler și baie stă apă răcită în țeavă. Pe 15 m de țeavă de 20 mm sunt cam 3 litri, pe care îi dai la canal de fiecare dată.',
-          '**Recircularea** e o a treia țeavă, cu o pompă mică, prin care apa caldă se învârte. E confortabilă la trasee lungi, dar pierde căldură continuu. Pune-o pe temporizator sau pe buton și izolează bine țevile. Mai bun e un proiect cu băile aproape de boiler.' ] },
+          '**Recircularea** e o a treia țeavă, cu o pompă mică, prin care apa caldă se învârte. E confortabilă, iar I9 o cere când traseul trece de 30 m, dar pierde căldură continuu. Pune-o pe temporizator sau pe buton și izolează bine țevile. Mai bun e un proiect cu băile aproape de boiler.' ] },
         { type: 'match', question: 'Potrivește casa cu soluția pentru ape uzate.', pairs: [
           { left: 'Stradă cu canalizare', right: 'Racord, de regulă obligatoriu' }, { left: 'Lot mare, sol care absoarbe', right: 'Fosă cu mai multe camere și drenaj' }, { left: 'Lot mic sau sol argilos', right: 'Stație de epurare, cu aviz de evacuare' }, { left: 'Casă de weekend', right: 'Bazin etanș, vidanjat' } ],
           why: 'Alegerea depinde de sol, lot și cât de des stai acolo. Stația de epurare are nevoie de curent și de folosire constantă, pentru că bacteriile din ea mor de foame.' },
         { type: 'facts', title: 'Fosă și stație, pe scurt', rows: [
-          { label: 'Distanță', value: 'minimum 10 m', note: 'Fosele vidanjabile stau la cel puțin 10 m de cea mai apropiată locuință și de sursa de apă, după Ordinul 119/2014.' },
-          { label: 'Puț de băut', value: 'cât mai departe, în amonte', note: 'Multe ghiduri recomandă 30 m, dacă lotul permite. Primăria poate cere mai mult.' },
+          { label: 'Distanță', value: 'minimum 10 m', note: 'Față de cea mai apropiată locuință, după Ordinul 119/2014. Confirmă la primărie, inclusiv distanța față de gard.' },
+          { label: 'Puț de băut', value: '20-50 m de fosă', note: 'I9 cere 20 m dacă fosa e în aval și 50 m dacă e în amonte. Alte norme citează 10 m, dar aici mergi pe distanța mai mare.' },
           { label: 'Fosă ecologică montată', value: 'circa 7.000-16.000 lei', note: 'Pentru 4-5 persoane, cu drenaj.' },
           { label: 'Stație de epurare', value: 'de la 7.500 lei echipamentul', note: 'Unele modele ajung la 20.000 lei. Consumă curent tot anul.' } ] },
         { type: 'text', title: 'Apa de ploaie are drumul ei', body: [
@@ -189,14 +184,14 @@ const m: Module = {
           'Trimite-o la rezervor pentru grădină, la infiltrare departe de fundație sau la rețeaua pluvială. Nu în curtea vecinului și nu lângă zidul tău, unde ar uda exact pământul de care se sprijină casa.' ],
           figure: { kind: 'sequence', steps: [ { title: 'Jgheab și burlan', detail: 'Adună apa de pe acoperiș.' }, { title: 'Filtru de frunze', detail: 'Oprește resturile înainte de rezervor.' }, { title: 'Rezervor', detail: 'Apă pentru grădină și spălat curtea.' }, { title: 'Preaplin spre infiltrare', detail: 'La câțiva metri de fundație, după tipul de sol.' } ] } },
         { type: 'order', question: 'Pune în ordine verificările înainte să închizi pereții.', items: [ 'Capete închise și instalație umplută cu apă', 'Aerisirea țevilor', 'Presiune ridicată la valoarea din proiect', 'Așteptare și citirea manometrului', 'Verificarea fiecărei îmbinări', 'Proces-verbal și poze' ],
-          why: 'Aerul comprimat ascuns falsifică citirea, deci se scoate întâi. În caietele de sarcini apare des proba la 1,5 ori presiunea de lucru, cu cel puțin 20 de minute de urmărire. Valoarea exactă o dă proiectul și producătorul țevii.' },
+          why: 'Aerul comprimat ascuns falsifică citirea, deci se scoate întâi. I9 cere proba la 1,5 ori presiunea de lucru, dar cel puțin 6 bar, minimum 20 de minute, fără scădere. Valoarea exactă o dau proiectul și producătorul țevii.' },
         { type: 'scenario', situation: 'Vineri seara, manometrul arată o scădere de la 9 la 8,4 bar într-o oră. Luni vine șapa.', question: 'Ce faci?', options: [
           { text: 'Las șapa să vină, scăderea e mică', result: 'gresit', outcome: 'O picurare lentă sub șapă nu se vede luni, ci peste un an, când se umflă parchetul. Reparația costă de zeci de ori mai mult.' },
-          { text: 'Aduc din nou la presiune, verific îmbinările și repet până rămâne stabilă', result: 'bun', outcome: 'La țevile din plastic o mică scădere la început e normală, pentru că se întind. A doua probă, stabilă, face diferența între întindere și scurgere.' },
+          { text: 'Aduc din nou la presiune, verific îmbinările și repet până rămâne stabilă', result: 'bun', outcome: 'La țevile din plastic o mică scădere la început e normală, pentru că se întind. A doua probă trebuie să stea nemișcată, altfel ai o scurgere.' },
           { text: 'Amân șapa cu o săptămână și văd', result: 'merge', outcome: 'E mai bine decât să acoperi o problemă, dar doar timpul nu îți spune nimic. Trebuie refăcută proba și căutată cauza.' } ] },
       ],
-      remember: [ 'Apa caldă se stochează la circa 60 °C și se amestecă înainte de piele.', 'Apa de ploaie nu intră niciodată în fosă sau în canalizarea menajeră.', 'Fără probă de presiune notată și pozată, nu se toarnă șapa.' ],
-      sources: [S.legionella, S.apaCalda, S.recirc, S.boiler, S.ord119, S.fosaPret, S.racord, S.proba],
+      remember: [ 'Apa caldă se stochează la circa 60 °C și se amestecă înainte de piele, pentru că la 60 °C arde într-o secundă.', 'Apa de ploaie nu intră niciodată în fosă sau în canalizarea menajeră.', 'Fără probă de presiune notată și pozată, nu se toarnă șapa.' ],
+      sources: [S.i9, S.legionella, S.ord119, S.recirc, S.boiler, S.apaCalda, S.fosaPret, S.racord],
     },
   ],
   glossary: [

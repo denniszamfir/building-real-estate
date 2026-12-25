@@ -42,16 +42,16 @@ export default [
   },
   {
     id: 'monofazat-sau-trifazat', question: 'Branșament monofazat sau trifazat?', module: 'electric',
-    short: 'La casă nouă, trifazat. Diferența de tarif la racordare e de ordinul a o sută de lei, iar trecerea ulterioară costă mii.',
+    short: 'La casă nouă, trifazat. Racordarea costă de obicei cu o mie-două de lei mai mult, iar trecerea ulterioară poate ajunge la 3.000-9.500 lei.',
     criteria: ['Cost la început', 'Putere disponibilă', 'Pregătit pentru mașină și pompă', 'Simplitatea tabloului'],
     options: [
-      { name: 'Monofazat, 230 V', texture: 'copper', scores: [5, 2, 2, 5], pros: ['Tablou mai mic și mai ieftin', 'Ajunge pentru o casă cu gaz'], cons: ['De regulă până la circa 11 kVA', 'Plita și stația auto încarcă aceeași fază'], pickIf: 'Ai casă mică, pe gaz, sau casă de vacanță.' },
+      { name: 'Monofazat, 230 V', texture: 'copper', scores: [5, 2, 2, 5], pros: ['Tablou mai mic și mai ieftin', 'Ajunge pentru o casă cu gaz'], cons: ['De obicei 5-9 kW aprobați, rar peste 11', 'Plita și stația auto încarcă aceeași fază'], pickIf: 'Ai casă mică, pe gaz, sau casă de vacanță.' },
       { name: 'Trifazat, 400 V', texture: 'copper', scores: [3, 5, 5, 3], pros: ['Împarte consumul pe trei faze', 'Permite stație auto de 11 kW'], cons: ['Tablou mai mare', 'Fazele trebuie echilibrate de electrician'], pickIf: 'Construiești nou sau vrei pompă, panouri ori mașină electrică.' },
     ],
   },
   {
     id: 'fotovoltaice-cu-sau-fara-baterie', question: 'Panouri fotovoltaice cu sau fără baterie?', module: 'electric',
-    short: 'Fără baterie, dar cu invertor pregătit pentru ea. Compensarea lunară până la sfârșitul lui 2030 ține loc de baterie, dacă rețeaua e stabilă.',
+    short: 'Fără baterie, dar cu invertor pregătit pentru ea. La o rețea stabilă, 10 kWh de baterie aduc cam 1.000-1.400 lei pe an, deci se amortizează greu.',
     criteria: ['Investiție', 'Amortizare acum', 'Curent la pană', 'Pregătit pentru după 2030', 'Simplitate'],
     options: [
       { name: 'Fără baterie', materialId: 'panouri-fotovoltaice', texture: 'glass', scores: [4, 5, 1, 3, 5], pros: ['Cea mai scurtă amortizare', 'Mai puține piese care se pot strica'], cons: ['Se oprește când pică rețeaua', 'Depinde de regulile pentru prosumatori'], pickIf: 'Ai rețea stabilă și vrei factură mică repede.' },

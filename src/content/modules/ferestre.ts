@@ -3,16 +3,12 @@ import type { Module } from '../types.ts'
 const S = {
   isover: { title: 'Isover: parametrii λ, R și U, valori Mc 001-2022', url: 'https://www.isover.ro/conformarea-anvelopei-parametrii-l-r-si-u' },
   cpe: { title: 'CPE Proiect: rezistențe termice minime Mc 001-2022', url: 'https://www.cpeproiect.ro/rezistente-termice-minime-mc-001-2022/' },
-  brig: { title: 'Brig: prețuri tâmplărie', url: 'https://brig.ro/tamplarie/brasov' },
-  hornFereastra: { title: 'Hornbach: fereastră PVC 5 camere, tripan', url: 'https://www.hornbach.ro/p/fereastra-pvc-termopan-5-camere-tripan-56x86-cm-alba-antracit-deschidere-dubla-stanga/12019687/' },
-  alu: { title: 'Ferestre și uși din aluminiu în 2026', url: 'https://www.mamasisotie.ro/ferestre-si-usi-din-aluminiu-in-2026-cat-costa-cat-izoleaza-si-cand-merita-cu-adevarat-investitia/' },
-  viata: { title: 'uPVC, lemn, aluminiu: cost și durată de viață', url: 'https://windowcost-327.pages.dev/guides/upvc-vs-timber-cost/' },
+  ghid: { title: 'Energie Acasă: tâmplărie PVC, aluminiu sau lemn', url: 'https://energieacasa.ro/ghid/tamplarie-pvc-vs-aluminiu-vs-lemn' },
   bwf: { title: 'BWF: raport ciclu de viață pentru ferestre', url: 'https://www.bwf.org.uk/wp-content/uploads/Life-Cycle-Assessment-Report.pdf' },
   salamander: { title: 'Salamander: cum se calculează Uw', url: 'https://salamander-windows.com/blog/calculate-window-u-value' },
   edgetech: { title: 'Fereastra.ro: distanțiere flexibile și efectul asupra Uw', url: 'https://www.fereastra.ro/produse-tehnologii/edgetech-flexible-spacers-more-efficiency-in-igu-manufacture' },
   ral: { title: 'Hornbach: montajul ferestrelor conform RAL', url: 'https://www.hornbach.ro/proiecte/montarea-conform-standardului-ral-la-ferestre/' },
   adev: { title: 'Adevărul: etanșarea la aer și apă a tâmplăriei în nZEB', url: 'https://adevarul.ro/stil-de-viata/tehnologie/etansarea-la-aer-si-apa-in-constructiile-nzeb-ce-2548215.html' },
-  selfbuild: { title: 'Self-build: cum montezi corect ferestrele', url: 'https://www.self-build.co.uk/installing-windows-get-right/' },
   aivc: { title: 'AIVC: valori g măsurate pentru umbrire exterioară și interioară', url: 'https://www.aivc.org/resource/outdoor-measurements-g-values-external-interpane-and-internal-sunshades' },
   psu: { title: 'Penn State: dispozitive de umbrire', url: 'https://courses.ems.psu.edu/egee102/book/export/html/2020' },
 }
@@ -46,14 +42,14 @@ const m: Module = {
         { type: 'choice', question: 'De ce este PVC-ul cel mai folosit la noi?', options: [
           { text: 'Izolează bine la cel mai mic preț și nu se vopsește', correct: true, why: 'Camerele cu aer din profil izolează, materialul se extrudează ieftin, iar întreținerea înseamnă apă cu detergent și garnituri curate.' },
           { text: 'Este cel mai rezistent material pentru deschideri foarte mari', correct: false, why: 'Invers: PVC-ul e moale și are nevoie de oțel în interior. La ferestre foarte mari, aluminiul e mai sigur.' },
-          { text: 'Pentru că rezistă cel mai mult în timp', correct: false, why: 'Un PVC bun ține cam 25-35 de ani. Aluminiul trece de obicei de 40.' },
-          { text: 'Pentru că norma cere PVC la casele noi', correct: false, why: 'Norma cere o performanță, nu un material. Orice ramă e bună dacă fereastra întreagă atinge valoarea cerută.' },
+          { text: 'Pentru că rezistă cel mai mult în timp', correct: false, why: 'Un PVC bun ține cam 25-35 de ani. Aluminiul și lemnul bine întreținut pot ține mai mult.' },
+          { text: 'Pentru că norma cere PVC la casele noi', correct: false, why: 'Norma recomandă o performanță, nu un material. Orice ramă e bună dacă fereastra întreagă atinge valoarea de referință.' },
         ] },
         { type: 'text', title: 'Cele patru variante, pe scurt', body: [
           '**PVC**: ieftin, izolează bine, fără vopsit. Se dilată la soare, mai ales în culori închise, și are nevoie de armătură din oțel zincat.',
           '**Lemn stratificat**: cald, reparabil, izolează bine prin el însuși. Cere un strat nou de lazură sau vopsea la câțiva ani, mai des pe sud și vest. **Aluminiu**: subțire, rigid, durabil, bun la glisante mari, dar scump când vrei și izolare bună.',
           '**Lemn-aluminiu**: lemn la interior, tablă de aluminiu spre ploaie. Tehnic cea mai completă variantă, cu prețul pe măsură.',
-        ], figure: { kind: 'bars', title: 'Durată de viață obișnuită, cu întreținere', unit: 'ani', best: 'high', rows: [
+        ], figure: { kind: 'bars', title: 'Durată de viață orientativă, cu întreținere', unit: 'ani', best: 'high', rows: [
           { label: 'PVC', value: 30 }, { label: 'Lemn întreținut', value: 40 }, { label: 'Aluminiu', value: 45 }, { label: 'Lemn-aluminiu', value: 50 },
         ] } },
         { type: 'match', question: 'Leagă situația de rama potrivită', pairs: [
@@ -63,10 +59,10 @@ const m: Module = {
           { left: 'Lemn la interior, fără vopsit afară', right: 'Lemn-aluminiu' },
         ], why: 'Nu există o ramă cea mai bună. Dimensiunea, clădirea și cine o întreține decid mai mult decât materialul în sine.' },
         { type: 'facts', title: 'Ce ceri în ofertă', rows: [
-          { label: 'Uw, fereastra întreagă', value: 'cel mult 1,11 W/m²K', note: 'reperul Mc 001-2022 pentru locuințe noi' },
+          { label: 'Uw, fereastra întreagă', value: 'cel mult 1,11 W/m²K', note: 'valoarea recomandată de Mc 001-2022 la locuințe noi; 1,20 la renovare' },
           { label: 'Adâncime profil PVC', value: '70-82 mm', note: 'mai adânc înseamnă loc pentru tripan și mai multă izolare' },
           { label: 'Armătură în PVC', value: 'oțel zincat, minimum 1,5 mm', note: 'cere grosimea scrisă în ofertă' },
-          { label: 'PVC cu tripan', value: 'cam 800-1.200 lei/mp', note: 'fără montaj, orientativ 2026' },
+          { label: 'PVC cu tripan', value: 'cam 900-1.800 lei/mp', note: 'fără montaj, orientativ 2026; montajul, încă 80-200 lei/mp' },
         ] },
         { type: 'choice', question: 'Vrei tâmplărie antracit pe sud, cu geamuri de 2,4 m înălțime. Care e riscul principal la PVC?', options: [
           { text: 'Culoarea închisă scade la jumătate izolarea profilului', correct: false, why: 'Folia colorată nu schimbă aproape deloc izolarea. Problema e mecanică, de dilatare.' },
@@ -85,7 +81,7 @@ const m: Module = {
         'Aluminiul merită la deschideri mari, dar numai cu barieră termică serioasă.',
         'Compară Uw pentru fereastra întreagă, nu numărul de camere din profil.',
       ],
-      sources: [S.isover, S.brig, S.alu, S.viata, S.bwf],
+      sources: [S.ghid, S.isover, S.cpe, S.bwf],
     },
     {
       id: 'ferestre-ce-geam',
@@ -93,7 +89,7 @@ const m: Module = {
       minutes: 9,
       goal: 'La final știi să citești Ug, Uw și g dintr-o ofertă și să alegi geamul potrivit.',
       steps: [
-        { type: 'estimate', question: 'Afară sunt -15 °C, în casă 20 °C. Ce temperatură are fața interioară a unui geam simplu, ca la ferestrele vechi?', min: -10, max: 18, step: 1, unit: '°C', answer: -6, tolerance: 4, why: 'Un geam simplu are U de aproximativ 5,7, deci fața dinspre cameră coboară sub zero. De aici florile de gheață. La un geam dublu modern ajungi la vreo 15 °C, iar la tripan la peste 17 °C.' },
+        { type: 'estimate', question: 'Afară sunt -15 °C, în casă 20 °C. Ce temperatură are fața interioară a unui geam simplu, ca la ferestrele vechi?', min: -10, max: 18, step: 1, unit: '°C', answer: -6, tolerance: 4, why: 'Un geam simplu are U de aproximativ 5,7, deci fața dinspre cameră coboară sub zero. De aici florile de gheață. La un geam dublu modern ajungi la vreo 15 °C, iar la tripan la vreo 17 °C.' },
         { type: 'text', title: 'Ce te încălzește, de fapt', body: [
           'Sticla nu izolează. Izolează spațiul dintre foi, umplut cu **argon**, un gaz inert care conduce căldura mai greu decât aerul.',
           'Al doilea truc este stratul **low-e**: o peliculă metalică invizibilă, care trimite căldura camerei înapoi în casă. Un geam dublu fără low-e și argon izolează mult mai slab, chiar dacă arată la fel. De aceea contează cifra, nu numărul de foi.',
@@ -136,7 +132,7 @@ const m: Module = {
         { type: 'scenario', situation: 'Renovezi un apartament la bloc reabilitat. Ferestrele au 6 mp în total. Tripanul costă cu 1.800 de lei mai mult decât un dublu low-e cu argon și distanțier cald.', question: 'Cum gândești?',
           options: [
             { text: 'Iau tripan dacă profilul îl duce, pentru confort și zgomot verificat separat', result: 'bun', outcome: 'La suprafață mică economia de bani vine încet, dar geamul cald se simte lângă pat sau birou. Pentru zgomot ceri altă cifră: Rw și foi de grosimi diferite.' },
-            { text: 'Iau dublu bun și pun diferența în montaj și umbrire', result: 'bun', outcome: 'Alegere corectă la renovare. Un dublu montat etanș bate un tripan pus doar cu spumă.' },
+            { text: 'Iau dublu bun și pun diferența în montaj și umbrire', result: 'bun', outcome: 'Alegere corectă la renovare. Un dublu montat etanș poate bate un tripan pus doar cu spumă.' },
             { text: 'Iau tripan, pentru că oprește sigur zgomotul străzii', result: 'gresit', outcome: 'Trei foi egale pot izola fonic cam la fel ca două. Contează foi de grosimi diferite, sticla laminată și etanșarea.' },
           ] },
       ],
@@ -145,7 +141,7 @@ const m: Module = {
         'La casă nouă alege tripan cu low-e, argon și distanțier cald.',
         'Tripanul nu înseamnă automat liniște: pentru zgomot ceri Rw.',
       ],
-      sources: [S.salamander, S.edgetech, S.isover, S.cpe],
+      sources: [S.isover, S.cpe, S.ghid, S.salamander, S.edgetech],
     },
     {
       id: 'ferestre-montaj',
@@ -176,9 +172,9 @@ const m: Module = {
           'O **punte termică** este un loc unde căldura găsește o scurtătură prin izolație. În jurul ferestrei ai metri întregi de contur, deci un detaliu slab se adună.',
           'Soluția simplă: izolația fațadei trece 3-4 cm peste toc, pe laturi și sus. Sub glaf pui izolație rezistentă la umezeală, nu mortar. La ușile spre terasă, pragul stă pe un bloc izolator rigid, nu direct pe beton.',
         ], figure: { kind: 'sequence', steps: [
-          { title: 'Verificarea golului', detail: 'Suport curat, neted, cu rost de 1-2 cm în jurul tocului.' },
+          { title: 'Verificarea golului', detail: 'Suport curat, neted, cu rostul cerut de benzi, de obicei 1-2 cm.' },
           { title: 'Așezarea pe cale', detail: 'Greutatea stă pe cale rezistente, nu pe spumă.' },
-          { title: 'Fixarea mecanică', detail: 'Șuruburi sau console, de obicei la cel mult 70 cm.' },
+          { title: 'Fixarea mecanică', detail: 'Șuruburi sau console, la distanța din ghidul profilului, de obicei cel mult 70-80 cm.' },
           { title: 'Benzi și spumă', detail: 'Exterior, umplere, apoi interior, fără întreruperi la colțuri.' },
           { title: 'Glaf și izolație', detail: 'Izolația acoperă o parte din toc.' },
         ] } },
@@ -212,7 +208,7 @@ const m: Module = {
         'Fereastra se montează înaintea izolației, iar izolația trece peste toc.',
         'Ferestrele etanșe cer aerisire gândită, altfel apare mucegaiul.',
       ],
-      sources: [S.ral, S.adev, S.selfbuild],
+      sources: [S.ghid, S.ral, S.adev],
     },
     {
       id: 'ferestre-cata-si-umbrire',
@@ -232,8 +228,8 @@ const m: Module = {
         { type: 'estimate', question: 'Un living are 30 mp de pardoseală. Câți metri pătrați de fereastră sunt un punct de pornire bun?', min: 1, max: 16, step: 0.5, unit: 'mp', answer: 5, tolerance: 1.5, why: 'O regulă orientativă este 15-20% din pardoseală, adică 4,5-6 mp. Sub 10% camera e întunecată. La o cameră cu peste 30% ai nevoie de umbrire și de un calcul de confort.' },
         { type: 'text', title: 'Umbrirea bună stă afară', body: [
           'O jaluzea interioară oprește lumina, dar căldura a trecut deja prin geam. Rămâne în cameră, prinsă între geam și jaluzea.',
-          'Măsurătorile arată diferența clar: cu umbrire exterioară intră, în medie, cam 30% din căldura soarelui. Cu cea interioară, cam 60%. De aceea caseta de rulou sau jaluzeaua exterioară se decide **în proiect**, nu după ce fațada e gata.',
-        ], figure: { kind: 'bars', title: 'Căldură solară care intră, valori medii măsurate', unit: '%', best: 'low', rows: [
+          'Măsurătorile arată diferența clar: cu umbrire exterioară intră, în medie, cam 30% din căldura care ar trece prin geamul neumbrit. Cu cea interioară, cam 60%. De aceea caseta de rulou sau jaluzeaua exterioară se decide **în proiect**, nu după ce fațada e gata.',
+        ], figure: { kind: 'bars', title: 'Cât mai intră față de geamul neumbrit, medii măsurate', unit: '%', best: 'low', rows: [
           { label: 'Umbrire exterioară', value: 30 }, { label: 'Între foile de geam', value: 50 }, { label: 'Umbrire interioară', value: 60 },
         ] } },
         { type: 'match', question: 'Ce umbrire se potrivește?', pairs: [
@@ -243,7 +239,7 @@ const m: Module = {
           { left: 'Baie pe nord', right: 'Fără umbrire, doar intimitate' },
         ], why: 'Forma umbririi urmează poziția soarelui: orizontală când e sus, verticală când e jos.' },
         { type: 'text', title: 'Ușa de intrare și cea de terasă', body: [
-          'Ușa de exterior e și ea parte din anvelopă, adică din învelișul care ține căldura. Cere valoarea **Ud**, pentru ușa întreagă, garnituri pe tot conturul și un prag cu ruptură termică. O ușă metalică subțire poate fi solidă la spargere și totuși rece.',
+          'Ușa de exterior e și ea parte din anvelopă, adică din învelișul care ține căldura. Cere valoarea **Ud**, pentru ușa întreagă (Mc 001-2022 recomandă cel mult 1,30), garnituri pe tot conturul și un prag cu ruptură termică. O ușă metalică subțire poate fi solidă la spargere și totuși rece.',
           'La interior, lasă sub uși un spațiu de cam 1 cm dacă aerul circulă spre baie și bucătărie. Fără el, ventilatorul din baie trage degeaba.',
         ], figure: { kind: 'layers', direction: 'vertical', from: 'Pardoseala interioară', to: 'Beton', layers: [
           { name: 'Prag cu ruptură termică', mm: 20, texture: 'metal' },
@@ -268,7 +264,7 @@ const m: Module = {
         'Umbrirea exterioară oprește cam de două ori mai multă căldură decât cea interioară.',
         'Casetele, pragurile și rigolele se decid în proiect, nu la final.',
       ],
-      sources: [S.aivc, S.psu, S.selfbuild],
+      sources: [S.cpe, S.aivc, S.psu],
     },
   ],
   glossary: [
