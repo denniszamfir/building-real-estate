@@ -170,7 +170,7 @@ const m: Module = {
             { label: 'Cameră de zi', value: 'minim 19 mp, confortabil 25-35 mp', note: 'Minimul din Legea 114/1996 pentru 4 persoane în 3 camere.' },
             { label: 'Dormitor matrimonial', value: 'confortabil 14-16 mp', note: 'Legea cere 24 mp în total pentru cele două dormitoare din același exemplu.' },
             { label: 'Bucătărie', value: 'minim 5,5 mp, confortabil 9-14 mp', note: 'Depinde dacă mănânci în ea.' },
-            { label: 'Hol', value: 'cel puțin 90-100 cm lățime', note: 'La 110-120 cm trec doi oameni și încape și mobila la mutare.' },
+            { label: 'Hol', value: 'minim 120 cm lățime', note: 'Tot în anexa Legii 114/1996. La 90 cm trece un om, dar nu și doi, iar dulapul la mutare se blochează.' },
             { label: 'Înălțime liberă', value: 'minim 2,55 m', note: 'La mansardă regula diferă. În living, 2,65-2,80 m se simt vizibil mai bine.' },
           ],
         },
@@ -223,11 +223,11 @@ const m: Module = {
         'Metrii buni sunt cei folosiți zilnic. Forma compactă costă mai puțin și se poartă mai bine la cutremur.',
       ],
       sources: [
-        { title: 'Legea locuinței 114/1996, anexa 1', url: 'https://legislatie.ancpi.xyz/legea/114-1996/anexa-nr-1-exigente-minimale-pentru-locuinte/' },
+        { title: 'Legea locuinței 114/1996, cu anexa 1', url: 'https://lege5.ro/Gratuit/ge3dgmru/legea-locuintei-nr-114-1996' },
         { title: 'Atecton: orientarea casei după punctele cardinale', url: 'https://atecton.com/2020/07/08/orientarea-casa-in-functie-de-punctele-cardinale-incaperi-orientare-pasiva-vecinatati/' },
         { title: 'Radu Negoiță: despre soare, camere și orientare', url: 'https://radunegoita.ro/despre-soare-camere-si-orientare/' },
         { title: 'AICPS: ghid seismic pe înțelesul tuturor', url: 'https://www.aicps.ro/media/content/2025-05/ghid-seismic-pe-intelesul-tuturor-05-05-2025-v1-10mb-pt-site_6818b7ba8232b.pdf' },
-        { title: 'Ordinul 119/2014, norme de igienă', url: 'https://www.dspsv.ro/uploads/avize/Legislatie/9.ORDIN%20Nr.119-2014%20din%204%20februarie%202014.pdf' },
+        { title: 'Ordinul 119/2014: însorirea locuințelor, art. 3', url: 'https://lege5.ro/gratuit/gm4taojugq/norme-de-igiena-referitoare-la-zonele-de-locuit-norma?dp=gy3tanzxga4dg' },
       ],
     },
     {
@@ -403,7 +403,7 @@ const m: Module = {
           type: 'text',
           title: 'Scara: formula care îți cruță genunchii',
           body: [
-            'O scară comodă urmează pasul omului: de două ori înălțimea treptei plus lățimea ei face **62-64 cm**. Se scrie **2h + l**, unde h e înălțimea și l adâncimea pe care calci. Normativul NP 063 recomandă la scările principale trepte de aproximativ 16,6-17,5 cm.',
+            'O scară comodă urmează pasul omului: de două ori înălțimea treptei plus lățimea ei face **62-64 cm**. Se scrie **2h + l**, unde h e înălțimea și l adâncimea pe care calci. Ghidurile care citează normativul NP 063 dau, la scările principale, trepte de aproximativ 16,6-17,5 cm.',
             'Toate treptele trebuie să fie egale. O singură treaptă cu 2 cm mai înaltă, de obicei prima sau ultima, e cea pe care cazi, fiindcă piciorul a învățat ritmul celorlalte. Cere înălțimile la pardoseala **finită**.',
           ],
           figure: { kind: 'bars', title: 'Cât dă 2h + l (ținta e 62-64)', unit: 'cm', best: 'none', rows: [

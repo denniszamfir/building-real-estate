@@ -53,15 +53,15 @@ const m: Module = {
           type: 'text',
           title: 'Ce înseamnă „zonă seismică”',
           body: [
-            'Codul P100-1 dă fiecărei localități o valoare **ag**: accelerația terenului pentru care se proiectează, scrisă ca fracțiune din g. La 0,40 forța luată în calcul e de patru ori cât la 0,10, pentru aceeași casă pe același teren.',
-            'Codul tocmai se schimbă. Potrivit presei, **P100-1/2025** a fost publicat pe 21 decembrie 2026 și devine obligatoriu după 24 de luni. Până atunci ediția 2013 rămâne în uz, iar cea nouă se poate cere prin tema de proiectare.',
+            'Codul P100-1 dă fiecărei localități o valoare **ag**: accelerația terenului pentru care se proiectează, scrisă ca fracțiune din g. La 0,30 forța luată în calcul e cam de trei ori cât la 0,10, pentru aceeași casă pe același fel de teren.',
+            'Codul tocmai se schimbă. Potrivit presei, **P100-1/2025** a apărut în Monitorul Oficial pe 21 decembrie 2026 și devine obligatoriu din 21 decembrie 2028. Până atunci ediția 2013 rămâne în uz, iar cea nouă se poate cere prin tema de proiectare.',
           ],
           figure: {
-            kind: 'bars', title: 'Valori ag folosite în calcul, exemple de verificat în ediția aplicabilă', unit: 'g', best: 'low',
+            kind: 'bars', title: 'Valori ag după P100-1/2013, trei exemple', unit: 'g', best: 'low',
             rows: [
               { label: 'Cluj-Napoca', value: 0.1 },
-              { label: 'Cernavodă', value: 0.2 },
-              { label: 'Adjud', value: 0.4 },
+              { label: 'Botoșani', value: 0.2 },
+              { label: 'București', value: 0.3 },
             ],
           },
         },
@@ -80,13 +80,13 @@ const m: Module = {
           title: 'Rama din beton care ține zidul',
           body: [
             'Zidăria duce bine apăsarea, dar se desface la întindere. De aceea se îmbracă în beton armat: **stâlpișori** pe verticală, la colțuri, la intersecții și lângă golurile mari, și **centuri** pe orizontală, la fiecare planșeu.',
-            'Ordinea contează: întâi se zidește, cu dinți lăsați la capăt, apoi se toarnă stâlpișorul lipit de zid. Astfel lucrează împreună. Se numește **zidărie confinată**.',
+            'Ordinea contează: întâi se zidește, apoi se toarnă stâlpișorul lipit de zid. Legătura se face cu dinți sau cu bare lăsate în rosturi, cum cere proiectul. Se numește **zidărie confinată**.',
           ],
           figure: {
             kind: 'sequence',
             steps: [
               { title: 'Mustăți din fundație', detail: 'Barele stâlpișorilor pornesc din centura fundației.' },
-              { title: 'Zidul', detail: 'Se ridică nivelul, cu dinți la marginea stâlpișorilor.' },
+              { title: 'Zidul', detail: 'Se ridică nivelul, cu legăturile din proiect spre stâlpișori.' },
               { title: 'Stâlpișorii', detail: 'Se cofrează pe două fețe și se toarnă lipiți de zid.' },
               { title: 'Centura și placa', detail: 'Leagă tot nivelul de jur împrejur.' },
             ],
@@ -215,15 +215,15 @@ const m: Module = {
           options: [
             { text: 'Dacă modelul din poză are garaj', correct: false, why: 'Contează pentru suprafață, dar nu explică o diferență de 30% la același tip de casă.' },
             { text: 'Dacă lemnul e tratat împotriva focului', correct: false, why: 'Întrebare corectă pentru calitate, nu pentru comparația de preț.' },
-            { text: 'Ce include oferta: fundație, instalații, finisaje, izolație', correct: true, why: 'Ofertele la roșu, semifinisat și la cheie se amestecă des. În surse din 2026, lemnul apare de la vreo 450 la peste 1.000 de euro pe mp, tocmai din cauza asta.' },
+            { text: 'Ce include oferta: fundație, instalații, finisaje, izolație', correct: true, why: 'Ofertele la roșu, semifinisat și la cheie se amestecă des. În presă, lemnul apare de la câteva sute la peste 1.000 de euro pe mp, tocmai din cauza asta.' },
           ],
         },
         {
           type: 'facts',
           title: 'Repere de cost și timp',
           rows: [
-            { label: 'Zidărie, casă de 90 mp', value: 'circa 640-945 euro/mp', note: 'Calculat dintr-un articol din 2026. Depinde mult de stadiu și finisaje.' },
-            { label: 'Structură metalică ușoară', value: '300-600 lei/mp', note: 'Doar scheletul, după un constructor. Fără pereți și finisaje.' },
+            { label: 'Casă la cheie, din zidărie', value: 'circa 700-1.400 euro/mp', note: 'Estimări de presă și de pe platforme, 2025-2026. Finisajele fac diferența.' },
+            { label: 'Structură metalică ușoară', value: '300-600 lei/mp', note: 'Doar scheletul, după o singură platformă de oferte. Cere preț pe proiectul tău.' },
             { label: 'Panouri din lemn', value: 'zile sau săptămâni la montaj', note: 'Fabricarea și proiectul durează separat, uneori luni.' },
             { label: 'Fundația', value: 'aproape la fel la toate', note: 'Și casa ușoară coboară sub îngheț. Economia e mai mică decât pare.' },
           ],
@@ -424,7 +424,7 @@ const m: Module = {
           type: 'choice',
           question: 'Electricianul face șanț orizontal, adânc, pe tot peretele portant, pentru cabluri. Care e problema?',
           options: [
-            { text: 'Peretele devine mai subțire exact pe o linie', correct: true, why: 'Un șanț orizontal lung taie drumul forței verticale. Traseele se fac de regulă pe verticală, scurte și puțin adânci, în limitele date de proiect.' },
+            { text: 'Peretele devine mai subțire exact pe o linie', correct: true, why: 'Un șanț orizontal lung taie drumul forței verticale. La un zid de 25 cm, codul CR 6 lasă cel mult 1,5-2,5 cm pe orizontală. Traseele se fac pe verticală, frezate, puțin adânci, în limitele date de proiect.' },
             { text: 'Doar praful, se tencuiește la loc', correct: false, why: 'Tencuiala acoperă tăietura, dar nu reface secțiunea peretelui.' },
             { text: 'Cablurile nu au voie în pereți din cărămidă', correct: false, why: 'Au voie, în tub de protecție. Problema e cum și cât se taie.' },
           ],
@@ -452,7 +452,7 @@ const m: Module = {
           title: 'Legea, pe scurt',
           rows: [
             { label: 'Cadrul nou', value: 'Legea 169/2026', note: 'Codul amenajării teritoriului, urbanismului și construcțiilor, în vigoare din 25 august 2026. A înlocuit Legea 50/1991.' },
-            { label: 'Pereți ușori, nestructurali', value: 'regim mai simplu', note: 'Uneori cu notificare la primărie. Verifică situația ta, mai ales la bloc sau în zone protejate.' },
+            { label: 'Pereți ușori, nestructurali', value: 'regim mai simplu', note: 'De regulă notificare la primărie. Un specialist confirmă întâi că peretele chiar nu e structural.' },
             { label: 'Structura', value: 'autorizație', note: 'Cu proiect și, la o clădire existentă, de regulă cu expertiză tehnică.' },
             { label: 'Fără autorizație', value: 'amenzi mari și readucere la starea inițială', note: 'Presa citează sume diferite. Textul legii e cel care contează.' },
           ],

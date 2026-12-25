@@ -1,7 +1,7 @@
 import type { Module } from '../types.ts'
 
 const S = {
-  ordin959: { title: 'Ordinul 959/2023, modificarea normativului I7-2011 (Portal Legislativ)', url: 'https://legislatie.just.ro/public/DetaliiDocument/271142' },
+  ordin959: { title: 'Ordinul 959/2023, art. I, modificarea normativului I7-2011 (Lege5)', url: 'https://lege5.ro/Gratuit/geztomzrguyde/art-i-ordin-959-2023?dp=guztamrzgu4dony' },
   i7dioda: { title: 'Modificări normativ I7 2023: ce aduce Ordinul 959/2023', url: 'https://www.dioda.ro/blog/instalatii-electrice/modificari-normativ-i7-2023' },
   schema: { title: 'Schema instalației electrice în casă: circuite și tablou', url: 'https://www.dioda.ro/blog/instalatii-electrice/schema-instalatie-electrica-casa' },
   bransament: { title: 'Branșament electric monofazat sau trifazat: pași, costuri', url: 'https://energieacasa.ro/ghid/bransament-electric-trifazat-pret-pasi' },
@@ -15,12 +15,12 @@ const S = {
   inaltimi: { title: 'La ce înălțime montezi prizele și întrerupătoarele', url: 'https://www.inestoria.ro/inaltime-prize-intrerupatoare/' },
   wallbox: { title: 'Cablu de la contor la stația de încărcare: secțiune, tip și siguranțe', url: 'https://statiata.ro/ghid-pentru-cablul-de-la-contor-la-statia-de-incarcare-a-masinii-electrice/' },
   wallbox2: { title: '7,4 kW mono sau 11 kW trifazat acasă', url: 'https://energieacasa.ro/ghid/statie-incarcare-monofazat-vs-trifazat' },
-  prosumator: { title: 'Noi reguli pentru prosumatori, aprobate de ANRE', url: 'https://cursdeguvernare.ro/noi-reguli-pentru-prosumatori-aprobate-de-anre.html' },
-  legea160: { title: 'Noi opțiuni pentru prosumatori: Legea 160/2026 (Electrica Furnizare)', url: 'https://www.electricafurnizare.ro/cms/comunicate-de-presa/2026/noi-beneficii-aduse-de-legea-160-2026-pentru-prosumatori/' },
+  prosumator: { title: 'Prosumatori: compensare, plata surplusului și termene, decembrie 2026', url: 'https://furnizorienergie.ro/prosumatori/' },
+  legea160: { title: 'Ghidul prosumatorului: ce înseamnă compensarea cantitativă, concret', url: 'https://furnizorienergie.ro/ghid/prosumator/' },
   productie: { title: 'Cât produce 1 kW panouri în România?', url: 'https://vreaupanourisolare.ro/cat-produce-1-kw-panouri-romania/' },
   pvPret: { title: 'Sistem fotovoltaic 5 kW: preț cu montaj 2026, cu și fără baterie', url: 'https://instalatori-fotovoltaice.ro/ghid/sistem-fotovoltaic-5-kw-pret-cu-montaj-cu-fara-baterie-2026' },
-  cod: { title: 'Panouri fotovoltaice și autorizația de construire, după Legea 169/2026', url: 'https://www.observatorulph.ro/economic/2801948-ai-nevoie-de-autorizatie-de-construire-pentru-montarea-de-panouri-fotovoltaice-ce-spune-legea' },
-  casaVerde: { title: 'Casa Verde Baterii 2026: înscriere 20-25 noiembrie', url: 'https://instalatori-fotovoltaice.ro/ghid/casa-verde-baterii-2026-inscriere-acte-punctaj-strategie' },
+  cod: { title: 'Ce lucrări faci fără autorizație și când notifici primăria, din 25 august 2026', url: 'https://infocons.ro/ce-lucrari-poti-face-fara-autorizatie-si-cand-trebuie-doar-sa-notifici-primaria-noul-cod-al-urbanismului-intra-in-vigoare-pe-25-august/' },
+  casaVerde: { title: 'Casa Verde Baterii: înscrieri 20-25 noiembrie 2026', url: 'https://startupcafe.ro/programul-casa-verde-baterii-se-fac-inscrieri-in-perioada-20-25-noiembrie-2026-pentru-finantarile-publice-destinate-prosumatorilor-persoane-fizice-anpc-si-consiliul-concurentei-ar-putea-interveni-la-110563' },
 }
 
 const m: Module = {
@@ -44,7 +44,7 @@ const m: Module = {
             { label: 'Bec LED, 10 W', value: 0.04 }, { label: 'Frigider, 150 W', value: 0.7 }, { label: 'Fierbător, 2.000 W', value: 8.7 }, { label: 'Cuptor, 3.000 W', value: 13 }, { label: 'Plită cu inducție, 7.200 W', value: 31.3 } ] } },
         { type: 'choice', question: 'Factura vine în kWh. Un calorifer electric de 2.000 W merge 3 ore pe zi. Cât adaugă pe zi?', options: [
           { text: '2 kWh, pentru că atât scrie pe etichetă', correct: false, why: 'Pe etichetă scrie puterea, adică viteza cu care consumă. Energia o afli abia când înmulțești cu timpul.' },
-          { text: '6 kWh, adică 2 kW ori 3 ore', correct: true, why: 'La 1,6 lei/kWh, un preț obișnuit la sfârșitul lui 2026, înseamnă aproape 10 lei pe zi. Căldura electrică directă se simte repede în factură.' },
+          { text: '6 kWh, adică 2 kW ori 3 ore', correct: true, why: 'La 1,6 lei/kWh, cât cer unii furnizori mari la sfârșitul lui 2026, înseamnă aproape 10 lei pe zi. Căldura electrică directă se simte repede în factură.' },
           { text: '0,67 kWh, adică 2 kW împărțit la 3 ore', correct: false, why: 'Împărțirea ar însemna că, dacă îl lași mai mult pornit, consumă mai puțin. Energia crește cu timpul, deci se înmulțește.' } ] },
         { type: 'text', title: 'Drumul prin casă', body: [
           'Rețeaua din stradă aparține distribuitorului. De la ea pleacă **branșamentul** până la firida cu contor, de obicei la limita proprietății. De la contor încolo, instalația e a ta și tu răspunzi de ea.',
@@ -61,19 +61,19 @@ const m: Module = {
         { type: 'order', question: 'Pune în ordine drumul curentului, de la stradă la încărcătorul de telefon.', items: [ 'Rețeaua distribuitorului', 'Contorul din firidă', 'Întrerupătorul general din tablou', 'Diferențialul', 'Siguranța circuitului', 'Priza' ],
           why: 'Protecțiile stau în amonte de ce apără. Când sare o siguranță, se oprește doar ce e după ea, nu și ce e înainte. De aici afli și unde să cauți defectul.' },
         { type: 'text', title: 'Una sau trei faze', body: [
-          '**Monofazat** înseamnă un singur fir cu tensiune (faza), plus nul și împământare: 230 V. În general se merge până pe la 11 kVA. **Trifazat** înseamnă trei faze, deci poți împărți consumul în trei.',
-          'Diferența de tarif la racordare e mică: în tarifele ANRE citate pentru 2026, branșamentul aerian e în jur de 1.340 lei monofazat și 1.460 lei trifazat, fără TVA. Lucrările de pe proprietatea ta se plătesc separat.' ] },
+          '**Monofazat** înseamnă un singur fir cu tensiune (faza), plus nul și împământare: 230 V. De obicei primești 5-9 kW, uneori până pe la 11, după ce aprobă distribuitorul. **Trifazat** înseamnă trei faze, deci poți împărți consumul în trei.',
+          'La racordare, un ghid din decembrie 2026 dă 1.500-4.000 lei pentru monofazat și 2.500-6.000 lei pentru trifazat. Prețul real vine din avizul distribuitorului și crește cu distanța până la rețea. Lucrările de pe proprietatea ta se plătesc separat.' ] },
         { type: 'match', question: 'Ce branșament se potrivește fiecărei case?', pairs: [
           { left: 'Casă de vacanță, sobă și butelie', right: 'Monofazat, putere mică' },
-          { left: 'Casă pe gaz, plită electrică', right: 'Monofazat, 9-11 kW' },
+          { left: 'Casă pe gaz, plită electrică', right: 'Monofazat, în jur de 9 kW' },
           { left: 'Pompă de căldură și stație de 11 kW', right: 'Trifazat' } ],
           why: 'O stație auto de 11 kW cere trei faze. Aparatele mari împărțite pe faze nu mai încarcă același fir, deci tensiunea rămâne stabilă și siguranța generală nu mai sare.' },
         { type: 'scenario', situation: 'Construiești acum o casă de 130 m². Pornești cu centrală pe gaz, dar te gândești că peste câțiva ani vei vrea panouri, pompă de căldură sau mașină electrică.', question: 'Ce branșament ceri?', options: [
-          { text: 'Monofazat, pentru că acum îmi ajunge', result: 'merge', outcome: 'Funcționează azi. Dar trecerea la trifazat peste câțiva ani înseamnă cerere nouă, coloană nouă și tablou refăcut, în pereți deja finisați.' },
-          { text: 'Trifazat de la început, cu tabloul gândit pentru trei faze', result: 'bun', outcome: 'Diferența de cost e mică acum și mare mai târziu. Casa rămâne pregătită fără să spargi nimic.' },
+          { text: 'Monofazat, pentru că acum îmi ajunge', result: 'merge', outcome: 'Funcționează azi. Dar trecerea la trifazat peste câțiva ani înseamnă cerere nouă, coloană nouă și tablou refăcut, adică vreo 3.000-9.500 lei și pereți finisați care se sparg.' },
+          { text: 'Trifazat de la început, cu tabloul gândit pentru trei faze', result: 'bun', outcome: 'Diferența de cost e mai mică acum decât mai târziu. Casa rămâne pregătită fără să spargi nimic.' },
           { text: 'Monofazat, dar cu siguranță generală mai mare', result: 'gresit', outcome: 'Puterea aprobată o stabilește distribuitorul prin avizul tehnic de racordare. O siguranță mai mare pusă din proprie inițiativă încalcă contractul și poate supraîncălzi coloana.' } ] },
       ],
-      remember: [ 'Amperii încălzesc cablul: împarți wații la 230 și afli curentul.', 'Până la contor răspunde distribuitorul, de la contor încolo răspunzi tu.', 'La o casă nouă, trifazatul costă puțin în plus acum și mult mai târziu.' ],
+      remember: [ 'Amperii încălzesc cablul: împarți wații la 230 și afli curentul.', 'Până la contor răspunde distribuitorul, de la contor încolo răspunzi tu.', 'La o casă nouă, trifazatul costă o mie-două de lei în plus acum și mai mult dacă îl ceri târziu.' ],
       sources: [S.bransament, S.racordare, S.pret, S.schema],
     },
     {
@@ -93,7 +93,7 @@ const m: Module = {
             { label: '1,5 mm² (iluminat)', value: 10 }, { label: '2,5 mm² (prize)', value: 16 }, { label: '4 mm² (cuptor, trasee lungi)', value: 25 }, { label: '6 mm² (plită, stație auto)', value: 32 } ] } },
         { type: 'match', question: 'Potrivește consumatorul cu circuitul obișnuit.', pairs: [
           { left: 'Becuri LED', right: '1,5 mm², 10 A' }, { left: 'Prize în living', right: '2,5 mm², 16 A' }, { left: 'Mașina de spălat', right: '2,5 mm², 16 A, separat' }, { left: 'Plită cu inducție de 7 kW', right: '6 mm², 32 A' } ],
-          why: 'Sunt valori de pornire, nu proiect. Pe trasee lungi, prin izolație sau cu multe cabluri în același tub, electricianul urcă o treaptă la secțiune, pentru că firul se răcește mai greu.' },
+          why: 'Sunt valori de pornire, nu proiect. Pe trasee lungi, prin izolație sau cu multe cabluri în același tub, firul se răcește mai greu. Atunci electricianul urcă o treaptă la secțiune sau coboară siguranța, de exemplu 20 A în loc de 25 pe 4 mm².' },
         { type: 'text', title: 'Diferențialul te apără pe tine', body: [
           '**Diferențialul** (RCD sau DDR) compară curentul care pleacă pe fază cu cel care se întoarce pe nul. Dacă lipsesc 30 de miliamperi, înseamnă că scapă pe altundeva, poate prin corpul tău, și taie în fracțiuni de secundă.',
           'O siguranță de 16 A nu te vede: prin om trec zeci de miliamperi, de sute de ori mai puțin decât pragul ei. De aceea ai nevoie de amândouă.' ],
@@ -102,15 +102,15 @@ const m: Module = {
           { label: 'Prize până la 32 A', value: 'diferențial de 30 mA', note: 'Forma modificată prin Ordinul 959/2023, în vigoare din iulie 2023.' },
           { label: 'Iluminat în case unifamiliale', value: 'diferențial de 30 mA', note: 'Noutate față de instalațiile vechi, unde lămpile erau lăsate fără.' },
           { label: 'Aparate mobile de exterior', value: 'diferențial de 30 mA' },
-          { label: 'Tipul potrivit', value: 'tip A', note: 'Tipul AC nu vede corect defectele de la aparatele cu electronică: mașini de spălat, plite, pompe.' },
-          { label: 'Diferențial general de 300 mA', value: 'contra incendiului', note: 'Nu înlocuiește protecția oamenilor, care cere 30 mA.' } ] },
+          { label: 'Tipul potrivit', value: 'tip A, recomandare', note: 'Nu e o cerință expresă pentru locuințe, dar tipul AC nu vede corect defectele de la aparatele cu electronică: mașini de spălat, plite, pompe.' },
+          { label: 'Diferențial general de 300 mA', value: 'contra incendiului', note: 'Recomandat, iar la case din lemn cerut. Nu înlocuiește protecția oamenilor, care cere 30 mA.' } ] },
         { type: 'choice', question: 'Carcasa mașinii de spălat atinge faza dintr-un defect. Ce rol are firul verde-galben al împământării?', options: [
           { text: 'Duce curentul de defect în pământ și face protecția să declanșeze', correct: true, why: 'Fără împământare, carcasa ar sta sub tensiune și ar aștepta mâna ta ca să închidă circuitul. Cu ea, defectul se vede imediat în tablou.' },
           { text: 'E o rezervă pentru nul, adică preia curentul dacă se rupe firul albastru', correct: false, why: 'Nulul și protecția nu se înlocuiesc una pe alta. Legarea lor împreună în priză e o improvizație din blocurile vechi care poate pune carcasa sub tensiune.' },
           { text: 'Scade consumul și stabilizează tensiunea', correct: false, why: 'Împământarea nu participă deloc la funcționarea normală. Prin ea trebuie să treacă practic zero curent, până apare un defect.' } ] },
         { type: 'text', title: 'Pământul, supratensiunea și arcul', body: [
-          '**Priza de pământ** e metalul îngropat care leagă casa de sol. Cel mai ieftin se face la fundație, cu platbandă în beton. Pentru instalațiile electrice se urmărește uzual o rezistență de cel mult 4 ohmi, măsurată la final.',
-          '**Descărcătorul** (SPD) absoarbe vârfurile de la trăsnete. **AFDD** detectează arcul electric, scânteia dintr-un fir rupt sau o clemă slăbită. Modificarea din 2023 a I7 le introduce în anumite situații, inclusiv pentru dormitoare: întreabă proiectantul ce ți se aplică.' ] },
+          '**Priza de pământ** e metalul îngropat care leagă casa de sol. Cel mai ieftin se face la fundație, cu platbandă în beton. Pentru instalațiile electrice se urmărește uzual o rezistență de cel mult 4 ohmi, măsurată la final, sau 1 ohm dacă aceeași priză servește și paratrăsnetul.',
+          '**Descărcătorul** (SPD) absoarbe vârfurile de la trăsnete. **AFDD** detectează arcul electric, scânteia dintr-un fir rupt sau o clemă slăbită. Din 2023, I7 cere AFDD pe circuitele de până la 32 A din dormitoare și la multe case din lemn. Verifică să apară în proiect.' ] },
         { type: 'lab', title: 'Împarte casa pe circuite', lab: 'electric', mission: 'Pune plita, mașina de spălat și cuptorul pe circuite separate, apoi alege cablul și siguranța fiecăruia. Încearcă și greșeala clasică: siguranță de 25 A pe cablu de 2,5 mm². Vezi cine rămâne neprotejat.' },
         { type: 'choice', question: 'Cât îți ia să verifici dacă diferențialul mai funcționează?', options: [
           { text: 'Nu se poate verifica fără un electrician cu aparate', correct: false, why: 'Măsurarea timpului de declanșare o face electricianul, dar testul de bază îl faci tu, cu un deget.' },
@@ -118,7 +118,7 @@ const m: Module = {
           { text: 'Câteva secunde: apăs butonul T și trebuie să cadă', correct: true, why: 'Fă-o de câteva ori pe an sau cum scrie producătorul. Mecanismul se poate înțepeni dacă nu se mișcă ani de zile. Dacă nu cade, chemi electricianul imediat.' } ] },
         { type: 'scenario', situation: 'Vizitezi o casă din 1985, de vânzare. În tablou vezi patru siguranțe, niciun diferențial, iar prizele nu au contact de împământare.', question: 'Cum pui asta în buget?', options: [
           { text: 'Schimb doar prizele cu unele moderne', result: 'gresit', outcome: 'O priză cu contact de protecție legată la nimic păcălește. Pare sigură, dar carcasele rămân fără cale de scurgere.' },
-          { text: 'Pun diferențiale în tablou și refac restul în etape', result: 'merge', outcome: 'E o primă măsură bună, pentru că diferențialul lucrează și fără împământare, deși abia când curentul trece prin cineva. Rămâne o soluție provizorie.' },
+          { text: 'Pun diferențiale în tablou și refac restul în etape', result: 'merge', outcome: 'E o primă măsură bună, dacă electricianul confirmă că schema veche o permite. Diferențialul lucrează și fără împământare, dar abia când curentul trece prin cineva. Rămâne o soluție provizorie.' },
           { text: 'Refac instalația complet, înainte de tencuieli și zugrăveli', result: 'bun', outcome: 'E momentul cel mai ieftin. Cabluri noi din cupru, circuite multe, împământare măsurată și tablou cu diferențiale, apoi finisajele.' } ] },
       ],
       remember: [ 'Siguranța protejează cablul, diferențialul de 30 mA protejează oamenii.', 'Niciodată siguranță mai mare pe același cablu: cauza e circuitul prea încărcat.', 'Tabloul și circuitele le face și le verifică un electrician autorizat ANRE.' ],
@@ -144,17 +144,17 @@ const m: Module = {
           why: 'Ghidurile pentru case dau de obicei 10-15 circuite, uneori până la 20. Mai multe circuite înseamnă fire mai puțin încărcate și defecte ușor de izolat. Lasă și cam un sfert din tablou liber.' },
         { type: 'facts', title: 'Înălțimi de pornire, de la pardoseala finită', rows: [
           { label: 'Prize obișnuite', value: 'cam 30 cm', note: 'Mai sus dacă vrei să nu te apleci sau dacă folosește casa cineva în vârstă.' },
-          { label: 'Întrerupătoare', value: '90-110 cm', note: 'Un interval recomandat în I7 e 60-150 cm. Alege o singură înălțime în toată casa.' },
+          { label: 'Întrerupătoare', value: '90-110 cm', note: 'Aici e obicei, nu o cifră fixă din lege. Alege o singură înălțime în toată casa.' },
           { label: 'Prize peste blat', value: '110-115 cm', note: 'Blatul e pe la 90 cm, iar priza trebuie să rămână peste plintă.' },
           { label: 'Prize lângă pat', value: '60-70 cm', note: 'Puțin deasupra noptierei, cu întrerupător cap-scară.' },
           { label: 'Televizor pe perete', value: '100-130 cm', note: 'Ascunse în spatele ecranului: 3-4 prize și 2 rețele.' } ] },
         { type: 'choice', question: 'Vrei o priză pentru uscătorul de păr în baie. Unde o pui?', options: [
           { text: 'Chiar lângă duș, dar cu un capac de protecție rezistent la stropi', correct: false, why: 'Capacul te apără de stropi, nu de mâna udă care îl deschide. Lângă duș nu au ce căuta prize de 230 V, indiferent de capac.' },
-          { text: 'Lângă lavoar, la peste 60 cm de duș, cu diferențial de 30 mA', correct: true, why: 'Priza stă în afara volumelor din jurul căzii și dușului. Contează distanța, pentru că pielea udă conduce mult mai bine curentul.' },
+          { text: 'Lângă lavoar, în afara volumelor din jurul dușului, cu diferențial de 30 mA', correct: true, why: 'Înseamnă cel puțin 60 cm de la marginea căzii sau a cădiței și mai mult la dușul fără cădiță. Contează distanța, pentru că pielea udă conduce mult mai bine curentul.' },
           { text: 'Pe hol, în baie nu e voie nicio priză', correct: false, why: 'Prizele sunt permise în baie, dar doar în afara zonelor de protecție. Prelungitorul tras de pe hol ar fi mai periculos.' } ] },
         { type: 'text', title: 'Zonele din baie', body: [
-          'Baia se împarte în volume. **Volumul 0** e în cadă sau în cădiță. **Volumul 1** e deasupra lor, până la 2,25 m. **Volumul 2** e fâșia de 60 cm din jur.',
-          'În ele intră doar aparate făcute pentru asta, cu etanșeitate IPX7 în cadă și cel puțin IPX4 în rest. Prizele normale și mașina de spălat stau dincolo de ele. Țevile și cada metalice se leagă la împământare, ca totul să aibă același potențial.' ],
+          'Baia se împarte în volume. **Volumul 0** e în cadă sau în cădiță. **Volumul 1** e deasupra lor, până la 2,25 m. **Volumul 2** e fâșia de 60 cm din jur. La dușul fără cădiță, zona periculoasă e mai largă, de obicei 1,20 m de la duș.',
+          'În ele intră doar aparate făcute pentru asta, cu etanșeitate IPX7 în cadă și cel puțin IPX4 în rest. Prizele normale și mașina de spălat stau dincolo de ele. Părțile metalice le leagă la împământare electricianul, unde cere proiectul.' ],
           figure: { kind: 'sequence', steps: [ { title: 'Volumul 0', detail: 'În cadă sau în cădiță. Doar aparate IPX7, la tensiune foarte joasă.' }, { title: 'Volumul 1', detail: 'Deasupra căzii sau a dușului, până la 2,25 m.' }, { title: 'Volumul 2', detail: 'Încă 60 cm în jur. Corpuri IPX4, fără prize normale.' }, { title: 'În afara volumelor', detail: 'Aici stau prizele și mașina de spălat, cu diferențial de 30 mA.' } ] } },
         { type: 'match', question: 'Câte puncte merită lăsate de la început?', pairs: [
           { left: 'Blat de bucătărie', right: '4-6 prize, pe două circuite' }, { left: 'Dormitor dublu', right: '6-8 prize, câte 2 la fiecare noptieră' }, { left: 'Living, zona TV', right: '4 prize și 2 cabluri de rețea' }, { left: 'Tavanul holului', right: 'Un cablu Cat 6 pentru Wi-Fi' } ],
@@ -169,7 +169,7 @@ const m: Module = {
           { text: 'Pozez toți pereții și amân doar peretele bucătăriei', result: 'bun', outcome: 'Ai documentat traseele și ai câștigat timp fix unde contează. Restul casei merge înainte.' },
           { text: 'Pun multe prize în bucătărie, la întâmplare', result: 'merge', outcome: 'Unele vor cădea bine, altele în spatele corpurilor. E mai bun decât nimic, dar plătești puncte pe care nu le vei folosi.' } ] },
       ],
-      remember: [ 'Planul de prize se face după planul de mobilă.', 'În baie, prizele normale stau în afara volumelor, la peste 60 cm de cadă și duș.', 'Fotografiază toți pereții cu metrul lângă, înainte de tencuială.' ],
+      remember: [ 'Planul de prize se face după planul de mobilă.', 'În baie, prizele normale stau în afara volumelor: peste 60 cm de cadă sau cădiță, mai mult la dușul fără cădiță.', 'Fotografiază toți pereții cu metrul lângă, înainte de tencuială.' ],
       sources: [S.schema, S.inaltimi, S.baie, S.baieSE, S.wallbox, S.wallbox2],
     },
     {
@@ -179,7 +179,7 @@ const m: Module = {
       goal: 'La final știi să estimezi producția unui sistem, să explici compensarea pentru prosumatori și să decizi dacă ai nevoie de baterie.',
       steps: [
         { type: 'estimate', question: 'Cât produce într-un an, în România, un sistem de 5 kWp orientat bine spre sud?', min: 2000, max: 12000, step: 500, unit: 'kWh', answer: 6000, tolerance: 1000,
-          why: 'Regula folosită la noi e cam 1.200 kWh pe an pentru fiecare kWp instalat. Zonele de munte ies mai jos, Dobrogea mai sus.' },
+          why: 'Reperul folosit la noi e cam 1.200 kWh pe an pentru fiecare kWp instalat, deci 5 ori 1.200. În Transilvania și la munte ies mai puțini, uneori sub 1.100, iar în sud și în Dobrogea mai mulți.' },
         { type: 'text', title: 'Ce are un sistem fotovoltaic', body: [
           'Panourile produc curent continuu. **Invertorul** îl transformă în curent alternativ de 230 V, sincronizat cu rețeaua. Ce nu consumi pe loc pleacă în rețea sau într-o baterie.',
           'Un sistem de 5 kWp ocupă cam 25 m² de acoperiș. Fără baterie, când pică rețeaua, se oprește și el, ca să nu electrocuteze echipa care repară linia. Pentru curent în pană ai nevoie de invertor hibrid cu ieșire de rezervă.' ],
@@ -187,19 +187,19 @@ const m: Module = {
             { title: 'Panouri', detail: 'Lumina devine curent continuu.' }, { title: 'Protecții și invertor', detail: 'Curentul continuu devine 230 V alternativ.' }, { title: 'Casa', detail: 'Aparatele iau primele energia produsă.' }, { title: 'Bateria, dacă există', detail: 'Păstrează surplusul de la prânz pentru seară.' }, { title: 'Rețeaua', detail: 'Primește restul și îți dă noaptea.' } ] } },
         { type: 'facts', title: 'Regulile pentru prosumatori, la sfârșitul lui 2026', rows: [
           { label: 'Cadrul', value: 'Legea 160/2026 și Ordinul ANRE 67/2026' },
-          { label: 'Până la 200 kW', value: 'compensare cantitativă, lunar', note: 'Kilowattul livrat se scade din cel consumat în aceeași lună, la același loc de consum.' },
-          { label: 'Până când', value: '31 decembrie 2030', note: 'După această dată, regula se poate schimba.' },
-          { label: 'Surplusul', value: 'folosit la alt loc de consum sau plătit', note: 'Plata trebuie făcută în cel mult 40 de zile lucrătoare.' },
+          { label: 'Până la 200 kW', value: 'compensare cantitativă, lunar', note: 'Se compară cantitățile din aceeași lună. În bani, ce livrezi se plătește la prețul energiei active din contract, fără tarife și taxe. Ce iei din rețea plătești integral.' },
+          { label: 'Până când', value: '31 decembrie 2030', note: 'După aceea poți cere vânzarea la prețul mediu lunar al bursei.' },
+          { label: 'Surplusul', value: 'plătit sau folosit la alt loc de consum', note: 'La cel mult 27 kW îl poți muta și la gaze, la același furnizor. Termenul de 40 de zile lucrătoare e doar pentru surplusul vechi, dinainte de lege.' },
           { label: 'Baterie obligatorie', value: 'nu', note: 'Obligația peste 10,8 kW discutată în 2024 nu apare în regulile de acum.' },
-          { label: 'Acte la primărie', value: 'înștiințare înainte de montaj', note: 'După Legea 169/2026, aplicabilă din 25 august 2026, prosumatorii nu mai au nevoie de autorizație de construire. Excepție: monumente și zone protejate.' } ] },
+          { label: 'Acte la primărie', value: 'întreabă despre înștiințare', note: 'Din 25 august 2026, după Legea 169/2026, prosumatorii nu mai au nevoie, de regulă, de autorizație de construire. La monumente și în zone protejate verifică separat.' } ] },
         { type: 'choice', question: 'În iunie livrezi în rețea 200 kWh și iei din rețea 150 kWh. Ce se întâmplă?', options: [
-          { text: 'Primești bani pentru toți cei 200 kWh', correct: false, why: 'Întâi se face compensarea. Doar ce rămâne după scădere se tratează ca surplus.' },
+          { text: 'Factura e zero, pentru că ai livrat mai mult decât ai luat', correct: false, why: 'Cei 150 kWh luați îi plătești cu tot cu tarife și taxe. Cei livrați se socotesc doar la prețul energiei active, care e mult mai mic decât prețul final.' },
           { text: 'Se pierd 200 kWh, pentru că nu ai baterie', correct: false, why: 'Rețeaua ține loc de depozit în cadrul lunii. Bateria ajută, dar nu e condiția ca energia să fie recunoscută.' },
-          { text: '150 kWh se compensează, iar 50 kWh rămân surplus', correct: true, why: 'Se compensează cantitatea mai mică dintre livrat și consumat. Surplusul de vară valorează mai puțin decât energia pe care o eviți, deci nu supradimensiona sistemul.' } ] },
+          { text: '150 kWh se compensează, iar 50 kWh rămân surplus', correct: true, why: 'Se compensează cantitatea mai mică dintre livrat și luat. Tot ce livrezi valorează mai puțin decât energia pe care o folosești pe loc, deci nu supradimensiona sistemul.' } ] },
         { type: 'text', title: 'Fără sau cu baterie', body: [
-          'Un sistem de 5 kW fără baterie costă de obicei 14.000-24.000 lei montat. Cu invertor hibrid și baterie de 10 kWh, ofertele încep pe la 25.000-35.000 lei și urcă spre 55.000 lei, după marcă.',
-          'Cât timp ai compensare lunară unu la unu, bateria aduce puțin în bani. O justifică penele de curent dese, o putere aprobată mică sau gândul la 2031. Programul Casa Verde Baterii a primit cereri doar între 20 și 25 noiembrie 2026.' ],
-          figure: { kind: 'bars', title: 'Preț tipic, sistem de 5 kW montat', unit: 'mii lei', best: 'low', rows: [ { label: 'Fără baterie', value: 18 }, { label: 'Cu baterie 10 kWh, ofertă ieftină', value: 30 }, { label: 'Cu baterie 10 kWh, marcă scumpă', value: 48 } ] } },
+          'Un sistem de 5 kW fără baterie costă de obicei 17.000-27.000 lei montat. Cu invertor hibrid și baterie de 10 kWh, ofertele încep pe la 28.000-35.000 lei și urcă spre 55.000 lei, după marcă.',
+          'Un kilowatt-oră mutat de la prânz spre seară îți aduce cam 50-70 de bani, deci vreo 1.000-1.400 lei pe an la 10 kWh. Bateria se amortizează greu. O justifică penele de curent dese, o putere aprobată mică sau gândul la 2031. Programul Casa Verde Baterii a primit cereri doar între 20 și 25 noiembrie 2026.' ],
+          figure: { kind: 'bars', title: 'Preț tipic, sistem de 5 kW montat', unit: 'mii lei', best: 'low', rows: [ { label: 'Fără baterie', value: 22 }, { label: 'Cu baterie 10 kWh, ofertă ieftină', value: 32 }, { label: 'Cu baterie 10 kWh, marcă scumpă', value: 48 } ] } },
         { type: 'match', question: 'Ce soluție se potrivește?', pairs: [
           { left: 'Pene de curent săptămânal', right: 'Invertor hibrid cu baterie' }, { left: 'Rețea bună, consum obișnuit', right: 'Panouri fără baterie, pregătite pentru ea' }, { left: 'Acoperiș umbrit de copaci', right: 'Întâi măsori producția reală' }, { left: 'Acoperiș care curge', right: 'Întâi repari învelitoarea' } ],
           why: 'Panourile țin peste 25 de ani. Nu le monta peste un acoperiș pe care îl vei desface în cinci ani și nici fără o simulare a umbrei, pentru că un coș poate tăia serios din producție.' },
@@ -210,10 +210,10 @@ const m: Module = {
           why: 'Kilowattul pe care nu îl consumi e cel mai ieftin. Panourile dimensionate după o casă risipitoare ajung prea mari imediat ce izolezi. Mutarea consumului la prânz e gratuită, dar are sens abia când ai panouri.' },
         { type: 'scenario', situation: 'Ai un consum de 4.500 kWh pe an, rețea stabilă și acoperiș spre sud, fără umbră. Un vânzător îți propune 10 kWp cu baterie de 15 kWh.', question: 'Ce alegi?', options: [
           { text: 'Aproximativ 4 kWp fără baterie, cu invertor pregătit pentru baterie', result: 'bun', outcome: 'Produci cam cât consumi într-un an și lași deschisă opțiunea bateriei. Dacă treci la pompă de căldură, extinzi.' },
-          { text: 'Oferta de 10 kWp cu baterie, ca să fie loc de creștere', result: 'gresit', outcome: 'Ai produce de peste două ori mai mult decât consumi. Surplusul de vară se plătește slab, iar bateria îmbătrânește degeaba.' },
+          { text: 'Oferta de 10 kWp cu baterie, ca să fie loc de creștere', result: 'gresit', outcome: 'Ai produce de peste două ori mai mult decât consumi. Surplusul se plătește doar la prețul energiei active, iar bateria îmbătrânește degeaba.' },
           { text: '6 kWp, pentru că vreau mașină electrică peste un an', result: 'merge', outcome: 'E rezonabil dacă planul e real. O mașină electrică poate adăuga 2.000-3.000 kWh pe an, dar cere și puterea aprobată potrivită.' } ] },
       ],
-      remember: [ 'În România, 1 kWp produce cam 1.200 kWh pe an.', 'Compensarea lunară unu la unu e valabilă până la 31 decembrie 2030, sub 200 kW.', 'Dimensionează sistemul după consum, iar bateria după pene și reguli.' ],
+      remember: [ 'În România, 1 kWp produce cam 1.200 kWh pe an.', 'Compensarea lunară ține până la 31 decembrie 2030, dar ce livrezi valorează mai puțin decât ce cumperi.', 'Dimensionează sistemul după consum, iar bateria după pene și reguli.' ],
       sources: [S.prosumator, S.legea160, S.productie, S.pvPret, S.casaVerde, S.cod],
     },
   ],

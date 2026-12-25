@@ -1,7 +1,7 @@
 import type { Material } from '../types.ts'
 
 const ghid = { title: 'Energie Acasă: tâmplărie PVC, aluminiu sau lemn', url: 'https://energieacasa.ro/ghid/tamplarie-pvc-vs-aluminiu-vs-lemn' }
-const viata = { title: 'uPVC, lemn, aluminiu: cost și durată de viață', url: 'https://windowcost-327.pages.dev/guides/upvc-vs-timber-cost/' }
+const viata = { title: 'BWF: raport ciclu de viață pentru ferestre', url: 'https://www.bwf.org.uk/wp-content/uploads/Life-Cycle-Assessment-Report.pdf' }
 
 export default [
   {
@@ -14,9 +14,9 @@ export default [
     avoidWhen: ['Vrei panouri glisante foarte mari', 'Casa e monument sau are ferestre istorice'],
     mistakes: ['Armătură subțire sau lipsă, nescrisă în ofertă', 'Alegerea după numărul de camere, nu după Uw', 'Montaj doar cu spumă'],
     specs: [{ label: 'Adâncime profil', value: '70-82 mm' }, { label: 'Uw cu tripan', value: 'cam 0,8-1,0 W/m²K' }, { label: 'Lambda PVC', value: '0,17 W/mK' }, { label: 'Armătură', value: 'oțel zincat, cel puțin 1,5 mm' }],
-    price: { min: 800, max: 1200, unit: 'lei/mp cu tripan, fără montaj' }, lifespan: '25-35 de ani',
-    scores: { cost: 5, durability: 3, insulation: 5, ease: 5, eco: 2 }, alternatives: ['tamplarie-aluminiu', 'tamplarie-lemn', 'tamplarie-lemn-aluminiu'],
-    sources: [{ title: 'Brig: prețuri tâmplărie', url: 'https://brig.ro/tamplarie/brasov' }, { title: 'Hornbach: fereastră PVC cu tripan', url: 'https://www.hornbach.ro/p/fereastra-pvc-termopan-5-camere-tripan-86x116-cm-alba-antracit-deschidere-dubla-stanga/12019671/' }, viata],
+    price: { min: 900, max: 1800, unit: 'lei/mp cu tripan, fără montaj' }, lifespan: '25-35 de ani',
+    scores: { cost: 4, durability: 3, insulation: 5, ease: 5, eco: 2 }, alternatives: ['tamplarie-aluminiu', 'tamplarie-lemn', 'tamplarie-lemn-aluminiu'],
+    sources: [ghid, { title: 'Hornbach: fereastră PVC cu tripan', url: 'https://www.hornbach.ro/p/fereastra-pvc-termopan-5-camere-tripan-86x116-cm-alba-antracit-deschidere-dubla-stanga/12019671/' }, viata],
   },
   {
     id: 'tamplarie-lemn', name: 'Tâmplărie din lemn stratificat', category: 'tamplarie', texture: 'wood',
@@ -42,7 +42,7 @@ export default [
     avoidWhen: ['Bugetul te împinge spre profil fără barieră termică', 'Ai doar ferestre mici și contează costul'],
     mistakes: ['Compararea doar a aspectului, fără Uw', 'Prag fără ruptură termică la terasă', 'Glisantă ieftină, neetanșă la vânt'],
     specs: [{ label: 'Uw cu tripan', value: 'cam 0,9-1,4 W/m²K' }, { label: 'Lambda aluminiu', value: 'peste 150 W/mK' }, { label: 'Barieră termică', value: 'cu cât mai lată, cu atât mai bine' }],
-    price: { min: 1400, max: 2800, unit: 'lei/mp cu tripan, fără montaj' }, lifespan: '40 de ani sau mai mult',
+    price: { min: 1400, max: 2800, unit: 'lei/mp cu tripan, fără montaj' }, lifespan: 'cam 40 de ani sau mai mult, estimativ',
     scores: { cost: 2, durability: 5, insulation: 3, ease: 4, eco: 3 }, alternatives: ['tamplarie-pvc', 'tamplarie-lemn-aluminiu'],
     sources: [ghid, { title: 'Ferestre și uși din aluminiu în 2026', url: 'https://www.mamasisotie.ro/ferestre-si-usi-din-aluminiu-in-2026-cat-costa-cat-izoleaza-si-cand-merita-cu-adevarat-investitia/' }, { title: 'Neofort: prețuri tâmplărie aluminiu 2026', url: 'https://www.neofort-biz.ro/ro/tamplarie-aluminiu/preturi' }],
   },
@@ -56,7 +56,7 @@ export default [
     avoidWhen: ['Banii pentru ea ar lipsi din izolație sau montaj', 'Vrei să vinzi casa curând'],
     mistakes: ['Cochilie lipită fără ventilare, care ține apa lângă lemn', 'Montaj obișnuit la o fereastră scumpă', 'Lemn nefinisat lăsat în șantier umed'],
     specs: [{ label: 'Uw cu tripan', value: 'cam 0,7-1,0 W/m²K' }, { label: 'Întreținere exterioară', value: 'spălare' }, { label: 'Întreținere interioară', value: 'rară, ca la mobilă' }],
-    price: { min: 1800, max: 4000, unit: 'lei/mp cu tripan, fără montaj, interval estimativ' }, lifespan: '50 de ani sau mai mult',
+    price: { min: 1800, max: 4000, unit: 'lei/mp cu tripan, fără montaj, interval estimativ' }, lifespan: 'cam 50 de ani sau mai mult, estimativ',
     scores: { cost: 1, durability: 5, insulation: 5, ease: 4, eco: 4 }, alternatives: ['tamplarie-lemn', 'tamplarie-aluminiu', 'tamplarie-pvc'],
     sources: [{ title: 'Renovări.net: PVC, aluminiu sau lemn', url: 'https://renovari.net/ferestre-si-tamplarie-moderna-pvc-aluminiu-sau-lemn/' }, { title: 'Rehau: ghid lemn-aluminiu', url: 'https://window.rehau.com/downloads/1136198/rehau-guide-timber-alu-renovation-guide.pdf' }],
   },
@@ -64,12 +64,12 @@ export default [
     id: 'geam-tripan', name: 'Geam tripan', category: 'tamplarie', texture: 'glass',
     summary: 'Trei foi de sticlă cu argon și low-e: reperul pentru case noi.',
     about: 'Două camere cu gaz și două pelicule low-e taie cam la jumătate pierderea față de un geam dublu bun. Fața interioară stă mai caldă, deci poți sta lângă fereastră iarna. Pachetul e mai greu și lasă ceva mai puțin soare să intre.',
-    pros: ['Pierderi cu aproape jumătate mai mici decât la dublu', 'Fața interioară caldă', 'Mai puțin condens', 'Ajută casa nouă să atingă reperul Uw de 1,11'],
+    pros: ['Pierderi cu aproape jumătate mai mici decât la dublu', 'Fața interioară caldă', 'Mai puțin condens', 'Ajută casa nouă să atingă valoarea recomandată, Uw 1,11'],
     cons: ['Greu, solicită balamalele', 'Intră ceva mai puțină căldură solară', 'Nu garantează liniște', 'Are nevoie de profil destul de adânc'],
     useWhen: ['Construiești nou', 'Înlocuiești toată fereastra, nu doar geamul'],
     avoidWhen: ['Rama existentă e subțire sau obosită', 'Pereții sunt neizolați și uzi, iar bugetul e limitat'],
     mistakes: ['Oferte cu Ug prezentat drept U al ferestrei', 'Lipsa distanțierului cald', 'Geam închis la culoare pe sud, care taie soarele de iarnă'],
-    specs: [{ label: 'Ug', value: 'cam 0,5-0,7 W/m²K' }, { label: 'g', value: 'cam 0,45-0,55' }, { label: 'Greutate', value: 'cam 30 kg/mp la 3 foi de 4 mm' }, { label: 'Pachet uzual', value: '4-16-4-16-4 mm' }],
+    specs: [{ label: 'Ug', value: 'cam 0,5-0,8 W/m²K' }, { label: 'g', value: 'cam 0,45-0,55' }, { label: 'Greutate', value: 'cam 30 kg/mp la 3 foi de 4 mm' }, { label: 'Pachet uzual', value: '4-16-4-16-4 mm' }],
     price: { min: 200, max: 450, unit: 'lei/mp, doar pachetul de geam, interval estimativ' }, lifespan: '20-30 de ani până la pierderea etanșeității',
     scores: { cost: 3, durability: 4, insulation: 5, ease: 3, eco: 3 }, alternatives: [],
     sources: [{ title: 'Salamander: cum se calculează Uw', url: 'https://salamander-windows.com/blog/calculate-window-u-value' }, { title: 'Isover: parametrii λ, R și U', url: 'https://www.isover.ro/conformarea-anvelopei-parametrii-l-r-si-u' }],

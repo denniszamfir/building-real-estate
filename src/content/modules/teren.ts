@@ -72,7 +72,7 @@ const m: Module = {
           title: 'De ce fundația coboară sub îngheț',
           body: [
             'Apa din pământ îngheață, își mărește volumul și împinge în sus. Dacă talpa fundației stă în zona care îngheață, casa e ridicată și lăsată inegal în fiecare iarnă, iar pereții crapă.',
-            'România e împărțită în zone de îngheț, cu valori de la aproximativ 60-70 cm până la 110 cm. Cifra pentru lotul tău o ia proiectantul din standard și din studiul geotehnic, nu din tabele de pe internet.',
+            'România e împărțită în zone de îngheț, cu valori de la aproximativ 70 cm până la 110 cm. Cifra pentru lotul tău o ia proiectantul din standard și din studiul geotehnic, nu din tabele de pe internet.',
           ],
           figure: { kind: 'bars', title: 'Adâncime de îngheț orientativă', unit: 'cm', best: 'none', rows: [
             { label: 'Constanța', value: 80 }, { label: 'București', value: 90 }, { label: 'Cluj', value: 90 }, { label: 'Iași', value: 100 }, { label: 'Botoșani', value: 110 },
@@ -126,7 +126,8 @@ const m: Module = {
         { title: 'Brig: studiu geotehnic, prețuri și foraje', url: 'https://brig.ro/studiu-geotehnic/timisoara' },
         { title: 'Prețuri Construcții: adâncimea fundației pe județ', url: 'https://preturiconstructii.ro/zone/' },
         { title: 'Metodic: adâncimea de îngheț după STAS 6054', url: 'https://metodic.ro/calculatoare/adancime-inghet' },
-        { title: 'Digi24: distanța ferestrei față de vecin', url: 'https://www.digi24.ro/magazin/stil-de-viata/casa-si-gradina/vecinul-are-o-fereastra-cu-vedere-spre-curtea-ta-ce-distanta-minima-trebuie-sa-respecte-potrivit-legii-4054371' },
+        { title: 'Codul civil, art. 612: 60 cm față de hotar', url: 'https://lege5.ro/gratuit/gi2tsmbqhe/distanta-si-lucrarile-intermediare-cerute-pentru-anumite-constructii-lucrari-si-plantatii-codul-civil?dp=gu3dmnbyhaytg' },
+        { title: 'Codul civil, art. 615: 2 m la fereastra de vedere', url: 'https://lege5.ro/Gratuit/gi2tsmbqhe/art-615-distanta-minima-pentru-fereastra-de-vedere-codul-civil?dp=gu3dmnbyhazdo' },
       ],
     },
     {
@@ -145,20 +146,20 @@ const m: Module = {
           type: 'text',
           title: 'Legea s-a schimbat în august 2026',
           body: [
-            'Pe multe site-uri vei citi despre Legea 50/1991. Din 25 august 2026 ea a fost înlocuită de **Codul urbanismului** (Legea 169/2026). Cererile depuse până la 24 august 2026 inclusiv merg pe regulile vechi.',
-            'S-au schimbat și numele. Vechiul **DTAC**, dosarul tehnic pentru autorizație, se numește acum **PAC**, proiectul pentru autorizarea construirii. Constructorii vor spune DTAC încă mult timp, deci e bine să le știi pe ambele. În Parlament se discută modificări, așa că verifici forma la zi la primărie.',
+            'Pe multe site-uri vei citi despre Legea 50/1991. Din 25 august 2026 ea a fost înlocuită de **Codul amenajării teritoriului, urbanismului și construcțiilor** (Legea 169/2026). Certificatele de urbanism emise înainte rămân valabile, iar autorizația se dă în baza avizelor cerute prin ele (art. 582).',
+            'S-au schimbat și numele. Vechiul **DTAC**, dosarul tehnic pentru autorizație, se numește acum **PAC**, proiectul pentru autorizarea construirii. Constructorii vor spune DTAC încă mult timp, deci e bine să le știi pe ambele. Legea e nouă și se poate modifica, așa că verifici forma la zi la primărie.',
           ],
         },
         {
           type: 'text',
           title: 'Drumul întreg, dintr-o privire',
-          body: ['Fiecare act îl pregătește pe următorul. Certificatul de urbanism îți spune ce avize îți trebuie, avizele intră în dosar, dosarul aduce autorizația, iar autorizația face posibilă recepția. Dacă sari un pas, te întorci la el mai târziu, pe bani mai mulți.'],
+          body: ['Fiecare act îl pregătește pe următorul. Certificatul de urbanism îți spune ce avize îți trebuie, avizele se cer pe baza proiectului, dosarul complet aduce autorizația, iar autorizația face posibilă recepția. Dacă sari un pas, te întorci la el mai târziu, pe bani mai mulți.'],
           figure: { kind: 'sequence', steps: [
             { title: 'Certificat de urbanism', detail: 'Cel mult 15 zile lucrătoare pentru construire. Valabil 12-36 de luni, cât scrie primăria.' },
-            { title: 'Studii și avize', detail: 'Topografic, geotehnic, avizele de utilități și celelalte cerute în certificat.' },
-            { title: 'PAC, fostul DTAC', detail: 'Arhitectură, structură, instalații, pentru autorizare.' },
-            { title: 'Autorizație de construire', detail: 'Cel mult 30 de zile de la dosarul complet. Ai 3 ani să începi lucrările.' },
-            { title: 'Proiect tehnic și anunț de începere', detail: 'Detaliile de execuție, apoi anunț la primărie și la Inspectoratul de Stat în Construcții.' },
+            { title: 'Studii de teren', detail: 'Topografic și geotehnic, pe care se sprijină proiectul.' },
+            { title: 'PAC și avize', detail: 'Proiectul pentru autorizare, fostul DTAC. Pe baza lui ceri avizele din certificat.' },
+            { title: 'Autorizație de construire', detail: 'Cel mult 30 de zile de la dosarul complet. Ai 3 ani să începi, iar termenul nu se prelungește.' },
+            { title: 'Proiect tehnic și anunț de începere', detail: 'Fără proiect tehnic nu ai voie să începi. Apoi anunți primăria și Inspectoratul de Stat în Construcții.' },
             { title: 'Execuție cu diriginte', detail: 'Controale pe faze și procese-verbale pentru ce se acoperă.' },
             { title: 'Recepție și intabulare', detail: 'Proces-verbal cu reprezentantul primăriei, apoi înscriere în cartea funciară.' },
           ] },
@@ -169,7 +170,7 @@ const m: Module = {
           options: [
             { text: 'Da, dacă respecți retragerile scrise în el.', correct: false, why: 'Certificatul doar te informează ce reguli are terenul. Fundația turnată acum este construcție fără autorizație.' },
             { text: 'Nu, certificatul informează, dar nu dă drept de construire.', correct: true, why: 'Dreptul de a executa lucrări vine din autorizație sau, în câteva cazuri limitate, din procedura de notificare.' },
-            { text: 'Da, dar numai fundația, nu și pereții.', correct: false, why: 'Nu există „doar fundația”. Săpătura și betonul sunt lucrări de construire și se amendează la fel.' },
+            { text: 'Da, dar numai fundația, nu și pereții.', correct: false, why: 'Nu există „doar fundația”. Lucrările fără autorizație se amendează cu 50.000-1.000.000 de lei (art. 357).' },
           ],
         },
         {
@@ -177,9 +178,9 @@ const m: Module = {
           title: 'Cazul special: casa pe notificare',
           rows: [
             { label: 'Unde', value: 'Intravilan rural, în afara zonelor protejate', note: 'Nu în oraș.' },
-            { label: 'Ce casă', value: 'O singură locuință, parter, fără subsol, cel mult 150 mp desfășurați', note: 'Demisolul cu parter e admis în textul legii. Mansarda sau etajul te trimit la autorizație.' },
-            { label: 'Ce proiect', value: 'Proiect-tip oficial sau proiect individual cu aviz', note: 'Ghidurile menționează avizul arhitectului-șef al județului. Confirmă la primărie ce acceptă.' },
-            { label: 'Când începi', value: '15 zile lucrătoare, apoi încă 15 zile calendaristice', note: 'Primăria poate răspunde că ai nevoie de autorizație.' },
+            { label: 'Ce casă', value: 'O singură locuință, parter, fără subsol, cel mult 150 mp desfășurați', note: 'Legea admite și demisol cu parter. Mansarda sau etajul din proiect te trimit la autorizație.' },
+            { label: 'Ce proiect', value: 'Proiect-tip oficial sau proiect individual avizat', note: 'Avizul e al arhitectului-șef al județului, iar proiectul respectă ghidul de arhitectură rurală al zonei (art. 294).' },
+            { label: 'Când începi', value: '15 zile lucrătoare, apoi încă 15 zile calendaristice', note: 'Primăria poate cere clarificări sau autorizație. Notificarea e valabilă 3 ani.' },
             { label: 'Ce rămâne', value: 'Studiu geotehnic, topografic și recepție', note: 'Pământul și cutremurul nu știu că ai doar notificare.' },
           ],
         },
@@ -190,20 +191,20 @@ const m: Module = {
           options: [
             { text: 'Autorizație de construire, întrebând primăria ce documentație simplificată acceptă.', result: 'bun', outcome: 'Mansarda te scoate din procedura de notificare. Pentru unele case rurale există documentație simplificată, dar tot cu autorizație.' },
             { text: 'Notificare, pentru că ai sub 150 mp.', result: 'gresit', outcome: 'Suprafața e doar una dintre condiții. Casa trebuie să fie pe parter. Riști o construcție fără acte, greu de vândut și de intabulat.' },
-            { text: 'Notificare pentru parter, iar mansarda o amenajezi mai târziu.', result: 'gresit', outcome: 'Dacă mansarda e în proiect sau în realitate, regimul casei se schimbă. În plus, scara, planșeul și izolația trebuiau gândite de la început.' },
+            { text: 'Notificare pentru parter, iar mansarda o amenajezi mai târziu.', result: 'gresit', outcome: 'Legea permite pe notificare amenajarea unui pod existent, fără volum nou și fără consolidare. Dar dacă o plănuiești de la început, ocolești regula, iar scara și planșeul nu vor fi gândite pentru ea.' },
           ],
         },
         {
           type: 'order',
           question: 'Pune în ordine actele unei case cu autorizație.',
-          items: ['Certificat de urbanism', 'Studiu geotehnic și avize', 'PAC (fostul DTAC)', 'Autorizație de construire', 'Anunț de începere a lucrărilor', 'Recepție la terminarea lucrărilor'],
-          why: 'Certificatul stabilește regulile, studiile și avizele intră în proiect, proiectul aduce autorizația. Anunțul de începere contează mult: de la el, autorizația rămâne valabilă pe toată durata de execuție înscrisă în ea.',
+          items: ['Certificat de urbanism', 'Studiu geotehnic și topografic', 'PAC, cu avizele cerute', 'Autorizație de construire', 'Anunț de începere a lucrărilor', 'Recepție la terminarea lucrărilor'],
+          why: 'Certificatul stabilește regulile, studiile intră în proiect, avizele se dau pe proiect, iar dosarul aduce autorizația. Anunțul de începere contează mult: de la el, autorizația rămâne valabilă pe toată durata de execuție înscrisă în ea.',
         },
         {
           type: 'text',
           title: 'Ce semnezi la final',
           body: [
-            '**Recepția la terminarea lucrărilor** e vizita în care o comisie, cu un reprezentant al primăriei, compară casa cu proiectul autorizat. Se cere și certificatul de performanță energetică, fie la recepție, fie cel târziu la intabulare.',
+            '**Recepția la terminarea lucrărilor** e vizita în care o comisie, cu un reprezentant al primăriei, compară casa cu proiectul autorizat. La procesul-verbal se atașează și certificatul de performanță energetică. O construcție fără autorizație nu poate fi recepționată.',
             'Cu procesul-verbal ceri certificatul de atestare a edificării, iar cadastristul înscrie casa în cartea funciară. Fără acest pas, pentru bancă și notar ai doar un teren.',
           ],
           figure: { kind: 'bars', title: 'Termene maxime ale primăriei', unit: 'zile', best: 'low', rows: [
@@ -229,12 +230,11 @@ const m: Module = {
         'Casa se termină juridic la recepție și intabulare, nu când te muți în ea.',
       ],
       sources: [
-        { title: 'Legea 169/2026, Codul urbanismului, text integral', url: 'https://legislatie.juridice.ro/act/de0105969b9f' },
+        { title: 'Legea 169/2026, textul Codului (art. 253-310, 357, 582)', url: 'https://lege5.ro/Gratuit/ge4tanjtgazti/codul-amenajarii-teritoriului-urbanismului-si-constructiilor' },
         { title: 'Hauze: autorizație de construire casă 2026, pași și termene', url: 'https://hauze.ro/autorizatie-de-construire-casa' },
         { title: 'SmartAC: certificatul de urbanism în 2026', url: 'https://smartac.ro/certificat-de-urbanism.html' },
         { title: 'Academia de Construcții: casa de 150 mp în mediul rural', url: 'https://academiadeconstructii.ro/articole/casa-150-mp-mediul-rural-notificare/' },
         { title: 'Expert Intabulare: acte pentru o casă nouă', url: 'https://expert-intabulare.ro/ghid/acte-necesare-intabulare-casa.html' },
-        { title: 'Juridice.ro: inițiative de modificare a Codului', url: 'https://juridice.ro/879144/codul-urbanismului-deja-supus-initiativelor-de-modificare.html' },
       ],
     },
     {
@@ -265,7 +265,7 @@ const m: Module = {
             { title: 'Geotehnician', detail: 'Descrie terenul, cu recomandare de fundare.' },
             { title: 'Structurist', detail: 'Calculează fundația, armarea și planșeele pe datele primite.' },
             { title: 'Instalatori proiectanți', detail: 'Dimensionează circuite, țevi și căldură pe planul final.' },
-            { title: 'Verificator atestat', detail: 'Controlează proiectul unde legea o cere, în funcție de clasa construcției.' },
+            { title: 'Verificator atestat', detail: 'Obligatoriu de la clasa CC2 în sus. La casa cu parter sau un etaj (CC1) îl poți cere tu.' },
           ] },
         },
         {
@@ -284,7 +284,7 @@ const m: Module = {
           title: 'Doi oameni care par la fel, dar nu sunt',
           body: [
             '**Dirigintele de șantier** e autorizat de Inspectoratul de Stat în Construcții și lucrează pentru tine. Verifică materialele, lucrările care se acoperă și respectarea proiectului. **Responsabilul tehnic cu execuția** (RTE) lucrează pentru constructor și răspunde de calitate din partea lui.',
-            'Aceeași persoană nu poate avea ambele roluri pe șantierul tău, fiindcă s-ar controla singură. Pentru casele cu autorizație, dirigintele este obligatoriu. Vechea excepție pentru case simple de la sat a dispărut odată cu Codul din august 2026.',
+            'Aceeași persoană nu poate avea ambele roluri pe șantierul tău, fiindcă s-ar controla singură. Pentru casele cu autorizație, dirigintele este obligatoriu. În Codul din august 2026 nu apare o excepție pentru casele simple de la sat.',
           ],
         },
         {
@@ -316,11 +316,11 @@ const m: Module = {
           type: 'text',
           title: 'Garanția: cât răspund după ce pleacă',
           body: [
-            'Procesul-verbal de recepție pornește ceasul. Pentru clasa normală de construcții, sursele despre noul Cod indică o garanție minimă de 3 ani, dacă în contract nu e mai mare. Clasa casei tale o stabilește proiectantul.',
+            'Procesul-verbal de recepție pornește ceasul. Pentru o casă cu parter sau cu un etaj (clasa CC1), legea cere garanție de minimum **1 an**. La clasa CC2, unde intră blocurile, minimul e de 3 ani. Poți negocia mai mult în contract, și merită.',
             'Pentru vicii ascunse răspunderea merge la 10 ani, iar pentru structura de rezistență pe toată durata de existență a construcției. De aceea păstrezi **cartea tehnică**: proiect, certificate de materiale, procese-verbale, poze.',
           ],
           figure: { kind: 'bars', title: 'Cât timp poți cere socoteală', unit: 'ani', best: 'high', rows: [
-            { label: 'Garanție minimă, clasa normală', value: 3 }, { label: 'Vicii ascunse', value: 10 }, { label: 'Structura (durata casei, aici 50 de ani)', value: 50 },
+            { label: 'Garanție minimă legală, casă P sau P+1', value: 1 }, { label: 'Vicii ascunse', value: 10 }, { label: 'Structura (durata casei, aici 50 de ani)', value: 50 },
           ] },
         },
         {
@@ -336,7 +336,7 @@ const m: Module = {
           options: [
             { text: 'Zugrăveli, parchet, montat mobilă, curățenie, amenajarea curții.', result: 'bun', outcome: 'Greșelile aici se văd și se repară. Economisești manoperă fără să atingi siguranța.' },
             { text: 'Tabloul electric, după un tutorial bun.', result: 'gresit', outcome: 'Un electrician autorizat ANRE face și verifică instalația, altfel riști incendiu, electrocutare și refuzul racordării.' },
-            { text: 'Zidăria pereților interiori neportanți, cu un zidar care te supraveghează.', result: 'merge', outcome: 'Se poate învăța, dar cere timp, iar un perete strâmb se plătește apoi în tencuială. Stabilești cu dirigintele ce ai voie și cum se verifică.' },
+            { text: 'Zidăria pereților interiori neportanți, cu un zidar care te supraveghează.', result: 'merge', outcome: 'Întrebi întâi ce ai voie: în regie proprie legea permite numai case pe parter în mediul rural, garaje și anexe pe parter. În rest, zidăria intră în contractul firmei, iar un perete strâmb se plătește apoi în tencuială.' },
           ],
         },
       ],
@@ -346,10 +346,10 @@ const m: Module = {
         'Ce se acoperă se verifică și se fotografiază înainte de a fi acoperit.',
       ],
       sources: [
+        { title: 'Legea 169/2026, textul Codului (art. 279, 440-459, 531, anexa 6)', url: 'https://lege5.ro/Gratuit/ge4tanjtgazti/codul-amenajarii-teritoriului-urbanismului-si-constructiilor' },
         { title: 'Verificatori.ro: dirigintele de șantier și obligativitatea', url: 'https://verificatori.ro/ghid/diriginte-de-santier-rol-si-obligativitate' },
         { title: 'Verificatori.ro: roluri și responsabilități în construcții', url: 'https://verificatori.ro/ghid/roluri-si-responsabilitati-in-constructii-catuc' },
         { title: 'Safesite: cât costă un diriginte de șantier', url: 'https://www.safesite.ro/post/cat-costa-diriginte-de-santier/' },
-        { title: 'Artevis: garanția lucrărilor în noul Cod', url: 'https://www.artevis.ro/garantii-si-retineri-in-contractele-de-constructii/' },
         { title: 'Hauze: tarife de proiectare', url: 'https://hauze.ro/tarife-si-servicii-proiecte-casa' },
       ],
     },

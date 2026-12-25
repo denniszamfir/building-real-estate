@@ -19,6 +19,7 @@ const S = {
   mdNot: { title: 'Formularul de notificare, Monitorul Oficial nr. 711 bis/2026', url: 'https://www.calarasi.ro/wp-content/uploads/2020/07/NOTIFICARE_PDF.pdf' },
   juridice: { title: 'Juridice.ro: recompartimentarea cu notificare', url: 'https://juridice.ro/843175/recompartimentarea-apartamentului-fara-autorizatie-dar-cu-notificare-procedura-simplificata-introdusa-de-codul-urbanismului.html' },
   defapt: { title: 'DeFapt: pereții din apartament, casă și bloc după Codul urbanismului', url: 'https://defapt.ro/eveniment/daramarea-peretilor-in-apartament-reguli-noi' },
+  cod: { title: 'Legea 169/2026, textul Codului (art. 285, 294-301, 357)', url: 'https://lege5.ro/Gratuit/ge4tanjtgazti/codul-amenajarii-teritoriului-urbanismului-si-constructiilor' },
   autorize: { title: 'Autorize.ro: Legea 169/2026, PAC și autorizația de regularizare', url: 'https://autorize.ro/legea-169-2026' },
   hot: { title: 'HotNews: autorizația de regularizare', url: 'https://hotnews.ro/autorizatia-de-regularizare-ce-se-schimba-si-ce-exigente-impune-codul-amenajarii-teritoriului-urbanismului-si-constructiilor-2356933' },
   perete: { title: 'Contractorii: recompartimentare, notificare sau autorizație', url: 'https://contractorii.ro/servicii/arhitectura/blog/recompartimentarea-apartamentului-notificare-sau-autorizatie' },
@@ -52,9 +53,9 @@ const m: Module = {
           ] },
         { type: 'text', title: 'Citește fisurile', body: [
           'Fisurile fine, ca un fir de păr, în rețea, sunt de obicei din tencuială. Cele care merită atenție sunt **diagonale**, în **trepte** pe rosturile zidăriei, vizibile pe ambele fețe ale zidului sau care cresc.',
-          'Uită-te și la vecinii lor: uși care se freacă, ferestre strâmbe, pardoseală în pantă. Peste câțiva milimetri lățime sau pe un element de beton, nu mai ghici. Chemi un inginer structurist.',
+          'Uită-te și la vecinii lor: uși care se freacă, ferestre strâmbe, pardoseală în pantă. Peste 5 mm lățime, sau oricât pe un element de beton, nu mai ghici. Chemi un inginer structurist.',
         ], figure: { kind: 'bars', title: 'Repere orientative de lățime, după o scară britanică', unit: 'mm', best: 'none', rows: [
-          { label: 'Fir de păr, tencuială', value: 0.5 }, { label: 'De aici cheamă un specialist', value: 5 }, { label: 'Avarie serioasă', value: 25 },
+          { label: 'Fisură fină, se zugrăvește', value: 1 }, { label: 'De aici cheamă un specialist', value: 5 }, { label: 'Avarie gravă, peste', value: 25 },
         ] } },
         { type: 'choice', question: 'Blocul nu are bulină roșie. Ce poți spune despre el?', options: [
           { text: 'Nimic sigur, până nu afli dacă a fost expertizat', correct: true, why: 'Cauți adresa în lista primăriei, ceri expertiza și extrasul de carte funciară. Contează anul, înălțimea și modificările de la parter.' },
@@ -143,12 +144,12 @@ const m: Module = {
           { left: 'Gol într-un perete portant', right: 'Expertiză și autorizație' },
           { left: 'Perete spre casa scării', right: 'Și acordul proprietarilor' },
         ], why: 'Notificarea nu merge dacă atingi evacuarea, instalațiile de incendiu sau rezistența la foc. La un perete nestructural zidit, din bloc, ia în calcul autorizația.' },
-        { type: 'facts', title: 'Ce am găsit în noua lege', rows: [
-          { label: 'Fără formalități', value: 'finisaje, pardoseli, reparații la instalații interioare', note: 'art. 299; ferestrele doar cu păstrarea golului și în afara zonelor protejate' },
-          { label: 'Casa și blocul diferă', value: 'pereți nestructurali: mai simplu la casă', note: 'comentariile juridice spun că regula de la casa unifamilială nu trece automat la bloc; întreabă primăria' },
-          { label: 'Răspuns la notificare', value: '15 zile lucrătoare', note: 'primăria poate cere clarificări sau autorizație' },
-          { label: 'Lipsa notificării', value: 'amendă 5.000-50.000 lei', note: 'potrivit presei; lipsa autorizației costă mult mai mult' },
-          { label: 'Lucrare veche fără acte', value: 'autorizație de regularizare', note: 'art. 301; pentru orice categorie de lucrare, sursele indică termenul 25 august 2027. Structura tot trebuie să fie sigură' },
+        { type: 'facts', title: 'Ce scrie în noua lege', rows: [
+          { label: 'Fără formalități', value: 'finisaje, pardoseli, reparații la instalații interioare', note: 'art. 299; ferestrele doar cu aceeași formă și mărime a golului, în afara zonelor protejate' },
+          { label: 'Casa și blocul diferă', value: 'pereți nestructurali: mai simplu la casă', note: 'art. 294: la casa unifamilială merge notificarea; la bloc, doar pentru pereți ușori, demontabili' },
+          { label: 'Răspuns la notificare', value: '15 zile lucrătoare', note: 'începi după încă 15 zile calendaristice; primăria poate cere clarificări sau autorizație' },
+          { label: 'Lipsa notificării', value: 'amendă 5.000-50.000 lei', note: 'art. 357; fără autorizație, când era obligatorie, 50.000-1.000.000 lei' },
+          { label: 'Lucrare veche fără acte', value: 'autorizație de regularizare', note: 'art. 301; până la 25 august 2027 și pentru alte construcții, cu taxe mai mari. Apoi, doar case P sau P+1 până la 150 mp, anexe și balcoane. Cere expertiză' },
         ] },
         { type: 'choice', question: 'La bloc, vrei să unești bucătăria cu livingul. Bucătăria are aragaz pe gaz. Ce verifici în plus față de perete?', options: [
           { text: 'Doar traseul prizelor și al întrerupătoarelor din peretele scos', correct: false, why: 'E o parte din lucrare, dar nu cea care îți poate opri proiectul sau pune viața în pericol.' },
@@ -167,7 +168,7 @@ const m: Module = {
         'Din 25 august 2026 se aplică Legea 169/2026, nu Legea 50/1991.',
         'Dacă nu e clar ce act îți trebuie, cere răspunsul primăriei în scris.',
       ],
-      sources: [S.codPrrf, S.autorize, S.hot, S.codInfo, S.codAlba, S.mdNot, S.juridice, S.defapt, S.codMdlpa, S.perete, S.perete2],
+      sources: [S.cod, S.codPrrf, S.autorize, S.hot, S.codInfo, S.codAlba, S.mdNot, S.juridice, S.defapt, S.codMdlpa, S.perete, S.perete2],
     },
     {
       id: 'renovare-ordinea-corecta',
@@ -249,7 +250,7 @@ const m: Module = {
           { label: 'Final', value: 'proces-verbal cu lista de remedieri', note: 'ultima tranșă se plătește după ele' },
         ] },
         { type: 'text', title: 'Ce faci singur și ce nu', body: [
-          'Economia adevărată e la lucrările cu multă manoperă și risc mic: demontat obiecte și finisaje, șlefuit, zugrăvit, laminat sau SPC, plinte, montat mobilier. La demolări porți mască și ochelari și afli întâi ce e în perete.',
+          'Economia adevărată e la lucrările cu multă manoperă și risc mic: demontat obiecte și finisaje, șlefuit, zugrăvit, laminat sau SPC, plinte, montat mobilier. Codul din 2026 îți lasă în regie proprie întreținerea și reparațiile curente, restul cere firmă. La demontări porți mască și ochelari și afli întâi ce e în perete.',
           'Lași la profesioniști structura, tabloul și circuitele (electrician autorizat ANRE), gazul (doar firmă autorizată), hidroizolația dacă nu ai experiență, acoperișul și azbestul. Aici o greșeală nu arată urât, ci rănește sau inundă.',
         ], figure: { kind: 'bars', title: 'Manoperă orientativă pe care o poți economisi', unit: 'lei/mp', best: 'none', rows: [
           { label: 'Laminat', value: 30 }, { label: 'Glet, două straturi', value: 25 }, { label: 'Parchet stratificat flotant', value: 50 }, { label: 'Gresie standard', value: 100 },
@@ -277,7 +278,7 @@ const m: Module = {
         'Plătește etape verificate și păstrează ultima tranșă până la remedieri.',
         'Fă singur ce are risc mic. Structura, tabloul și gazul nu intră aici.',
       ],
-      sources: [S.cost1, S.cost2, S.mesteri, S.retea, S.gresie],
+      sources: [S.cod, S.cost1, S.cost2, S.mesteri, S.retea, S.gresie],
     },
   ],
   glossary: [

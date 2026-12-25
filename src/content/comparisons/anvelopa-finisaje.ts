@@ -22,12 +22,12 @@ export default [
   },
   {
     id: 'eps-sau-vata', question: 'EPS sau vată bazaltică pe fațadă?', module: 'izolatii',
-    short: 'La o casă aflată la distanță de vecini, EPS de 15 cm. Treci la vată unde contează focul și zgomotul: lângă vecin, la garaj, pe structură din lemn.',
+    short: 'La o casă fără fotovoltaice, departe de vecini, EPS de 15 cm cu fâșii de vată. Cu panouri fotovoltaice, normativul de incendiu cere fațadă incombustibilă, deci vată. La fel lângă vecin, la garaj sau pe lemn.',
     start: ['Preț', 'Montaj ușor'], criteria: ['Preț', 'Izolare', 'Rezistență la foc', 'Izolare fonică', 'Trecerea vaporilor', 'Montaj ușor'],
     options: [
-      { name: 'EPS', materialId: 'eps', texture: 'eps', scores: [5, 4, 1, 1, 2, 5], pros: ['Cam jumătate din prețul vatei', 'Ușor și cunoscut de echipe'], cons: ['Arde, clasa E', 'Nu ajută la zgomot'], pickIf: 'Ai casă din zidărie, distanță față de vecini și buget normal.' },
-      { name: 'EPS grafitat', materialId: 'eps-grafitat', texture: 'eps', scores: [4, 5, 1, 1, 2, 3], pros: ['Mai subțire la aceeași izolare', 'Încă accesibil'], cons: ['Se deformează la soare în montaj', 'Arde ca EPS-ul alb'], pickIf: 'Nu ai loc de 15-20 cm la streașină sau balcon.' },
-      { name: 'Vată bazaltică', materialId: 'vata-bazaltica', texture: 'mineralwool', scores: [2, 4, 5, 4, 5, 3], pros: ['Nu arde, clasa A1', 'Amortizează zgomotul'], cons: ['Mai scumpă și mai grea', 'Trebuie ferită de ploaie'], pickIf: 'Casa e lipită sau aproape de alta ori are structură din lemn.' },
+      { name: 'EPS', materialId: 'eps', texture: 'eps', scores: [5, 4, 1, 1, 2, 5], pros: ['Cam jumătate din prețul vatei', 'Ușor și cunoscut de echipe'], cons: ['Arde, clasa E', 'Nu ajută la zgomot'], pickIf: 'Ai casă din zidărie, fără fotovoltaice, distanță față de vecini și buget normal.' },
+      { name: 'EPS grafitat', materialId: 'eps-grafitat', texture: 'eps', scores: [4, 5, 1, 1, 2, 3], pros: ['Mai subțire la aceeași izolare', 'Încă accesibil'], cons: ['Se deformează la soare în montaj', 'Arde ca EPS-ul alb'], pickIf: 'Nu ai loc de 15-20 cm la streașină sau balcon și nu pui fotovoltaice.' },
+      { name: 'Vată bazaltică', materialId: 'vata-bazaltica', texture: 'mineralwool', scores: [2, 4, 5, 4, 5, 3], pros: ['Nu arde, clasa A1', 'Amortizează zgomotul'], cons: ['Mai scumpă și mai grea', 'Trebuie ferită de ploaie'], pickIf: 'Casa are sau va avea fotovoltaice, e aproape de alta ori are structură din lemn.' },
     ],
   },
   {
@@ -36,7 +36,7 @@ export default [
     criteria: ['Preț', 'Rezistență la umezeală', 'Rezistență la lovituri', 'Suprafață netedă', 'Viteză'],
     options: [
       { name: 'Ipsos', materialId: 'tencuiala-ipsos', texture: 'gypsum', scores: [4, 1, 2, 5, 5], pros: ['Netedă dintr-o trecere', 'Cere mai puțin glet'], cons: ['Se înmoaie la apă', 'Doar la interior'], pickIf: 'Tencuiești camere uscate și vrei pereți netezi repede.' },
-      { name: 'Ciment-var', materialId: 'tencuiala-ciment-var', texture: 'plaster', scores: [5, 5, 5, 2, 2], pros: ['Suportă umezeala', 'Tare la lovituri'], cons: ['Aspră, cere glet sau tinci', 'Se usucă mai încet'], pickIf: 'Tencuiești băi, garaj, spații reci sau exterior.' },
+      { name: 'Ciment-var', materialId: 'tencuiala-ciment-var', texture: 'plaster', scores: [4, 5, 5, 2, 2], pros: ['Suportă umezeala', 'Tare la lovituri'], cons: ['Aspră, cere glet sau tinci', 'Se usucă mai încet'], pickIf: 'Tencuiești băi, garaj, spații reci sau exterior.' },
     ],
   },
   {

@@ -131,7 +131,7 @@ const m: Module = {
           type: 'estimate',
           question: 'Un bloc BCA de 60 x 25 cm, gros de 25 cm, costă în magazin aproape 19 lei. Cam cât iese materialul pentru un metru pătrat de perete?',
           min: 50, max: 300, step: 5, unit: 'lei/mp', answer: 125, tolerance: 25,
-          why: 'Un bloc acoperă 0,15 mp, deci intră 6,7 blocuri, adică vreo 125 de lei. La cărămida cu goluri de 25 cm, 11 bucăți la aproape 14 lei dau cam 150 de lei. Diferența există, dar nu ea decide costul casei.',
+          why: 'Un bloc acoperă 0,15 mp, deci intră 6,7 blocuri, adică vreo 125 de lei. La cărămida cu goluri de 25 cm, 11 bucăți la 12-16 lei dau cam 130-175 de lei. Diferența există, dar nu ea decide costul casei.',
         },
         {
           type: 'text',
@@ -153,7 +153,7 @@ const m: Module = {
             rows: [
               { label: 'Cărămidă cu goluri, 25 cm', value: 0.71 },
               { label: 'BCA, 25 cm', value: 0.39 },
-              { label: 'BCA, 35 cm', value: 0.27 },
+              { label: 'BCA, 35 cm', value: 0.28 },
               { label: 'Cărămidă 25 + 15 cm polistiren', value: 0.18 },
             ],
           },
@@ -210,8 +210,8 @@ const m: Module = {
           type: 'facts',
           title: 'Prețuri de magazin, 2026',
           rows: [
-            { label: 'Cărămidă cu goluri', value: 'circa 595-630 lei/mc', note: 'Cu TVA, fără mortar și transport.' },
-            { label: 'BCA', value: 'circa 510-660 lei/mc', note: 'Marca și densitatea fac diferența.' },
+            { label: 'Cărămidă cu goluri', value: 'circa 520-670 lei/mc', note: 'Cu TVA, fără mortar și transport. Diferă mult de la un magazin la altul.' },
+            { label: 'BCA', value: 'circa 500-660 lei/mc', note: 'Marca și densitatea fac diferența.' },
             { label: 'Echipă „la roșu”', value: '300-550 euro/mp construit', note: 'Estimare de presă, 2026. Manopera cântărește mai mult decât blocul.' },
           ],
         },
@@ -277,7 +277,7 @@ const m: Module = {
           type: 'choice',
           question: 'De ce nu se pun rosturile verticale unul deasupra altuia?',
           options: [
-            { text: 'Pentru că zidul s-ar purta ca niște coloane separate', correct: true, why: 'Decalarea se numește **țesere**. Fiecare bloc stă pe două dedesubt și împarte greutatea. Un rost continuu e o fisură gata pregătită.' },
+            { text: 'Pentru că zidul s-ar purta ca niște coloane separate', correct: true, why: 'Decalarea se numește **țesere**. Fiecare bloc stă pe două dedesubt și împarte greutatea. Decalajul uzual e de o jumătate de bloc, niciodată sub un sfert.' },
             { text: 'Ca să se consume mai puțin mortar', correct: false, why: 'Consumul e aproape același. Contează cum se leagă blocurile între ele.' },
             { text: 'Pentru că altfel s-ar vedea prin tencuială', correct: false, why: 'Uneori se văd, dar e efectul, nu motivul.' },
           ],
@@ -286,8 +286,8 @@ const m: Module = {
           type: 'text',
           title: 'Rosturi: groase, subțiri, cu spumă',
           body: [
-            'Cărămida clasică se așază pe mortar gros, în jur de 1 cm. BCA-ul și cărămizile rectificate merg cu adeziv în strat de **1-3 mm**. Cu cât rostul e mai subțire, cu atât trece mai puțină căldură prin el.',
-            'Rostul subțire nu iartă un prim rând strâmb: nu ai din ce corecta. Spuma poliuretanică e rapidă, dar se folosește doar unde producătorul și proiectul de structură o acceptă, mai ales în zone seismice.',
+            'Cărămida clasică se așază pe mortar gros, în jur de 1,2 cm. BCA-ul și cărămizile rectificate merg cu adeziv în strat de **1-3 mm**. Cu cât rostul e mai subțire, cu atât trece mai puțină căldură prin el.',
+            'Rostul subțire nu iartă un prim rând strâmb: nu ai din ce corecta. Spuma poliuretanică e rapidă, dar nu merge la orice zid: Wienerberger, de exemplu, nu o admite la blocurile sale rectificate pentru pereți structurali. Decid fișa blocului și proiectul.',
           ],
         },
         {
@@ -296,19 +296,19 @@ const m: Module = {
           items: [
             'Hidroizolația orizontală pe fundație',
             'Primul rând, pornit de la colțuri',
-            'Rândurile următoare, țesute, cu dinți la stâlpișori',
+            'Rândurile următoare, țesute, cu legături spre stâlpișori',
             'Buiandrugii peste uși și ferestre',
             'Turnarea stâlpișorilor',
             'Centura și placa',
           ],
-          why: 'Stâlpișorii se toarnă după zid, ca betonul să intre între dinți. Dacă s-ar turna întâi, zidul ar sta doar lipit de ei.',
+          why: 'Stâlpișorii se toarnă după zid, ca betonul să se prindă de blocuri și de barele din rosturi. Dacă s-ar turna întâi, zidul ar sta doar lipit de ei.',
         },
         {
           type: 'text',
           title: 'Buiandrugul: grinda de peste gol',
           body: [
             'Peste ușă nu mai ai zid dedesubt. **Buiandrugul** ia greutatea de deasupra și o duce în lateral, pe marginile golului. Poate fi prefabricat, ceramic, din BCA armat sau turnat pe loc.',
-            'Are nevoie de **rezemare** suficientă pe ambele părți, așa cum scrie în proiect și în fișa produsului. Cei prefabricați subțiri se sprijină provizoriu până se întărește zidul sau betonul de deasupra.',
+            'Are nevoie de **rezemare** suficientă pe ambele părți. La un model ceramic de 12 x 6,5 cm, fișa cere 25 cm la fiecare capăt în pereții structurali. Cei prefabricați subțiri se sprijină provizoriu până se întărește zidul sau betonul de deasupra.',
           ],
           figure: {
             kind: 'sequence',
@@ -336,7 +336,7 @@ const m: Module = {
           title: 'Ce poți verifica și tu',
           rows: [
             { label: 'Nivelul primului rând', value: 'nivelă laser', note: 'Fă o poză cu ruleta la fiecare colț.' },
-            { label: 'Verticala', value: 'dreptar de 2 m și nivelă', note: 'Toleranța admisă o găsești în proiect.' },
+            { label: 'Verticala', value: 'dreptar de 2 m și nivelă', note: 'Reper: cel mult 3 mm abatere pe metru la zidurile portante.' },
             { label: 'Diagonalele', value: 'egale la o cameră dreptunghiulară', note: 'Măsori din colț în colț, pe ambele direcții.' },
             { label: 'Temperatura', value: 'peste 5 °C', note: 'Sub acest prag, mortarele și adezivii obișnuiți nu se întăresc cum trebuie.' },
           ],
@@ -364,6 +364,8 @@ const m: Module = {
         'Zidul neterminat se acoperă sus când plouă.',
       ],
       sources: [
+        { title: 'Caiet de sarcini pentru zidărie Porotherm, cu limite din CR 6-2013 și NE 036-2014', url: 'https://www.wienerberger.ro/content/dam/wienerberger/romania/marketing/documents-magazines/brochures/Caiet%20de%20sarcini%20lucrari%20de%20zidarie%20Porotherm%2005.2022.pdf' },
+        { title: 'Catalog Porotherm: blocuri, spumă, buiandrugi și rezemare', url: 'https://www.wienerberger.ro/content/dam/wienerberger/romania/marketing/documents-magazines/brochures/Catalog%20produse%20Porotherm.pdf' },
         { title: 'Instrucțiuni de montaj Porotherm 20 N+F', url: 'https://www.maxbau.ro/cs-content/cs-docs/Instructiuni%20de%20utilizare%20si%20montaj%20Caramida%20Porotherm%2020%20N+F-9904-.pdf' },
         { title: 'Fișă tehnică BCA Ytong', url: 'https://i.dedeman.ro/media/file/file/f/i/fisa_tehnica_bca_ytong.pdf' },
         { title: 'Construirea zidurilor (Hornbach)', url: 'https://www.hornbach.ro/proiecte/construirea-zidurilor/' },
@@ -501,7 +503,7 @@ const m: Module = {
     { term: 'Rost', def: 'Spațiul dintre blocuri, umplut cu mortar sau adeziv.' },
     { term: 'Bloc rectificat', def: 'Bloc șlefuit la înălțime exactă, zidit cu rost foarte subțire.' },
     { term: 'Buiandrug', def: 'Grinda mică de peste o ușă sau o fereastră.' },
-    { term: 'Ștrepi', def: 'Dinții lăsați la marginea zidului, în care intră betonul stâlpișorului.' },
+    { term: 'Ștrepi', def: 'Dinții lăsați la marginea zidului, spre stâlpișor. Se fac doar dacă îi cere proiectul.' },
     { term: 'Șpalet', def: 'Fața laterală a golului de ușă sau fereastră.' },
     { term: 'Lambda', def: 'Cât de ușor trece căldura printr-un material. Mai mic e mai bine.' },
     { term: 'U', def: 'Câtă căldură pierde un element întreg, cu toate straturile lui.' },

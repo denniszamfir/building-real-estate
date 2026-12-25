@@ -67,7 +67,7 @@ const m: Module = {
           title: 'Repere pentru România',
           rows: [
             { label: 'Harta de îngheț', value: 'STAS 6054/77', note: 'Standard din 1977, încă reperul folosit pentru adâncimile maxime de îngheț.' },
-            { label: 'Ordin de mărime', value: 'de obicei între circa 70 cm și peste 1 m', note: 'Mai puțin spre litoral, mai mult în depresiunile reci de munte.' },
+            { label: 'Ordin de mărime', value: 'circa 70-110 cm', note: 'Mai puțin spre litoral, mai mult în depresiunile reci de munte.' },
             { label: 'Exemplu real', value: '80-90 cm', note: 'Valoare dintr-un studiu geotehnic pentru o comună din Sălaj.' },
             { label: 'Cine decide cota', value: 'geotehnicianul și inginerul de structură', note: 'Uneori terenul bun e mai jos decât limita de îngheț.' },
           ],
@@ -96,7 +96,7 @@ const m: Module = {
           type: 'choice',
           question: 'Ai cumpărat terenul. Care e primul lucru care merită banii, înainte de proiectul structurii?',
           options: [
-            { text: 'Studiul geotehnic, cu foraj pe amplasament', correct: true, why: 'Costă de regulă de la sub o mie la câteva mii de lei și îți spune cota de fundare, apa subterană și cât duce terenul. Fără el, inginerul proiectează pe presupuneri.' },
+            { text: 'Studiul geotehnic, cu foraj pe amplasament', correct: true, why: 'Costă de regulă între vreo 800 și 5.000 de lei și îți spune cota de fundare, apa subterană și cât duce terenul. Fără el, inginerul proiectează pe presupuneri.' },
             { text: 'Împrejmuirea completă, ca să nu intre nimeni', correct: false, why: 'E utilă pe șantier, dar nu îți spune nimic despre pământ.' },
             { text: 'Câteva autobasculante cu pământ de nivelare', correct: false, why: 'Ai crea chiar tu o umplutură pe care nu ai voie să fundezi. Nivelarea vine după ce știi cotele.' },
             { text: 'Un proiect de casă gata făcut, luat de pe internet', correct: false, why: 'Un proiect-tip tot trebuie adaptat la terenul tău, iar partea de fundație se reface.' },
@@ -109,7 +109,7 @@ const m: Module = {
           options: [
             { text: 'Torn mâine, dar pun mai mult fier în colțul acela', result: 'gresit', outcome: 'Fierul nu face pământul mai tare. Colțul se va lăsa mai mult decât restul și fisura pornește exact de acolo.' },
             { text: 'Amân turnarea și chem geotehnicianul și inginerul de structură', result: 'bun', outcome: 'O zi pierdută acum e ieftină. De obicei se sapă până la terenul bun și se umple cu beton simplu, dar decizia o iau ei, în scris.' },
-            { text: 'Curăț molozul și mai sap acolo până dau de argilă', result: 'merge', outcome: 'Direcția e bună, dar groapa mai adâncă schimbă cota și poate cere trepte în talpă. Fără confirmarea specialistului nu ai de unde să știi că e suficient.' },
+            { text: 'Curăț molozul și mai sap acolo până dau de argilă', result: 'merge', outcome: 'Direcția e bună, dar groapa mai adâncă schimbă cota și poate cere trepte în talpă. Fără confirmarea specialistului nu știi dacă ajunge. Și nu cobori într-un șanț adânc cu pereți nesprijiniți: malul se poate surpa.' },
           ],
         },
       ],
@@ -216,8 +216,8 @@ const m: Module = {
           type: 'facts',
           title: 'Bani și cantități, orientativ',
           rows: [
-            { label: 'Radier complet', value: 'circa 400-600 lei/mp', note: 'Estimare de presă din 2025, cu beton, armătură și hidroizolație. Cere ofertă actuală.' },
-            { label: 'Autobetonieră', value: '6-8 mc pe cursă' },
+            { label: 'Radier complet', value: 'circa 400-600 lei/mp', note: 'O singură estimare de presă, din 2025, cu beton, armătură și hidroizolație. Cere ofertă actuală.' },
+            { label: 'Autobetonieră', value: 'cam 6-9 mc pe cursă' },
             { label: 'Rezervă de beton', value: '5-10% peste calcul', note: 'Șanțurile nu sunt niciodată perfect drepte.' },
             { label: 'Surpriză frecventă', value: 'apa în săpătură', note: 'Pompele, drenajul și betonul special pot ridica mult costul.' },
           ],
@@ -288,7 +288,7 @@ const m: Module = {
             { label: 'C20/25', value: '20 și 25 N/mm²', note: 'Rezistența la compresiune după 28 de zile, măsurată pe cilindru, respectiv pe cub.' },
             { label: 'C8/10 sau C12/15', value: 'egalizare, umpluturi', note: 'Nu ține structura.' },
             { label: 'C16/20, C20/25, C25/30', value: 'fundații, centuri, plăci', note: 'Clasa exactă e scrisă în proiect.' },
-            { label: 'XC2', value: 'clasă de expunere', note: 'Beton umed, rareori uscat, cum e fundația îngropată. Decide limita de apă.' },
+            { label: 'XC2', value: 'clasă de expunere', note: 'Beton umed, rareori uscat, cum e fundația îngropată. NE 012-1 cere aici raport de cel mult 0,60.' },
             { label: 'Raport apă/ciment', value: 'kg apă împărțit la kg ciment', note: '180 l la 300 kg înseamnă 0,60.' },
           ],
         },
@@ -328,15 +328,15 @@ const m: Module = {
           type: 'text',
           title: 'Betonul crește în rezistență săptămâni întregi',
           body: [
-            'La 20 °C, un beton cu ciment obișnuit ajunge în prima săptămână la vreo două treimi din rezistența de la 28 de zile. La frig, reacția încetinește mult, iar sub 5 °C aproape se oprește.',
-            'Dacă suprafața se usucă în primele zile, cimentul de acolo rămâne fără apă și betonul face praf și fisuri. De aceea se acoperă și se stropește. E singurul moment când **apa e bună: după întărire, nu înainte**.',
+            'La 20 °C, un beton cu ciment obișnuit ajunge în prima săptămână la vreo trei sferturi din rezistența de la 28 de zile. La frig, reacția încetinește mult. Sub 5 °C și peste 30 °C se toarnă doar cu măsuri speciale.',
+            'Dacă suprafața se usucă în primele zile, cimentul de acolo rămâne fără apă și betonul face praf și fisuri. De aceea se acoperă și, pe vreme caldă, se stropește. E singurul moment când **apa e bună: după întărire, nu înainte**.',
           ],
           figure: {
-            kind: 'bars', title: 'Rezistența atinsă, calcul orientativ la 20 °C', unit: '% din valoarea la 28 de zile', best: 'high',
+            kind: 'bars', title: 'Rezistența atinsă la 20 °C, calcul cu formula din Eurocod 2', unit: '% din valoarea la 28 de zile', best: 'high',
             rows: [
-              { label: '3 zile', value: 46 },
-              { label: '7 zile', value: 68 },
-              { label: '14 zile', value: 85 },
+              { label: '3 zile', value: 60 },
+              { label: '7 zile', value: 78 },
+              { label: '14 zile', value: 90 },
               { label: '28 de zile', value: 100 },
             ],
           },
@@ -368,7 +368,7 @@ const m: Module = {
           situation: 'E noiembrie. Placa peste parter s-a turnat acum 7 zile, cu nopți de 2-3 °C. Echipa vrea popii de sub placă pentru alt șantier.',
           question: 'Ce răspunzi?',
           options: [
-            { text: 'Îi pot lua, au trecut 7 zile', result: 'gresit', outcome: 'Cele 7 zile sunt pentru vreme caldă. La frig, betonul e mult în urmă, iar placa se poate săgeta definitiv sau ceda.' },
+            { text: 'Îi pot lua, au trecut 7 zile', result: 'gresit', outcome: 'Cele 7 zile sunt pentru vreme caldă. Normativul adaugă la termen zilele petrecute sub 5 °C. Scoasă prea devreme de pe popi, placa se poate îndoi definitiv sau ceda.' },
             { text: 'Luați jumătate, din loc în loc', result: 'gresit', outcome: 'O placă pe jumătate sprijinită lucrează altfel decât în proiect. Eșafodajul se scoate doar în ordinea aprobată.' },
             { text: 'Rămân până confirmă inginerul că s-a atins rezistența', result: 'bun', outcome: 'Decofrarea se decide după rezistența reală, cu probe sau după temperaturile măsurate, nu după calendar.' },
           ],
@@ -383,6 +383,7 @@ const m: Module = {
         { title: 'Excess water in concrete (Holcim)', url: 'https://www.holcim.com.au/products-and-services/tools-faqs-and-resources/do-it-yourself-diy/excess-water-in-concrete' },
         { title: 'Adding more water to ready-mixed concrete (Heidelberg Materials)', url: 'https://www.heidelbergmaterials.co.uk/en/ready-mixed-concrete/technical-information/adding-more-water' },
         { title: 'Betonul armat, curs (Universitatea Politehnica Timișoara)', url: 'https://www.ct.upt.ro/studenti/cursuri/dan/Beton_si_structuri_din_beton/4_Betonul%20armat.pdf' },
+        { title: 'NE 012-1:2022, normativ pentru producerea betonului (Portal Legislativ)', url: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/264439' },
         { title: 'La cât timp după îngheț poți turna beton', url: 'https://newsweek.ro/timp-liber/la-cat-timp-dupa-inghet-poti-turna-beton-in-curte-ce-temperatura-trebuie-sa-fie-afara' },
       ],
     },
@@ -455,13 +456,13 @@ const m: Module = {
           type: 'text',
           title: 'Drenajul: un drum mai ușor pentru apă',
           body: [
-            'Tubul de drenaj e perforat și stă în pietriș, la nivelul tălpii. Apa alege drumul ușor: intră în tub și pleacă, în loc să apese pe perete.',
-            'Are nevoie de pantă de **minimum 1%** și de un loc unde să se verse: cămin, șanț, puț. Un tub fără ieșire e doar o găleată lungă. Pe nisip uscat, drenajul poate lipsi. Pe argilă, unde apa stă, contează mult.',
+            'Tubul de drenaj e perforat și stă în pietriș, lângă talpă, niciodată săpat sub ea. Apa alege drumul ușor: intră în tub și pleacă, în loc să apese pe perete.',
+            'Are nevoie de pantă continuă, **în jur de 1%**, și de un loc unde să se verse: cămin, șanț, puț. Un tub fără ieșire e doar o găleată lungă. Pe nisip uscat, drenajul poate lipsi. Pe argilă, unde apa stă, contează mult.',
           ],
         },
         {
           type: 'estimate',
-          question: 'Tubul de drenaj merge 25 m de la un colț la căminul de evacuare, cu panta minimă de 1%. Cu câți centimetri coboară?',
+          question: 'Tubul de drenaj merge 25 m de la un colț la căminul de evacuare, cu o pantă de 1%. Cu câți centimetri coboară?',
           min: 5, max: 100, step: 5, unit: 'cm', answer: 25, tolerance: 5,
           why: '1% înseamnă 1 cm la fiecare metru, deci 25 cm. De aici se vede de ce cota căminului se stabilește înainte de săpătură, nu după.',
         },
@@ -470,7 +471,7 @@ const m: Module = {
           title: 'Soclul, zona cea mai lovită',
           body: [
             '**Soclul** e fâșia de perete imediat deasupra terenului. Primește stropi, zăpadă, noroi și lovituri. De aceea are izolație XPS și o tencuială sau placare care suportă apa.',
-            'Reperul uzual este să ții pardoseala și baza zidăriei la minimum 30 cm deasupra terenului finit. Trotuarul coboară dinspre casă spre curte, cam 2 cm la fiecare metru.',
+            'Un reper bun este să ții pardoseala și baza zidăriei cam la 30 cm deasupra terenului finit. Trotuarul coboară dinspre casă spre curte, cam 2 cm la fiecare metru.',
           ],
           figure: {
             kind: 'layers', direction: 'horizontal', from: 'Exterior', to: 'Interior',
@@ -508,6 +509,7 @@ const m: Module = {
         'Fotografiază tot ce urmează să fie îngropat.',
       ],
       sources: [
+        { title: 'Tipuri de drenaj pentru siguranța fundației (Hornbach)', url: 'https://www.hornbach.ro/proiecte/solutii-eficiente-de-drenaj-pentru-fundatia-casei/' },
         { title: 'Hidroizolații la subsol și fundații', url: 'https://spotmedia.ro/stiri/magazin-si-stiinta/hidroizolatii-la-subsol-si-fundatii-solutii-reale-impotriva-infiltratiilor-si-mucegaiului' },
         { title: 'Hidroizolația fundației casei: tipuri și metode (Hornbach)', url: 'https://www.hornbach.ro/proiecte/hidroizolatia-fundatiei-casei-tipuri-metode/' },
         { title: 'Sigilarea peretelui exterior al subsolului (Hornbach)', url: 'https://www.hornbach.ro/proiecte/sigilarea-peretelui-exterior-al-subsolului/' },

@@ -3,18 +3,16 @@ import type { Module } from '../types.ts'
 const S = {
   isover: { title: 'Isover: conformarea anvelopei, parametrii λ, R și U', url: 'https://www.isover.ro/conformarea-anvelopei-parametrii-l-r-si-u' },
   cpe: { title: 'CPE Proiect: rezistențe termice minime Mc 001-2022', url: 'https://www.cpeproiect.ro/rezistente-termice-minime-mc-001-2022/' },
-  mc: { title: 'Mc 001-2022, metodologia de calcul', url: 'https://joriside-thermoconfort.eu/storage/media/Mc-001-2022.pdf' },
-  polisti: { title: 'Polisti: casa nZEB în România', url: 'https://polisti.ro/resurse/casa-nzeb-romania/' },
-  newsweek: { title: 'Newsweek România: vată bazaltică sau polistiren', url: 'https://newsweek.ro/timp-liber/vata-bazaltica-sau-polistiren-cu-ce-iti-izolezi-mai-eficient-casa-si-cat-costa' },
-  knauf: { title: 'Knauf Insulation: întrebări frecvente despre vată minerală', url: 'https://knauf.com/ro-RO/serviciile-noastre/faq/faq-sectiunea-1' },
+  p118: { title: 'Rockwool: securitatea la incendiu, prevederile P118/1-2025', url: 'https://www.rockwool.com/siteassets/rw-ro/materiale-rockwool/brouri/brosura-securitate-la-incendii.pdf' },
+  p118ro: { title: 'Normativul P118/1-2025, Portal legislativ', url: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/295705' },
+  zid: { title: 'Fișa tehnică Porotherm 25', url: 'https://media.hornbach.ro/hb/technicaldatasheet/as.47328331.pdf' },
+  montaj: { title: 'Rockwool: montajul termosistemului', url: 'https://www.rockwool.com/syssiteassets/rw-ro/campanie-fatade/montajul-etics.pdf' },
+  faq: { title: 'Rockwool: întrebări frecvente', url: 'https://www.rockwool.com/ro/sfaturi/intrebari-frecvente/' },
+  flex: { title: 'Steico: fișa saltelei STEICOflex 036', url: 'https://www.steico.com/uk/products/insulation/insulation-between-studs/flexible-thermal-insulation/steicoflex-036' },
   eps: { title: 'Hornbach: EPS 80, 10 cm', url: 'https://www.hornbach.ro/p/polistiren-expandat-precit-1000x500x100-mm-eps-80/8497089/' },
   vata: { title: 'Hornbach: Rockwool Frontrock Casa 10 cm', url: 'https://www.hornbach.ro/p/vata-bazaltica-rockwool-frontrock-casa-1200x600x100-mm/10448177/' },
   xps: { title: 'Hornbach: XPS 300, 10 cm', url: 'https://www.hornbach.ro/p/polistiren-extrudat-zentyss-1250x600x100-mm-xps-300-cu-falt/8869358/' },
-  spray: { title: 'Homebuilding: ghid pentru spuma aplicată prin pulverizare', url: 'https://www.homebuilding.co.uk/advice/spray-foam-insulation' },
-  cell: { title: 'Fine Homebuilding: vată sau celuloză suflată în pod', url: 'https://www.finehomebuilding.com/how-to/articles/blown-insulation-for-attics-fiberglass-vs-cellulose.aspx' },
-  steico: { title: 'Steico: renovarea acoperișului cu fibră de lemn', url: 'https://www.steico.com/en/solutions/renovation/roof-renovation' },
   etics: { title: 'Rockwool: broșură de instalare termosistem', url: 'https://www.rockwool.com/siteassets/rw-ro/etics/brosura-instalare-etics.pdf' },
-  foc: { title: 'Rockwool: securitate la incendiu', url: 'https://www.rockwool.com/siteassets/rw-ro/materiale-rockwool/brouri/brosura-securitate-la-incendii.pdf' },
   schoeck: { title: 'Schöck: umiditate, temperatură și condens', url: 'https://www.schoeck.com/en-gb/humidity-temperature-condensation-control' },
   velux: { title: 'Velux: condensul, cum apare și cum îl prevenim', url: 'https://afd-marketing.velux.com/-/media/marketing/ro/pdf/condensul_cum apare si cum il prevenim.pdf' },
   folii: { title: 'Hornbach: folii barieră de vapori', url: 'https://www.hornbach.ro/c/materiale-de-constructii/termoizolatii/folii-benzi/folie-bariera-vapori/S14868/' },
@@ -22,7 +20,6 @@ const S = {
   acustic: { title: 'Rockwool: soluții acustice testate în laborator', url: 'https://www.rockwool.com/syssiteassets/rw-ro/materiale-rockwool/brouri/teste-acustice_solutii-testate-in-laborator.pdf' },
   acustic3: { title: 'Rockwool: fișa tehnică Acoustic Extra', url: 'https://www.rockwool.com/syssiteassets/rw-ro/materiale-rockwool/fise-tehnice-rockwool/acoustic-extra.pdf' },
   acustic2: { title: 'Hornbach: izolarea fonică în construcțiile din gips-carton', url: 'https://www.hornbach.ro/proiecte/izolarea-fonica-in-constructiile-din-gips-carton/' },
-  hidro: { title: 'Newsweek România: hidroizolarea băii, terasei și fundației', url: 'https://newsweek.ro/timp-liber/cum-hidroizolezi-corect-baia-terasa-si-fundatia-ce-materiale-sa-alegi' },
 }
 
 const m: Module = {
@@ -37,7 +34,7 @@ const m: Module = {
       minutes: 10,
       goal: 'La final știi să calculezi cât izolează un perete și să alegi grosimea izolației.',
       steps: [
-        { type: 'estimate', question: 'O casă veche pe parter are 100 mp, ziduri și pod neizolate și 15 mp de geam dublu vechi. Cât din pierderea de căldură trece prin ferestre?', min: 0, max: 80, step: 5, unit: '%', answer: 10, tolerance: 5, why: 'Lumea bănuiește ferestrele, pentru că acolo se simte frigul. Dar pereții și podul au suprafețe de 7-8 ori mai mari. În calculul nostru, ferestrele iau în jur de 10%.' },
+        { type: 'estimate', question: 'O casă veche pe parter are 100 mp, ziduri și pod neizolate și 15 mp de geam dublu vechi. Cât din pierderea de căldură trece prin ferestre?', min: 0, max: 80, step: 5, unit: '%', answer: 10, tolerance: 5, why: 'Lumea bănuiește ferestrele, pentru că acolo se simte frigul. Dar pereții și podul au, fiecare, suprafețe de 6-7 ori mai mari. În calculul nostru, ferestrele iau în jur de 10%.' },
         { type: 'text', title: 'Suprafața mare câștigă', body: [
           'Căldura trece mereu de la cald la rece. Pierderea depinde de trei lucruri: cât de mare e suprafața, cât de slab izolează și cât de frig e afară.',
           'Mai jos e un calcul simplu pentru casa din întrebare, la -15 °C afară. Se vede de ce podul e adesea prima lucrare: e mare, neizolat și ușor de acoperit.',
@@ -56,11 +53,11 @@ const m: Module = {
           { text: 'Se înjumătățesc exact', correct: false, why: 'Aproape, dar nu: în sumă intră și zidul, care nu s-a schimbat.' },
         ] },
         { type: 'lab', title: 'Construiește un perete', lab: 'perete', mission: 'Pune cărămidă de 25 cm și izolație EPS de 10 cm, apoi de 15 și de 20 cm. Găsește grosimea la care U trece sub 0,25 și notează cât crește costul la fiecare pas.' },
-        { type: 'facts', title: 'Reperele Mc 001-2022 pentru locuințe noi', rows: [
-          { label: 'Pereți exteriori', value: 'R 4,00 / U 0,25' },
-          { label: 'Planșeu sub pod sau terasă', value: 'R 6,67 / U 0,15', note: 'cam 25-30 cm de vată' },
-          { label: 'Ferestre', value: 'U cel mult 1,11' },
-          { label: 'Atenție', value: 'valori corectate', note: 'se scad punțile termice, deci pe hârtie îți trebuie mai mult. Calculul îl face auditorul sau proiectantul' },
+        { type: 'facts', title: 'Valori recomandate de Mc 001-2022 pentru locuințe noi', rows: [
+          { label: 'Pereți exteriori', value: 'R 4,00 / U 0,25', note: 'la renovare R 3,00' },
+          { label: 'Planșeu sub pod sau terasă', value: 'R 6,67 / U 0,15', note: 'cam 25-30 cm de vată; la renovare R 5,00' },
+          { label: 'Ferestre', value: 'U cel mult 1,11', note: 'la renovare 1,20' },
+          { label: 'Atenție', value: 'valori corectate', note: 'punțile termice sunt scăzute, deci stratul iese mai gros. Obligatoriu e consumul total al casei (nZEB), calculat de auditor sau proiectant' },
         ] },
         { type: 'text', title: 'Punțile termice strică media', body: [
           'O **punte termică** e o întrerupere în izolație: o consolă de balcon, un stâlp de beton, soclul, conturul ferestrei. Căldura se strecoară pe acolo, iar în interior apare o pată rece.',
@@ -84,7 +81,7 @@ const m: Module = {
         'Suprafețele mari pierd cel mai mult: întâi podul și pereții, apoi ferestrele.',
         'Izolația trebuie să fie continuă. O întrerupere devine pată rece.',
       ],
-      sources: [S.isover, S.cpe, S.mc, S.polisti],
+      sources: [S.isover, S.cpe, S.zid],
     },
     {
       id: 'izolatii-ce-material',
@@ -106,11 +103,11 @@ const m: Module = {
         ] } },
         { type: 'choice', question: 'Diferența de λ dintre EPS alb și vată bazaltică este mică. Atunci pentru ce plătești dublu la vată?', options: [
           { text: 'Pentru că ține casa mult mai caldă', correct: false, why: 'La aceeași grosime, căldura păstrată e aproape egală. Nu acesta e argumentul.' },
-          { text: 'Pentru că nu se udă', correct: false, why: 'Vata udă își pierde izolarea și trebuie protejată. XPS e materialul care stă în umezeală.' },
-          { text: 'Pentru foc, zgomot și trecerea vaporilor', correct: true, why: 'Vata bazaltică e incombustibilă, clasa A1, amortizează zgomotul mai bine și lasă vaporii să iasă. Polistirenul e în clasa E.' },
+          { text: 'Pentru că nu se udă', correct: false, why: 'Vata udă izolează prost până se usucă și trebuie protejată. XPS e materialul care stă în umezeală.' },
+          { text: 'Pentru foc, zgomot și trecerea vaporilor', correct: true, why: 'Vata bazaltică e incombustibilă, clasa A1, amortizează zgomotul mai bine și lasă vaporii să iasă. Placa de polistiren e în clasa E. La o casă cu fotovoltaice, P118/1-2025 cere fațadă incombustibilă.' },
         ] },
         { type: 'text', title: 'Fibrele: vată, celuloză, lemn', body: [
-          '**Vata de sticlă** e elastică și ieftină, bună între căpriori și în pereții ușori. **Vata bazaltică** e mai densă, bună pe fațadă și unde contează focul.',
+          '**Vata de sticlă** e elastică și ieftină, bună între căpriori și în pereții ușori. **Vata bazaltică** e mai densă, bună pe fațadă și unde contează focul. La o casă fără fotovoltaice, EPS-ul e permis ca sistem complet, cu fâșii incombustibile de 60 cm la planșeu sau în jurul golurilor.',
           '**Celuloza** e hârtie reciclată, tratată împotriva focului, suflată cu furtunul. Umple orice gol, dar în strat liber se tasează, deci se pune mai groasă. **Fibra de lemn** e grea și încetinește căldura de vară la mansardă. Costă mult mai mult și cere protecție de ploaie.',
         ], figure: { kind: 'layers', direction: 'horizontal', from: 'Exterior', to: 'Interior', layers: [
           { name: 'Tencuială decorativă și masă de șpaclu', mm: 6, texture: 'plaster' },
@@ -120,9 +117,9 @@ const m: Module = {
           { name: 'Tencuială interioară', mm: 15, texture: 'gypsum' },
         ] } },
         { type: 'facts', title: 'Ce costă 10 cm, material', rows: [
-          { label: 'EPS 80 alb', value: 'cam 32-35 lei/mp' },
-          { label: 'Vată bazaltică de fațadă', value: 'cam 70-77 lei/mp' },
-          { label: 'XPS 300', value: 'cam 66-68 lei/mp' },
+          { label: 'EPS 80 alb', value: 'cam 30-38 lei/mp' },
+          { label: 'Vată bazaltică de fațadă', value: 'cam 65-85 lei/mp' },
+          { label: 'XPS 300', value: 'cam 60-80 lei/mp' },
           { label: 'Vată de sticlă, rolă', value: 'cam 25-30 lei/mp', note: 'nu se tencuiește, merge între căpriori sau pe pod' },
         ] },
         { type: 'order', question: 'Pune în ordine un termosistem, adică izolația de fațadă tencuită', items: ['Verifici suportul: uscat, curat, rezistent', 'Montezi profilul de soclu, la nivel', 'Lipești plăcile țesut, cu adeziv pe contur și în mijloc', 'Diblezi și șlefuiești plăcile', 'Întinzi masa de șpaclu cu plasa înglobată', 'Aplici amorsa și tencuiala decorativă'], why: 'Adezivul pe contur oprește aerul să circule în spatele plăcilor. Plasa stă în masă, nu direct pe polistiren, altfel tencuiala crapă la îmbinări.' },
@@ -134,16 +131,16 @@ const m: Module = {
         { type: 'scenario', situation: 'Ai o casă din cărămidă, parter și etaj, la 2 metri de casa vecinului și cu garaj lipit. Izolezi fațada cu 15 cm.', question: 'Ce combinație alegi?',
           options: [
             { text: 'EPS peste tot, inclusiv la soclu, îngropat', result: 'gresit', outcome: 'La nivelul pământului EPS-ul obișnuit prinde apă și se degradează. Soclul cere XPS sau EPS special pentru perimetru.' },
-            { text: 'XPS la soclu, EPS pe fațadă, vată bazaltică spre vecin și la garaj', result: 'bun', outcome: 'Pui banii pe vată exact unde riscul de foc e mai mare. Cere proiectantului să confirme distanțele și soluția.' },
-            { text: 'Vată bazaltică peste tot, cu XPS la soclu', result: 'bun', outcome: 'Tehnic cea mai liniștită variantă. Plătești în plus cam 40 de lei/mp la material și ai nevoie de o echipă obișnuită cu vata.' },
+            { text: 'XPS la soclu, EPS pe fațadă, vată bazaltică spre vecin și la garaj', result: 'bun', outcome: 'Pui banii pe vată unde riscul de foc e mai mare. Fâșiile de vată de 60 cm rămân necesare și pe restul fațadei. Dacă vrei fotovoltaice, normativul cere fațadă incombustibilă peste tot. Proiectantul confirmă.' },
+            { text: 'Vată bazaltică peste tot, cu XPS la soclu', result: 'bun', outcome: 'Cea mai liniștită variantă, potrivită și cu panouri fotovoltaice. Plătești în plus cam 40 de lei/mp la material și ai nevoie de o echipă obișnuită cu vata.' },
           ] },
       ],
       remember: [
-        'La casa obișnuită: XPS la soclu, EPS pe fațadă, vată la pod și mansardă.',
+        'La casa obișnuită: XPS la soclu, EPS cu fâșii de vată pe fațadă, vată la pod. Cu fotovoltaice, fațada se face cu vată.',
         'Vata bazaltică se plătește pentru foc, zgomot și vapori, nu pentru mai multă căldură.',
         'Adezivul se pune cu cordon pe contur, nu doar puncte.',
       ],
-      sources: [S.newsweek, S.knauf, S.eps, S.vata, S.xps, S.etics, S.foc, S.spray, S.cell, S.steico],
+      sources: [S.p118, S.montaj, S.faq, S.etics, S.flex, S.p118ro, S.eps, S.vata, S.xps],
     },
     {
       id: 'izolatii-vapori-condens',
@@ -163,7 +160,7 @@ const m: Module = {
         ], figure: { kind: 'bars', title: 'Temperatura feței interioare la -15 °C afară, 20 °C în casă', unit: '°C', best: 'high', rows: [
           { label: 'Cărămidă plină 25 cm', value: 11.4 }, { label: 'Pragul de mucegai', value: 12.6 }, { label: 'Cărămidă cu goluri 25 cm', value: 16.7 }, { label: 'Aceeași, plus 15 cm izolație', value: 19.1 },
         ] } },
-        { type: 'estimate', question: 'Cam câtă apă pune în aer o familie de patru persoane pe zi, prin gătit, duș, respirație și rufe?', min: 0, max: 30, step: 1, unit: 'litri', answer: 10, tolerance: 4, why: 'De obicei 8-12 litri, o găleată. Dacă nu iese prin ventilație, ajunge pe cele mai reci suprafețe. Rufele uscate în cameră pot adăuga câțiva litri într-o singură zi.' },
+        { type: 'estimate', question: 'Cam câtă apă pune în aer o familie de patru persoane pe zi, prin gătit, duș, respirație și rufe?', min: 0, max: 30, step: 1, unit: 'litri', answer: 10, tolerance: 4, why: 'De obicei 7-12 litri, cam o găleată. Dacă nu iese prin ventilație, ajunge pe cele mai reci suprafețe. Rufele uscate în cameră pot adăuga câțiva litri într-o singură zi.' },
         { type: 'text', title: 'Bariera stă pe partea caldă', body: [
           'Într-un acoperiș cu vată, vaporii pot trece ușor prin izolație și pot condensa în partea rece. De aceea pui o **folie barieră de vapori** pe partea caldă, sub gips-carton. Spre exterior, straturile trebuie să fie tot mai deschise.',
           'Capacitatea unei folii se măsoară în **Sd**: cât aer ar opri vaporii la fel de mult. Sd 100 m înseamnă barieră aproape totală. Foliile inteligente își schimbă Sd cu umiditatea și lasă structura să se usuce vara spre interior.',
@@ -205,7 +202,7 @@ const m: Module = {
         'Bariera de vapori stă pe partea caldă și se lipește la fiecare îmbinare.',
         'Casa respiră prin ventilație, nu prin pereți.',
       ],
-      sources: [S.schoeck, S.velux, S.folii],
+      sources: [S.faq, S.schoeck, S.velux, S.folii],
     },
     {
       id: 'izolatii-apa-si-zgomot',
@@ -232,14 +229,14 @@ const m: Module = {
         { type: 'facts', title: 'Repere pentru membrana bituminoasă', rows: [
           { label: 'Suprapunere laterală', value: 'cam 10 cm', note: 'urmezi fișa produsului' },
           { label: 'Suprapunere la capăt', value: 'cam 15 cm' },
-          { label: 'Preț orientativ', value: '14-20 lei/mp', note: 'fără amorsă și manoperă' },
+          { label: 'Preț orientativ', value: '14-36 lei/mp', note: 'autoadeziva e mai scumpă; fără amorsă și manoperă' },
           { label: 'Ridicare peste teren', value: 'minimum 30 cm', note: 'ca ploaia care sare din pământ să nu ajungă pe zid' },
         ] },
         { type: 'text', title: 'Zgomotul nu e căldură', body: [
           'Polistirenul oprește bine căldura și aproape deloc zgomotul. E ușor și rigid, deci vibrează. Zgomotul prin aer, ca vocile, se oprește cu **masă** (beton, cărămidă plină) sau cu două foi separate și vată moale între ele.',
           'Se măsoară în **Rw**, în decibeli. Cu 10 dB mai puțin, urechea aude cam pe jumătate de tare.',
-        ], figure: { kind: 'bars', title: 'Rw testat în laborator, pereți pe profil de 75 mm cu vată bazaltică', unit: 'dB', best: 'high', rows: [
-          { label: 'O placă pe fiecare parte', value: 46 }, { label: 'Două plăci pe fiecare parte', value: 52 }, { label: 'Structură dublă, vată densă', value: 65 },
+        ], figure: { kind: 'bars', title: 'Rw testat în laborator, două plăci pe fiecare parte și vată bazaltică', unit: 'dB', best: 'high', rows: [
+          { label: 'Profil de 50 mm', value: 52 }, { label: 'Profil de 75 mm', value: 56 }, { label: 'Structură dublă, 2 x 75 mm', value: 65 },
         ] } },
         { type: 'choice', question: 'Auzi pașii vecinului de sus. Ce ar funcționa cel mai bine?', options: [
           { text: 'Polistiren de 3 cm pe tavanul meu', correct: false, why: 'Nu are masă și e rigid. Poate chiar amplifica anumite sunete.' },
@@ -252,9 +249,9 @@ const m: Module = {
           { left: 'Ecou în living', right: 'Covor, draperii, bibliotecă' },
           { left: 'Stradă zgomotoasă', right: 'Geam cu foi diferite, etanș' },
         ], why: 'Ecoul se absoarbe, zgomotul prin aer se blochează, impactul se decuplează. Sunt trei meserii diferite.' },
-        { type: 'scenario', situation: 'Construiești și ai de despărțit dormitorul copilului de living. Vrei gips-carton și ai 12 cm grosime disponibilă.', question: 'Ce ceri?',
+        { type: 'scenario', situation: 'Construiești și ai de despărțit dormitorul copilului de living. Vrei gips-carton și ai 13 cm grosime disponibilă.', question: 'Ce ceri?',
           options: [
-            { text: 'Profil 75, vată minerală, două plăci pe fiecare parte, bandă elastică la contur', result: 'bun', outcome: 'În laborator, o asemenea structură trece de 50 dB. Banda oprește vibrația să treacă în planșeu, iar prizele nu se pun spate în spate.' },
+            { text: 'Profil 75, vată minerală, două plăci pe fiecare parte, bandă elastică la contur', result: 'bun', outcome: 'Iese un perete de 12,5 cm, care în laborator ajunge la cam 56 dB. Pe șantier iese ceva mai puțin. Banda oprește vibrația să treacă în planșeu, iar prizele nu se pun spate în spate.' },
             { text: 'Profil 75, fără vată, câte o placă', result: 'gresit', outcome: 'Golul se comportă ca o tobă. Se aude televizorul cu tot cu dialog.' },
             { text: 'BCA de 10 cm, tencuit pe ambele fețe', result: 'merge', outcome: 'E solid și bun de prins rafturi, dar BCA-ul e ușor. Fonic iese de obicei mai slab decât gips-cartonul dublu cu vată.' },
           ] },
@@ -264,7 +261,7 @@ const m: Module = {
         'Orizontala de sub zid oprește apa care urcă din pământ.',
         'Căldura se oprește cu aer prins, zgomotul cu masă și decuplare.',
       ],
-      sources: [S.membrana, S.hidro, S.acustic, S.acustic3, S.acustic2],
+      sources: [S.acustic, S.acustic3, S.membrana, S.acustic2],
     },
   ],
   glossary: [
