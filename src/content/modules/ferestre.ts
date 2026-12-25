@@ -261,7 +261,7 @@ const m: Module = {
       ],
       remember: [
         'Geam mai mult pe sud, cu măsură pe vest, puțin pe nord.',
-        'Umbrirea exterioară oprește cam de două ori mai multă căldură decât cea interioară.',
+        'Cu umbrire exterioară intră cam jumătate din căldura care trece de cea interioară.',
         'Casetele, pragurile și rigolele se decid în proiect, nu la final.',
       ],
       sources: [S.cpe, S.aivc, S.psu],

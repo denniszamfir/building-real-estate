@@ -105,3 +105,9 @@ EC: https://economisi.ro/energie/... (pret-gaze-naturale, cea-mai-ieftina-incalz
 | incalzire / reguli | recepție și certificat energetic | completat | D EC nzeb | raport nZEB la autorizare, recepție nulă fără certificat |
 | materials/incalzire | tot fișierul citit | prețuri aliniate cu lecțiile; termoșemineu cu protecție la pană de curent; aluminiu 710 W la ΔT 30 | R Hornbach, D EC | vezi diff |
 | energie.json | id-uri și structură | neschimbate | - | text ipoteze, surse, sol-apă |
+| sanitare / apă caldă | arsură într-o secundă la 60 °C | confirmat | D I9 (textual, arsuri de gradul 2) | - |
+| materials/sanitare | PPR 20 mm 2,5-5,4 lei/m; PEX-Al 16 mm 3,9-7,1 lei/m | confirmat | R Hornbach, Dedeman | -; cupru, inox și scurgere rămân N |
+| materials/electrice | cablu 3x2,5: 6-6,8 lei/m; diferențial 2P 40 A 204 lei | confirmat | R Hornbach | - |
+| materials/electrice | siguranță 1P+N 16 A de la 25 lei | corectat | R Hornbach (18,4-29,5) | 18-100 |
+| sanitare | foraj 130-350 lei/m | confirmat | R brig.ro București (130-200 și 250-350), Capital (200-400) | - |
+| comparisons/instalatii | citit integral | coerent cu lecțiile | - | - |

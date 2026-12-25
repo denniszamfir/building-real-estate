@@ -15,7 +15,7 @@ const S = {
   sapaH: { title: 'Adeplast TOP 2: fișă tehnică șapă', url: 'https://media.hornbach.ro/hb/technicaldatasheet/as.47276221.pdf' },
   anhid: { title: 'Ceresit CN 68: umidități admise ale șapei', url: 'https://media.hornbach.ro/hb/technicaldatasheet/as.47043518.pdf' },
   quick: { title: 'Quick-Step: cât aștepți până montezi parchet pe șapă', url: 'https://www.quick-step.co.uk/en-GB/frequently-asked-questions/hardwood/how-long-should-i-wait-before-i-can-install-quick-step-parquet-on-a-fresh-concrete-floor-or-screed' },
-  sika: { title: 'Sika: umidități admise pentru lipirea parchetului', url: 'https://rou.sika.com/dms/getdocument.get/05b317ce-e6a4-3ee3-86f9-411dedc3f2e6/SikaBond' },
+  haro: { title: 'Haro: parchet peste încălzire în pardoseală', url: 'https://haro.com/gb/products/parquet/einsatzbereich/fussbodenheizung' },
   egger: { title: 'Egger: rezistența termică a pardoselilor laminate', url: 'https://support.egger.com/hc/en-us/articles/360001068417-Laminate-flooring-thermal-resistance' },
   uponor: { title: 'Uponor: pardoseli potrivite pentru încălzire', url: 'https://www.uponor.com/en-gb/best-floor-coverings-for-underfloor-heating' },
   baie: { title: 'Hornbach: hidroizolația băii', url: 'https://www.hornbach.ro/proiecte/hidroizolatia-baii-cum-se-realizeaza/' },
@@ -155,7 +155,7 @@ const m: Module = {
       minutes: 10,
       goal: 'La final știi când e uscată șapa și ce pardoseală merge cu încălzirea în pardoseală.',
       steps: [
-        { type: 'estimate', question: 'Ai turnat o șapă de ciment de 6 cm. După câte săptămâni te poți aștepta, în condiții bune, să pui parchet?', min: 1, max: 20, step: 1, unit: 'săptămâni', answer: 8, tolerance: 2, why: 'Minimul din fișele tehnice este cam o săptămână pe centimetru, la 20 °C și aer uscat. Producătorii de parchet cer mai mult, cam 1,5 săptămâni pe centimetru. Decide măsurătoarea, nu calendarul.' },
+        { type: 'estimate', question: 'Ai turnat o șapă de ciment de 6 cm. După câte săptămâni te poți aștepta, în condiții bune, să pui parchet?', min: 1, max: 20, step: 1, unit: 'săptămâni', answer: 9, tolerance: 3, why: 'Minimul din fișele tehnice este cam o săptămână pe centimetru, la 20 °C și aer uscat, deci 6. Producătorii de parchet cer mai mult, cam 1,5 săptămâni pe centimetru, deci 9. Peste 4 cm uscarea încetinește. Decide măsurătoarea, nu calendarul.' },
         { type: 'text', title: 'Șapa, patul pentru tot ce urmează', body: [
           '**Șapa** e stratul de mortar de 5-7 cm turnat peste izolație și țevi. Împarte greutatea și dă planeitatea. Varianta cu ciment rezistă la apă. Varianta cu **anhidrit**, pe bază de sulfat de calciu, curge singură și iese foarte plană, dar nu e pentru zone ude.',
           'Pe margini ai o **bandă perimetrală**, un burete subțire. Lasă șapa să se dilate și oprește pașii să treacă în pereți.',
@@ -206,7 +206,7 @@ const m: Module = {
         'La încălzire în pardoseală: gresia e cea mai bună, triplustratificatul merge, totul sub 0,15.',
         'Lasă rost la perete. Lemnul se mișcă în fiecare an.',
       ],
-      sources: [S.sapaH, S.anhid, S.uponor, S.quick, S.sika, S.egger],
+      sources: [S.sapaH, S.anhid, S.uponor, S.quick, S.haro, S.egger],
     },
     {
       id: 'finisaje-baie-si-ordine',
@@ -222,7 +222,7 @@ const m: Module = {
         ] },
         { type: 'text', title: 'Straturile unui duș', body: [
           '**Hidroizolația** băii este de obicei o pastă aplicată în două straturi, cu o bandă elastică înglobată în colțuri, la rostul dintre perete și pardoseală și în jurul țevilor. Colțurile cedează primele, pentru că acolo se mișcă două suprafețe diferite.',
-          'Pe pardoseală acoperi tot, plus cel puțin 15-20 cm pe pereți. În duș urci până peste nivelul capului de duș, de obicei la vreo 2 m. Panta spre rigolă se face din șapă, cam 1,5-2%.',
+          'Pe pardoseală acoperi tot, plus cel puțin 15-20 cm pe pereți. În duș urci cam 20 cm peste capul de duș, deci de obicei peste 2 m. Panta spre rigolă se face din șapă, cam 1,5-2%.',
         ], figure: { kind: 'layers', direction: 'vertical', from: 'Cabina de duș', to: 'Șapă', layers: [
           { name: 'Gresie', mm: 9, texture: 'tile' },
           { name: 'Adeziv flexibil', mm: 6, texture: 'plaster' },
@@ -250,7 +250,7 @@ const m: Module = {
         ], figure: { kind: 'sequence', steps: [
           { title: 'Ferestre și instalații', detail: 'Casa închisă, trasee pozate, probe făcute.' },
           { title: 'Tencuieli', detail: 'Cam 2-4 săptămâni de uscare.' },
-          { title: 'Șapă', detail: 'Cam 6-10 săptămâni, cu aerisire.' },
+          { title: 'Șapă', detail: 'Cam 6-12 săptămâni, cu aerisire.' },
           { title: 'Glet, tavane, băi', detail: 'Prima mână de vopsea.' },
           { title: 'Parchet, uși, plinte', detail: 'Doar după măsurătoarea CM.' },
           { title: 'Vopsea finală', detail: 'Cu parchetul protejat.' },
