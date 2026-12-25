@@ -222,7 +222,7 @@ const m: Module = {
           type: 'facts',
           title: 'Repere de cost și timp',
           rows: [
-            { label: 'Casă la cheie, din zidărie', value: 'circa 700-1.400 euro/mp', note: 'Estimări de presă și de pe platforme, 2025-2026. Finisajele fac diferența.' },
+            { label: 'Casă la cheie, din zidărie', value: 'circa 1.000-1.550 euro/mp construit', note: 'Estimare 2026, cu firmă și TVA, ca în lecția despre buget. Presa dă și sume mai mici, de la 650 euro, adesea fără TVA sau cu lucrări lipsă.' },
             { label: 'Structură metalică ușoară', value: '300-600 lei/mp', note: 'Doar scheletul, după o singură platformă de oferte. Cere preț pe proiectul tău.' },
             { label: 'Panouri din lemn', value: 'zile sau săptămâni la montaj', note: 'Fabricarea și proiectul durează separat, uneori luni.' },
             { label: 'Fundația', value: 'aproape la fel la toate', note: 'Și casa ușoară coboară sub îngheț. Economia e mai mică decât pare.' },
@@ -277,7 +277,7 @@ const m: Module = {
           type: 'text',
           title: 'Scara comodă are o formulă',
           body: [
-            'Regula veche: **două înălțimi plus o adâncime de treaptă fac un pas**, adică 60-64 cm. Cu înălțimea de 17 cm, adâncimea iese 63 - 34 = 29 cm. Urci fără să te gândești.',
+            'Regula veche: **două înălțimi plus o adâncime de treaptă fac un pas**, adică 62-64 cm. Cu înălțimea de 17 cm, adâncimea iese 63 - 34 = 29 cm. Urci fără să te gândești.',
             'Dacă micșorezi scara ca să câștigi loc, treptele ajung înalte și înguste. La urcare e obositor, la coborâre e periculos.',
           ],
           figure: {
@@ -365,7 +365,7 @@ const m: Module = {
         },
       ],
       remember: [
-        'Două înălțimi plus o adâncime de treaptă: 60-64 cm, toate urcările egale, măsurate la finisaj.',
+        'Două înălțimi plus o adâncime de treaptă: 62-64 cm, toate urcările egale, măsurate la finisaj.',
         'La casele din zidărie, placa de beton leagă pereții. La casele din lemn, planșeul din lemn e firesc.',
         'Golurile prin placă se decid cu inginerul, de preferat înainte de turnare.',
       ],
@@ -452,9 +452,9 @@ const m: Module = {
           title: 'Legea, pe scurt',
           rows: [
             { label: 'Cadrul nou', value: 'Legea 169/2026', note: 'Codul amenajării teritoriului, urbanismului și construcțiilor, în vigoare din 25 august 2026. A înlocuit Legea 50/1991.' },
-            { label: 'Pereți ușori, nestructurali', value: 'regim mai simplu', note: 'De regulă notificare la primărie. Un specialist confirmă întâi că peretele chiar nu e structural.' },
+            { label: 'Pereți ușori, nestructurali', value: 'regim mai simplu', note: 'De regulă notificare la primărie. La bloc, doar pentru pereți ușori, demontabili. Un specialist confirmă întâi că peretele chiar nu e structural.' },
             { label: 'Structura', value: 'autorizație', note: 'Cu proiect și, la o clădire existentă, de regulă cu expertiză tehnică.' },
-            { label: 'Fără autorizație', value: 'amenzi mari și readucere la starea inițială', note: 'Presa citează sume diferite. Textul legii e cel care contează.' },
+            { label: 'Fără autorizație', value: 'amendă de 50.000-1.000.000 de lei', note: 'Art. 357 din Cod. Dacă lucrarea nu poate fi regularizată, urmează desființarea ei.' },
           ],
         },
         {
@@ -496,6 +496,7 @@ const m: Module = {
         'Expertiză, proiect, autorizație, sprijinire. Demolarea vine abia după.',
       ],
       sources: [
+        { title: 'Legea 169/2026, textul Codului (art. 294, 301, 357)', url: 'https://lege5.ro/Gratuit/ge4tanjtgazti/codul-amenajarii-teritoriului-urbanismului-si-constructiilor' },
         { title: 'Lucrări la locuință fără autorizație și sancțiuni (Digi24)', url: 'https://www.digi24.ro/stiri/actualitate/social/ce-lucrari-pot-face-proprietarii-in-locuinta-fara-autorizatie-cand-devine-obligatorie-aprobarea-si-ce-sanctiuni-prevede-legea-3635215' },
         { title: 'Codul urbanismului a schimbat regulile', url: 'https://financiarul.ro/constructii/codul-urbanismului-a-schimbat-regulile-ce-trebuie-sa-stie-cine-vrea-sa-construiasca-in-2027/' },
         { title: 'Renovări fără autorizație în apartament (Alba24)', url: 'https://alba24.ro/renovari-fara-autorizatie-in-apartament-ce-interventii-pot-fi-realizate-legal-si-cand-este-nevoie-de-aprobarea-primariei-1153836.html' },
