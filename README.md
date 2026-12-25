@@ -2,6 +2,8 @@
 
 Generezi o casă, o desfaci strat cu strat și înveți cum se construiește. Pentru desktop.
 
+Deschide-o în browser: https://denniszamfir.github.io/building-real-estate/
+
 ```bash
 npm install
 npm run dev

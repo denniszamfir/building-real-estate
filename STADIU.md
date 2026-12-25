@@ -1,6 +1,6 @@
 # Stadiu, 25 decembrie 2026
 
-**Gata, pe `main`:** generatorul 3D, 57 de lecții, 79 de materiale, 24 de comparații, 6 laboratoare, dicționar, recapitulare. Copie publicată ca artefact Claude, privată.
+**Gata, pe `main`:** generatorul 3D, 57 de lecții, 79 de materiale, 24 de comparații, 6 laboratoare, dicționar, recapitulare. Rulează la https://denniszamfir.github.io/building-real-estate/ și se actualizează la fiecare push pe `main`.
 
 | Arie | Ramură | Fișiere | Stare și pasul următor |
 |---|---|---|---|
