@@ -1,14 +1,15 @@
 import type { Texture } from '../content/types.ts'
 import { mulberry } from '../engine/params.ts'
+import type { Photo } from './credite.ts'
 
 type Ctx = CanvasRenderingContext2D
 const S = 512
 
 /** Câți metri reali acoperă o plăcuță de textură. */
 export const TILE_M: Record<Texture, number> = {
-  brick: 1, hollowbrick: 1.5, bca: 2.4, concrete: 3, reinforced: 1.2, wood: 1.2, clt: 1.2, osb: 1.2, eps: 1, xps: 1.2, mineralwool: 1,
-  pur: 1, cellulose: 1, plaster: 2, gypsum: 2.4, tile: 1.2, rooftile: 1.8, soil: 3, gravel: 1.2, sand: 1.5, membrane: 1.5, metal: 2.4,
-  copper: 1, glass: 2, pvc: 1, air: 1, screed: 2, parquet: 1.6, paint: 2, stone: 1.6, water: 2, textile: 0.6,
+  brick: 1.4, hollowbrick: 1.5, bca: 2.4, concrete: 2.71, reinforced: 1.2, wood: 1.89, clt: 1.2, osb: 2.51, eps: 1, xps: 1.2, mineralwool: 1,
+  pur: 1, cellulose: 1, plaster: 2, gypsum: 2.4, tile: 1.2, rooftile: 2.6, soil: 2, gravel: 2, sand: 1.8, membrane: 3, metal: 2.4,
+  copper: 1, glass: 2, pvc: 1, air: 1, screed: 2.5, parquet: 1.7, paint: 2, stone: 1.5, water: 2, textile: 0.6,
 }
 
 const speckle = (c: Ctx, r: () => number, n: number, cols: string[], a: number, b: number, alpha = 1) => {
@@ -113,10 +114,23 @@ export function textureCanvas(name: Texture): HTMLCanvasElement {
   }
   return cv
 }
+
+const FILES = import.meta.glob<string>('../assets/foto/*.webp', { eager: true, query: '?url', import: 'default' })
+export const photoUrl = (p: Photo) => FILES[`../assets/foto/${p}.webp`]
+/** Texturile care au fotografie. Desenul rămâne până se încarcă poza și pentru celelalte. */
+export const PHOTO: Partial<Record<Texture, Photo>> = {
+  brick: 'caramida', wood: 'lemn', osb: 'osb', rooftile: 'tigla-gri', concrete: 'beton', plaster: 'tencuiala', parquet: 'parchet', stone: 'piatra', soil: 'pamant', gravel: 'pietris', sand: 'nisip', membrane: 'bitum', screed: 'sapa',
+}
+const images = new Map<Photo, Promise<HTMLImageElement>>()
+export function photoImage(p: Photo): Promise<HTMLImageElement> {
+  let i = images.get(p)
+  if (!i) { const im = new Image(); im.src = photoUrl(p); i = im.decode().then(() => im); images.set(p, i) }
+  return i
+}
 const urls = new Map<Texture, string>()
 /** Folosit ca background CSS în secțiuni și în mostrele de material. */
 export function textureUrl(name: Texture): string {
-  let u = urls.get(name)
-  if (!u) { u = `url(${textureCanvas(name).toDataURL('image/jpeg', 0.86)})`; urls.set(name, u) }
+  let u = urls.get(name); const p = PHOTO[name]
+  if (!u) { u = `url(${p ? photoUrl(p) : textureCanvas(name).toDataURL('image/jpeg', 0.86)})`; urls.set(name, u) }
   return u
 }

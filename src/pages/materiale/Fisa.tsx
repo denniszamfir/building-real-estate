@@ -5,7 +5,7 @@ import type { Material } from '../../content/types.ts'
 import { go, href } from '../../lib/router.ts'
 import { Big, Cons, Dots, LinkButton, num, Pros, Rich } from '../../ui/kit.tsx'
 import { comparisonsFor, lessonsFor } from './links.ts'
-import { lookScale } from './looks.ts'
+import { lookCredit, lookScale } from './looks.ts'
 import { CompareBar, isGear, KEYS, PickButton, range, scoreLabel, scoreWord, Tex, unitRest, unitShort, useMat, type ScoreKey } from './parts.tsx'
 import { count } from './text.ts'
 
@@ -33,7 +33,7 @@ export default function Fisa({ id }: { id: string }) {
   }, [prev, next])
   if (!m) return <main className="page mat"><div className="wrap"><div className="empty"><h1>Nu găsesc materialul ăsta</h1><p>Poate linkul e vechi. Îl cauți ușor în bibliotecă, după nume.</p><LinkButton href={href('materiale')}>Deschide biblioteca</LinkButton></div></div></main>
 
-  const gear = isGear(m), scale = lookScale(m.id, m.texture), from = Math.max(0, Math.min(at - 4, kin.length - 9)), fan = kin.slice(from, from + 9)
+  const gear = isGear(m), scale = lookScale(m.id, m.texture), foto = lookCredit(m.id, m.texture), from = Math.max(0, Math.min(at - 4, kin.length - 9)), fan = kin.slice(from, from + 9)
   const alts = m.alternatives.map(materialById).filter(a => !!a), { found, lessons } = lessonsFor(m), comps = comparisonsFor(m.id), rest = unitRest(m.price.unit)
   return <main className="page mat"><div className="wrap">
     <nav className="mat-crumb" aria-label="Categorie">
@@ -86,7 +86,9 @@ export default function Fisa({ id }: { id: string }) {
     <section className="mat-more">
       <div><h2>{found ? 'Lecții în care apare' : 'Începe cu lecțiile astea'}</h2><ul className="mat-links">{lessons.map(l => <li key={l.id}><a href={href('lectie', l.id)}><b>{l.title}</b><span className="mute small">{l.module.title}, {count(l.minutes, 'minut', 'minute')}</span></a></li>)}</ul></div>
       {!!comps.length && <div><h2>Comparat cu altele</h2><ul className="mat-links">{comps.map(c => <li key={c.id}><a href={href('comparatie', c.id)}><b>{c.question}</b><span className="mute small">{c.options.map(o => o.name).join(', ')}</span></a></li>)}</ul></div>}
-      <div><h2>Surse</h2><ul className="mat-sources">{m.sources.map(s => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.title}<ArrowSquareOut size={15} aria-label="se deschide în filă nouă" /></a></li>)}</ul></div>
+      <div><h2>Surse</h2><ul className="mat-sources">{m.sources.map(s => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.title}<ArrowSquareOut size={15} aria-label="se deschide în filă nouă" /></a></li>)}
+        {foto && <li><a href={foto.source} target="_blank" rel="noreferrer">Fotografia: {foto.title}, {foto.author}<ArrowSquareOut size={15} aria-label="se deschide în filă nouă" /></a>
+          <span className="mat-credit xs mute">Licență <a href={foto.licenseUrl} target="_blank" rel="noreferrer">{foto.license}</a>{foto.changed && `, ${foto.changed}`}</span></li>}</ul></div>
     </section>
     <CompareBar />
   </div></main>

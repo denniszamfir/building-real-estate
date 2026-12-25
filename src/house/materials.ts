@@ -1,7 +1,8 @@
+import { invalidate } from '@react-three/fiber'
 import * as THREE from 'three'
 import type { Texture } from '../content/types.ts'
 import type { HouseParams, InteriorStyle } from '../engine/params.ts'
-import { textureCanvas } from '../lib/textures.ts'
+import { PHOTO, photoImage, textureCanvas, TILE_M } from '../lib/textures.ts'
 import type { Mat } from './build.ts'
 
 interface Look { color?: string; map?: Texture; rough?: number; metal?: number; bump?: number; rot?: boolean; opacity?: number }
@@ -37,14 +38,18 @@ export function look(mat: Mat, p: HouseParams): Look {
   return BASE[mat] ?? { map: mat as Texture, bump: 1.5 }
 }
 
+/** Câți metri are o unitate UV la materialele fără textură cu același nume (ca în build.ts). */
+const UV_M: Partial<Record<Mat, number>> = { facade: 2, floor: 1.6, deck: 1.2, roofing: 1.8, wetfloor: 1.2, joinery: 1.2, plinth: 2 }
 const texCache = new Map<string, THREE.Texture>()
-function tex(name: Texture, rot = false, srgb = true) {
-  const id = `${name}/${rot}/${srgb}`
+/** Pornește de la desen; fotografia îi ia locul prima dată când textura chiar se vede, deci straturile ascunse nu descarcă nimic. */
+function tex(name: Texture, mat: Mat, rot = false, srgb = true) {
+  const rep = (TILE_M[mat as Texture] ?? UV_M[mat] ?? 1) / TILE_M[name], id = `${name}/${rep}/${rot}/${srgb}`, photo = PHOTO[name]
   let t = texCache.get(id)
   if (!t) {
-    t = new THREE.CanvasTexture(textureCanvas(name)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8
+    const n = t = new THREE.CanvasTexture(textureCanvas(name)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.repeat.set(rep, rep)
     if (srgb) t.colorSpace = THREE.SRGBColorSpace
     if (rot) t.rotation = Math.PI / 2
+    if (photo) n.onUpdate = () => { n.onUpdate = null; photoImage(photo).then(im => { n.dispose(); n.image = im as never; n.needsUpdate = true; invalidate() }, () => {}) }
     texCache.set(id, t)
   }
   return t
@@ -56,7 +61,7 @@ export function solid(mat: Mat, p: HouseParams): THREE.Material {
   if (mat === 'pane') return new THREE.MeshPhysicalMaterial({ color: '#9fb9c4', roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.34, envMapIntensity: 1.6 })
   const l = look(mat, p)
   return new THREE.MeshStandardMaterial({
-    color: l.color ?? '#ffffff', map: l.map ? tex(l.map, l.rot) : null, bumpMap: l.map && l.bump ? tex(l.map, l.rot, false) : null, bumpScale: l.bump ?? 1,
+    color: l.color ?? '#ffffff', map: l.map ? tex(l.map, mat, l.rot) : null, bumpMap: l.map && l.bump ? tex(l.map, mat, l.rot, false) : null, bumpScale: l.bump ?? 1,
     roughness: l.rough ?? 0.9, metalness: l.metal ?? 0,
   })
 }
