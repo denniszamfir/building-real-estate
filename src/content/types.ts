@@ -27,8 +27,13 @@ export const LABS = [
   'scurgere',  // panta țevii de scurgere: prea mică, bună, prea mare
   'beton',     // calculezi volumul de beton, saci, apă și raportul apă/ciment
   'camera',    // așezi mobila într-o cameră și verifici distanțele de trecere
+  'plan',      // desenezi pe caroiaj planul unei case mici și afli ce ai greșit
 ] as const
 export type LabId = (typeof LABS)[number]
+
+/** Straturile unui plan, în ordinea în care se desenează. */
+export const PLAN_LAYERS = ['foaie', 'amprenta', 'pereti', 'goluri', 'scara', 'cote', 'nume', 'mobila'] as const
+export type PlanLayer = (typeof PLAN_LAYERS)[number]
 
 export type Figure =
   /** Secțiune prin straturi, în ordine: de la exterior spre interior sau de sus în jos. */
@@ -38,6 +43,8 @@ export type Figure =
   | { kind: 'bars'; title: string; unit: string; best: 'low' | 'high' | 'none'; rows: { label: string; value: number }[] }
   /** Pași în ordine reală (nu listă de idei). */
   | { kind: 'sequence'; steps: { title: string; detail: string }[] }
+  /** Planul casei-model, desenat până la un strat; ultimul strat e evidențiat. */
+  | { kind: 'plan'; title: string; upTo: PlanLayer }
 
 /** Textele acceptă doar **bold**. Fără alt markdown, fără HTML, fără emoji. */
 export type Step =

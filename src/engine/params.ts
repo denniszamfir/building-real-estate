@@ -31,6 +31,9 @@ export const DEFAULT_PARAMS: HouseParams = {
   insulationCm: 15, glazing: 0.65, facade: 'alb', heating: 'pompa', floorHeating: true, ventilation: true, annex: 'pergola', interior: 'japandi',
 }
 
+/** Casa-model din lecțiile despre plan: 10,80 × 8,80 m la exterior. Cifrele ei sunt scrise în lecții, nu le schimba. */
+export const MODEL_HOUSE: HouseParams = { ...DEFAULT_PARAMS, width: 10, depth: 8 }
+
 export const LIMITS = {
   width: (floors: 1 | 2): [number, number] => (floors === 1 ? [11, 18] : [9, 16]),
   depth: [8, 11] as [number, number],

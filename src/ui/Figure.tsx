@@ -1,8 +1,11 @@
 import type { Figure as Fig } from '../content/types.ts'
+import { MODEL_HOUSE } from '../engine/params.ts'
+import { Plan2D } from '../house/Plan2D.tsx'
+import { PlanSheet } from '../house/PlanSheet.tsx'
 import { num, Swatch } from './kit.tsx'
 import './figure.css'
 
-/** Desenele din lecții: secțiuni prin straturi, bare comparative, secvențe. */
+/** Desenele din lecții: secțiuni prin straturi, bare comparative, secvențe, planul care crește. */
 export function Figure({ fig }: { fig: Fig }) {
   if (fig.kind === 'layers') {
     const h = fig.direction === 'horizontal'
@@ -27,5 +30,8 @@ export function Figure({ fig }: { fig: Fig }) {
       {fig.best !== 'none' && <p className="xs mute">{fig.best === 'low' ? 'Mai mic înseamnă mai bine.' : 'Mai mare înseamnă mai bine.'}</p>}
     </figure>
   }
+  if (fig.kind === 'plan') return <figure className="planfig"><figcaption>{fig.title}</figcaption>
+    {fig.upTo === 'foaie' || fig.upTo === 'amprenta' ? <PlanSheet params={MODEL_HOUSE} footprint={fig.upTo === 'amprenta'} /> : <Plan2D params={MODEL_HOUSE} level={0} upTo={fig.upTo} />}
+  </figure>
   return <figure className="seq"><ol>{fig.steps.map((s, i) => <li key={i}><span className="seq__n num">{i + 1}</span><div><b>{s.title}</b><p>{s.detail}</p></div></li>)}</ol></figure>
 }
