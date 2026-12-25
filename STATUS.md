@@ -8,9 +8,19 @@
 | Arie | Dificultate | Ramură | Fișiere | Stare și pasul următor |
 |---|---|---|---|---|
 | Case din Pinterest | 7 | de creat | `src/house/`, `src/engine/`, `src/pages/Casa.tsx` | Următoarea. Stil „Nordic de munte”: două ape, tablă fălțuită neagră, uneori coborâtă pe pereții lungi, fronton de sticlă cu montanți negri, streșini adânci cu lemn cald dedesubt, volume și coș de piatră, terasă cât casa, balcon acoperit cu balustradă de sticlă, tavan de lemn pe pantă. Vedere explodată. Casa în A și cea cu o apă foarte înclinată rămân pentru mai târziu, cer alt plan. |
+| Planul casei, de la zero (detalii mai jos) | 5 | de creat | `src/content/modules/proiect.ts`, `src/house/Plan2D.tsx`, `src/ui/Figure.tsx`, `src/labs/` | De confirmat forma cu utilizatorul. Lecții despre cum se citește și cum se desenează un plan (floor plan), de la foaia goală la planul cotat. Doar lecțiile și planul pe straturi: 4. Cu laboratorul de desen: 5. |
 | Interior | 4 | de creat | `src/content/modules/interior.ts`, `src/content/materials/interior.ts` | De verificat și de comparat cu cartea din `resurse/`. Doar idei și cifre, cu cuvintele noastre. |
 | Materiale foto | 4 | de creat | `src/pages/materiale/looks.ts`, `src/lib/credite.ts`, `src/assets/foto/` | Pentru mai târziu. 60 de materiale au încă desen: izolațiile, ferestrele, electricele, sanitarele, încălzirea și o parte din zidărie, acoperiș și finisaje. O poză nouă: fișierul în `src/assets/foto/`, creditul în `credite.ts`, `photo` în `looks.ts` (`cover: true` la obiecte). Imaginile generate cu AI sunt bune, marcate cu `ai: true`. Obiecte: categoriile Wikimedia Commons, imaginile de pe `upload.wikimedia.org`. |
 | Acuratețe, rest | 3 | de creat | `lucru/registru-*.md` | Ce scrie „neverificat” sau „neconfirmat” în registre: mai ales prețuri (cupru, fose, CLT, piatră, acoperiș), adâncimi de îngheț pe orașe, textele oficiale I7, C 58, NP 063. |
+
+### Planul casei, de la zero
+Utilizatorul vrea să înțeleagă un plan de la cap la coadă: să îl citească și să îl facă. Propunere, de confirmat înainte de cod.
+
+- **Există deja:** lecțiile `proiect-citesti-un-plan` și `proiect-prima-casa`, planul cotat al casei generate, laboratorul `camera`. Lecția de citit explică simbolurile doar în cuvinte, fără să arate un plan.
+- **Lecții noi, circa 5, adăugate la sfârșitul modulului `proiect`:** scara și foaia; pereții și grosimile; uși, ferestre și scară interioară; cotele; mobila, instalațiile și verificarea finală. Lecțiile vechi rămân cum sunt, ca să nu se strice progresul.
+- **Planul pe straturi:** același plan crește de la o lecție la alta, desenat cu `Plan2D`. Cere un tip nou de figură în `types.ts`.
+- **Laborator:** desenezi un plan mic pe caroiaj și afli ce ai greșit: ușă care lovește, cameră fără fereastră, cote care nu se adună.
+- **Atenție:** „Case din Pinterest” schimbă și ea `src/house/`. Nu se lucrează în paralel la `Plan2D.tsx`.
 
 ## Idei pentru mai târziu
 Niciuna nu e începută. Câte un chat și o ramură pentru fiecare.
