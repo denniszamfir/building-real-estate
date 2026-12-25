@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
-import { HOUSE_LAYERS, LABS, TEXTURES, type Comparison, type Material, type Module, type Step, type Figure } from '../src/content/types.ts'
+import { HOUSE_LAYERS, LABS, PLAN_LAYERS, TEXTURES, type Comparison, type Material, type Module, type Step, type Figure } from '../src/content/types.ts'
 
 const errors: string[] = []
 const load = async (dir: string) => {
@@ -20,6 +20,7 @@ const text = (w: string, o: unknown) => {
 const fig = (w: string, f?: Figure) => {
   if (!f) return
   if (f.kind === 'layers') for (const l of f.layers) { if (!TEXTURES.includes(l.texture)) err(w, `textură ${l.texture}`); if (!(l.mm > 0)) err(w, 'mm') }
+  if (f.kind === 'plan' && !PLAN_LAYERS.includes(f.upTo)) err(w, `strat de plan ${f.upTo}`)
 }
 const step = (w: string, s: Step) => {
   if (s.type === 'text') fig(w, s.figure)

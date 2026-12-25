@@ -33,9 +33,6 @@
 .casa__ruler .is-now button { color: var(--ink); font-weight: 600; position: relative; } .casa__ruler .is-now button::before { background: repeating-linear-gradient(90deg, var(--ember) 0 2px, transparent 2px calc((100% - 2px) / 6)) 0 100% / 100% 20px no-repeat; }
 .casa__ruler .is-now button::after { content: ''; position: absolute; top: -9px; left: -4px; width: 11px; height: 11px; border-radius: 50%; background: var(--ember); }
 .casa__plan { position: absolute; inset: 88px 340px 292px 372px; display: grid; place-items: center; }
-.plan2d { width: 100%; height: 100%; color: var(--ink); } .plan2d text { text-anchor: middle; fill: var(--ink); font-weight: 400; }
-.pl-wall { fill: var(--ink); } .pl-ins { fill: #e2c36a; } .pl-floor { fill: #fff; } .pl-gap { fill: #fff; } .pl-thin { fill: none; stroke: var(--ink); stroke-width: .022; } .pl-glass { stroke: #2f7fc4; stroke-width: .06; fill: none; }
-.pl-area { fill: var(--mute) !important; } .pl-dim path { fill: none; stroke: var(--mute); stroke-width: .018; } .pl-dim text { font-size: .27px; fill: var(--ink-2); } .pl-north circle { fill: none; stroke: var(--mute); stroke-width: .02; } .pl-north text { font-size: .28px; } .pl-north path { fill: var(--ink); }
 
 .casa__cost .big__unit { font-size: 14.5px; margin-left: .4em; } .casa__cost .num { white-space: nowrap; }
 @media (max-width: 1400px) { .casa__time { grid-template-columns: 250px 1fr; gap: 24px; padding-inline: 24px; } .casa__ruler button { font-size: 12.5px; letter-spacing: -.01em; } }

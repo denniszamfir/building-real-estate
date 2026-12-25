@@ -479,6 +479,110 @@ const m: Module = {
         { title: 'Planex: schițe de case și repere de suprafață', url: 'https://www.planex.ro/schite-case/' },
       ],
     },
+    {
+      id: 'proiect-foaia-si-scara',
+      title: 'Cum pregătești foaia pentru un plan?',
+      minutes: 10,
+      goal: 'La final știi să alegi scara și foaia și să pregătești o planșă pe care încape toată casa, cu tot cu măsuri.',
+      steps: [
+        {
+          type: 'choice',
+          question: 'Vrei să desenezi parterul unei case. Ce hotărăști înainte de prima linie?',
+          options: [
+            { text: 'Unde stă canapeaua.', correct: false, why: 'Mobila verifică planul, dar vine după pereți. Încă nu știi nici cât de mare iese camera pe hârtie.' },
+            { text: 'Scara desenului.', correct: true, why: 'Scara spune de câte ori micșorezi casa. Din ea afli cât ocupă desenul și ce foaie îți trebuie.' },
+            { text: 'Cât de groși desenezi pereții.', correct: false, why: 'Grosimea unui perete pe hârtie depinde tot de scară. Un perete de 40 cm are 8 mm la 1:50 și 4 mm la 1:100.' },
+          ],
+        },
+        {
+          type: 'text',
+          title: 'Foaia goală are deja patru lucruri',
+          body: [
+            '**Chenarul** arată până unde desenezi. **Cartușul**, jos în dreapta, spune ce e pe foaie: proiectul, planșa, scara, autorul și data. **Nordul** te ajută să afli ce camere primesc soare. **Scara grafică** e o riglă mică, desenată chiar pe plan.',
+            'Foaia din desen e un A3, adică 42 × 29,7 cm, la scara 1:50. Un pătrat din caroiaj are un metru în realitate și 2 cm pe hârtie.',
+          ],
+          figure: { kind: 'plan', title: 'Foaia, înainte de casă', upTo: 'foaie' },
+        },
+        {
+          type: 'estimate',
+          question: 'Casa-model are 10,80 m lungime la exterior. Câți centimetri ocupă pe hârtie, la scara 1:50?',
+          min: 5, max: 60, step: 0.1, unit: 'cm', answer: 21.6, tolerance: 0.3,
+          why: '10,80 m înseamnă 1.080 cm, iar 1.080 / 50 = 21,6 cm. Există și o scurtătură: la 1:50 înmulțești metrii cu 2 și ai centimetrii de pe hârtie.',
+        },
+        {
+          type: 'facts',
+          title: 'Alege scara după ce vrei să vezi',
+          rows: [
+            { label: 'Casa pe lot, 1:500', value: '1 m devine 2 mm', note: 'Vezi terenul, gardul și drumul. Camerele nu se mai disting.' },
+            { label: 'Planul de ansamblu, 1:100', value: '1 m devine 1 cm', note: 'Vezi camerele și legăturile dintre ele. Încape ușor pe o foaie mică.' },
+            { label: 'Planul de lucru, 1:50', value: '1 m devine 2 cm', note: 'Ai loc pentru uși, mobilă și măsuri. La autorizație, planurile se fac de regulă la 1:50 sau 1:100.' },
+            { label: 'Detaliul, 1:20', value: '1 m devine 5 cm', note: 'Vezi straturile unui perete sau colțul unei ferestre.' },
+          ],
+        },
+        {
+          type: 'choice',
+          question: 'La 1:50, casa-model ocupă 21,6\u00a0×\u00a017,6\u00a0cm. În jur mai vrei cam 3\u00a0cm pentru măsuri. Ce foaie alegi?',
+          options: [
+            { text: 'A4 culcat, 29,7 × 21 cm.', correct: false, why: 'Casa singură intră la limită. După chenar rămân vreo 19 cm în înălțime, iar casa cu măsurile ei cere peste 20.' },
+            { text: 'A3 culcat, 42 × 29,7 cm.', correct: true, why: 'Încap casa, măsurile, cartușul și nordul. Rămâne loc și pentru notițe.' },
+            { text: 'A4, cu casa micșorată cât să intre.', correct: false, why: 'O micșorare la întâmplare strică scara și nu mai poți măsura cu rigla. Dacă vrei neapărat A4, treci curat la 1:100.' },
+          ],
+        },
+        {
+          type: 'text',
+          title: 'Rezervi locul casei',
+          body: [
+            'Trasezi subțire un dreptunghi cât casa la exterior, cu izolație cu tot. Nu sunt încă pereții. E doar locul lor, ca să vezi că desenul încape înainte să muncești la el.',
+            'Lasă liber în jur, mai ales jos și în stânga. Acolo vin **cotele**, adică măsurile scrise. Trei centimetri sunt un reper practic, nu o regulă din normativ.',
+          ],
+          figure: { kind: 'plan', title: 'Aceeași foaie, cu locul casei', upTo: 'amprenta' },
+        },
+        {
+          type: 'match',
+          question: 'Unde te uiți pe foaie ca să afli fiecare lucru?',
+          pairs: [
+            { left: 'Ce desen e și cine l-a făcut', right: 'Cartușul' },
+            { left: 'Ce cameră primește soare la prânz', right: 'Nordul' },
+            { left: 'Cât e un metru pe foaia asta', right: 'Scara grafică' },
+            { left: 'Cât de lată e casa', right: 'Cotele' },
+          ],
+          why: 'Fiecare element răspunde la altă întrebare. Dacă lipsește nordul, nu mai știi care cameră e însorită, oricât de frumos e desenat planul.',
+        },
+        {
+          type: 'scenario',
+          situation: 'Primești un plan A3 în PDF și îl tipărești acasă, pe A4. În cartuș scrie 1:50. Scara grafică de 5 m ar trebui să aibă 10 cm, dar rigla arată 7 cm.',
+          question: 'Cum afli cât are un perete?',
+          options: [
+            { text: 'Măsor peretele cu rigla și înmulțesc cu 50.', result: 'gresit', outcome: 'Imprimanta a micșorat foaia la circa 71%. Un perete de 4 m îți iese de 2,8 m, deși în cartuș scrie tot 1:50.' },
+            { text: 'Compar peretele cu scara grafică de pe foaie.', result: 'merge', outcome: 'Scara grafică s-a micșorat odată cu desenul, deci rămâne corectă. E bună pentru o verificare rapidă, dar nu pentru o comandă.' },
+            { text: 'Citesc cota scrisă, iar dacă lipsește, tipăresc pe A3 la 100%.', result: 'bun', outcome: 'Cota scrisă nu depinde de imprimantă. Iar pe A3, la mărimea reală, cei 5 m au din nou 10 cm și poți măsura cu rigla.' },
+          ],
+        },
+        {
+          type: 'estimate',
+          question: 'Desenezi pe hârtie cu pătrățele de 5 mm, la scara 1:50. Câte pătrățele are un perete de 4 m?',
+          min: 4, max: 40, step: 1, unit: 'pătrățele', answer: 16, tolerance: 0.5,
+          why: 'La 1:50, un pătrățel de 5 mm înseamnă 25 cm în realitate. Patru pătrățele fac un metru, deci 4 m au 16 pătrățele. Așa poți schița la scară fără riglă.',
+        },
+        {
+          type: 'order',
+          question: 'Pune în ordine pregătirea foii.',
+          items: ['Afli lungimea și lățimea casei', 'Alegi scara', 'Alegi foaia pe care încape desenul', 'Trasezi chenarul și cartușul', 'Rezervi locul casei și al măsurilor'],
+          why: 'Mărimea casei și scara hotărăsc foaia. Dacă începi cu foaia care e la îndemână, ajungi să înghesui desenul sau să îl iei de la capăt.',
+        },
+      ],
+      remember: [
+        'La 1:50, un metru are 2 cm pe hârtie. La 1:100 are 1 cm.',
+        'Întâi scara, apoi foaia. Lasă loc în jurul casei pentru măsuri.',
+        'La o foaie tipărită la altă mărime, scara scrisă minte. Scara grafică și cotele rămân corecte.',
+      ],
+      sources: [
+        { title: 'Ordinul Arhitecților: ghid practic pentru piesele desenate de bază, DTAC (2026)', url: 'https://oar.archi/wp-content/uploads/2026/06/Ghid-practic-pentru-piesele-desenate-de-baza-DTAC.pdf' },
+        { title: 'UTCN, laborator de grafică: formatele planșelor și chenarul', url: 'https://gdgi.utcluj.ro/scurtu%20doc/scurtu/IM_MTR/GD/Laborator_1.pdf' },
+        { title: 'UPT, curs de desen tehnic: mărimile A4 și A3', url: 'https://www.ct.upt.ro/studenti/cursuri/ciutina/GADT__C2a_DT.pdf' },
+        { title: 'illustrarch: de ce scara grafică rămâne corectă la micșorare', url: 'https://illustrarch.com/articles/76929-graphic-scale-architecture.html' },
+      ],
+    },
   ],
   glossary: [
     { term: 'Plan', def: 'Desenul casei tăiate orizontal și privite de sus.' },
