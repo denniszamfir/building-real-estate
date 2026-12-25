@@ -39,6 +39,7 @@
 
 .casa__cost .big__unit { font-size: 14.5px; margin-left: .4em; } .casa__cost .num { white-space: nowrap; }
 @media (max-width: 1400px) { .casa__time { grid-template-columns: 250px 1fr; gap: 24px; padding-inline: 24px; } .casa__ruler button { font-size: 12.5px; letter-spacing: -.01em; } }
+@media (max-height: 940px) { .casa__heat { padding: 14px 20px; } .casa__heat .big { margin: 6px 0 8px; } .casa__heat p { margin-top: 8px; } .casa__cost { flex: none; } }
 @media (max-height: 840px) {
   .casa { --dock: 188px; } .casa__title h1 { font-size: 38px; } .casa__left { gap: 12px; } .casa__gen { margin-top: 10px; }
   .casa__right { top: 76px; gap: 10px; } .casa__area { padding: 0; } .casa__area .big { font-size: 54px; }
