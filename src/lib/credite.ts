@@ -1,6 +1,8 @@
 /** Un singur loc pentru fotografiile din proiect: de unde sunt, cine le-a făcut, ce licență au.
     Cheia e numele fișierului din src/assets/foto. */
 export interface Credit { file: string; title: string; author: string; license: string; licenseUrl: string; source: string; /** ce am schimbat față de original */ changed?: string }
+/** Imagine făcută cu AI: nu are autor sau sursă, iar fișa spune asta. */
+export interface Generated { file: string; ai: true }
 
 const CC0 = { license: 'CC0', licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' }
 const TON = 'micșorată, luminozitate și culoare egalizate'
@@ -16,7 +18,8 @@ const LIST = {
   'tencuiala-ciment': ph('white_plaster_02', 'White Plaster 02', 'Rob Tuytel'), 'tencuiala-ipsos': acg('PaintedPlaster017'), 'tencuiala-var': ph('painted_plaster_wall', 'Painted Plaster Wall', 'Amal Kumar'), 'tencuiala-lut': ph('patterned_clay_plaster', 'Patterned Clay Plaster', 'Amal Kumar'),
   microciment: ph('plastered_wall_04', 'Plastered Wall 04', 'Rob Tuytel'), 'parchet-masiv': ph('herringbone_parquet', 'Herringbone Parquet', 'Jenelle van Heerden, Sergej Majboroda'), 'parchet-triplu': ph('wood_floor', 'Wood Floor', 'Dimitrios Savva'), furnir: ph('walnut_veneer', 'Walnut Veneer', 'Jenelle van Heerden'),
   epdm: acg('Rubber004'), fotovoltaic: acg('SolarPanel003'),
-} satisfies Record<string, Credit>
+  'teava-cupru': { file: '', ai: true },
+} satisfies Record<string, Credit | Generated>
 
 export type Photo = keyof typeof LIST
-export const CREDITS = Object.fromEntries(Object.entries(LIST).map(([k, c]) => [k, { ...c, file: `src/assets/foto/${k}.webp` }])) as Record<Photo, Credit>
+export const CREDITS = Object.fromEntries(Object.entries(LIST).map(([k, c]) => [k, { ...c, file: `src/assets/foto/${k}.webp` }])) as Record<Photo, Credit | Generated>

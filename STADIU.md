@@ -1,12 +1,12 @@
 # Stadiu, 25 decembrie 2026
 
-**Gata, pe `main`:** generatorul 3D, 57 de lecții, 79 de materiale, 24 de comparații, 6 laboratoare, dicționar, recapitulare. Lecțiile, materialele și comparațiile au fost verificate (fără interior; ce a rămas nesigur e în registre), iar costurile și laboratoarele sunt aliniate cu ele. 18 materiale și casa 3D au fotografii reale. Rulează la https://denniszamfir.github.io/building-real-estate/ și se actualizează la fiecare push pe `main`.
+**Gata, pe `main`:** generatorul 3D, 57 de lecții, 79 de materiale, 24 de comparații, 6 laboratoare, dicționar, recapitulare. Lecțiile, materialele și comparațiile au fost verificate (fără interior; ce a rămas nesigur e în registre), iar costurile și laboratoarele sunt aliniate cu ele. 18 materiale și casa 3D au fotografii reale, iar țeava de cupru o imagine generată cu AI. Rulează la https://denniszamfir.github.io/building-real-estate/ și se actualizează la fiecare push pe `main`.
 
 | Arie | Ramură | Fișiere | Stare și pasul următor |
 |---|---|---|---|
 | Case din Pinterest | de creat | `src/house/`, `src/engine/`, `src/pages/Casa.tsx` | Următoarea. Stil „Nordic de munte”: două ape, tablă fălțuită neagră, uneori coborâtă pe pereții lungi, fronton de sticlă cu montanți negri, streșini adânci cu lemn cald dedesubt, volume și coș de piatră, terasă cât casa, balcon acoperit cu balustradă de sticlă, tavan de lemn pe pantă. Vedere explodată. Casa în A și cea cu o apă foarte înclinată rămân pentru mai târziu, cer alt plan. |
 | Interior | de creat | `src/content/modules/interior.ts`, `src/content/materials/interior.ts` | De verificat și de comparat cu cartea din `resurse/`. Doar idei și cifre, cu cuvintele noastre. |
-| Materiale foto | de creat | `src/pages/materiale/looks.ts`, `src/lib/credite.ts`, `src/assets/foto/` | Pentru mai târziu. 61 de materiale au încă desen: izolațiile, ferestrele, electricele, sanitarele, încălzirea și o parte din zidărie, acoperiș și finisaje. O poză nouă: fișierul în `src/assets/foto/`, creditul în `credite.ts`, `photo` în `looks.ts`. Obiecte: categoriile Wikimedia Commons, imaginile de pe `upload.wikimedia.org`. |
+| Materiale foto | de creat | `src/pages/materiale/looks.ts`, `src/lib/credite.ts`, `src/assets/foto/` | Pentru mai târziu. 60 de materiale au încă desen: izolațiile, ferestrele, electricele, sanitarele, încălzirea și o parte din zidărie, acoperiș și finisaje. O poză nouă: fișierul în `src/assets/foto/`, creditul în `credite.ts`, `photo` în `looks.ts` (`cover: true` la obiecte). Imaginile generate cu AI sunt bune, marcate cu `ai: true`. Obiecte: categoriile Wikimedia Commons, imaginile de pe `upload.wikimedia.org`. |
 | Acuratețe, rest | de creat | `lucru/registru-*.md` | Ce scrie „neverificat” sau „neconfirmat” în registre: mai ales prețuri (cupru, fose, CLT, piatră, acoperiș), adâncimi de îngheț pe orașe, textele oficiale I7, C 58, NP 063. |
 
 ## Texturi alese (Poly Haven, dacă nu scrie altfel)

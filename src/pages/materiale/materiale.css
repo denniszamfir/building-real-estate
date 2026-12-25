@@ -87,7 +87,7 @@
 .mat-diff { margin-top: 10px; font-size: 15px; color: var(--bad); } .mat-diff .is-good { color: var(--good); }
 .mat-more { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 48px; } .mat-links { margin-top: 14px; } .mat-links li, .mat-sources li { border-top: 1px solid var(--line); }
 .mat-links a { display: grid; gap: 3px; padding: 13px 0; text-decoration: none; } .mat-links b { font-weight: 500; } .mat-links a:hover b { text-decoration: underline; text-underline-offset: 4px; }
-.mat-sources { margin-top: 14px; font-size: 15px; } .mat-sources a { display: block; padding: 12px 0; text-underline-offset: 4px; text-decoration-color: var(--line); } .mat-sources a:hover { text-decoration-color: currentColor; } .mat-sources svg { margin-left: 6px; vertical-align: -2px; } .mat-credit { display: block; margin-top: -10px; padding-bottom: 12px; } .mat-sources .mat-credit a { display: inline; padding: 0; }
+.mat-sources { margin-top: 14px; font-size: 15px; } .mat-sources a { display: block; padding: 12px 0; text-underline-offset: 4px; text-decoration-color: var(--line); } .mat-sources a:hover { text-decoration-color: currentColor; } .mat-sources svg { margin-left: 6px; vertical-align: -2px; } .mat-gen { padding: 12px 0; } .mat-credit { display: block; margin-top: -10px; padding-bottom: 12px; } .mat-sources .mat-credit a { display: inline; padding: 0; }
 
 /* ---------- comparații ---------- */
 .mat-asks { margin-top: 34px; }
