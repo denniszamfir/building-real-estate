@@ -300,8 +300,8 @@ const m: Module = {
           type: 'facts',
           title: 'Cât costă și ce ceri în contract',
           rows: [
-            { label: 'Proiect complet', value: 'Aproximativ 80-160 lei/mp construit', note: 'Oferte uzuale de 15-30 euro/mp. Întrebi dacă include structura, instalațiile și proiectul tehnic.' },
-            { label: 'Studiu geotehnic', value: 'De obicei 800-2.500 lei', note: 'Pentru o casă obișnuită, pe teren fără surprize.' },
+            { label: 'Proiect complet', value: 'Aproximativ 50-190 lei/mp construit', note: 'Media ofertelor e pe la 130 lei/mp. Întrebi dacă include structura, instalațiile și proiectul tehnic.' },
+            { label: 'Studiu geotehnic', value: 'De obicei 800-2.500 lei', note: 'Pentru o casă obișnuită. Pe teren dificil poate ajunge la 5.000 lei.' },
             { label: 'Diriginte', value: 'De obicei 1-3% din valoarea lucrărilor', note: 'Alții cer tarif lunar, circa 150-300 euro. Ceri numărul de vizite scris în contract.' },
             { label: 'Vizite obligatorii în contract', value: 'La fazele care se acoperă', note: 'Fundație, armături, hidroizolație, instalații înainte de tencuială.' },
           ],
@@ -350,6 +350,7 @@ const m: Module = {
         { title: 'Verificatori.ro: dirigintele de șantier și obligativitatea', url: 'https://verificatori.ro/ghid/diriginte-de-santier-rol-si-obligativitate' },
         { title: 'Verificatori.ro: roluri și responsabilități în construcții', url: 'https://verificatori.ro/ghid/roluri-si-responsabilitati-in-constructii-catuc' },
         { title: 'Safesite: cât costă un diriginte de șantier', url: 'https://www.safesite.ro/post/cat-costa-diriginte-de-santier/' },
+        { title: 'Brig: cât costă proiectarea în 2026', url: 'https://brig.ro/cat-costa/proiectare' },
         { title: 'Hauze: tarife de proiectare', url: 'https://hauze.ro/tarife-si-servicii-proiecte-casa' },
       ],
     },
@@ -370,10 +371,10 @@ const m: Module = {
           title: 'La roșu, la gri, la cheie',
           body: [
             '**La roșu** ai structura: fundație, pereți, planșee, acoperiș. **La gri** se adaugă de obicei ferestrele, tencuielile, șapele și instalațiile trase. **La cheie** poți intra cu mobila.',
-            'Termenii nu sunt definiți la fel de toată lumea. Un constructor pune ferestrele la roșu, altul nici la gri. De aceea compari liste de lucrări, niciodată doar numele etapei.',
+            'Termenii nu sunt definiți la fel de toată lumea. Un constructor pune ferestrele la roșu, altul nici la gri. Prețurile din reclame sunt adesea mai mici decât cele de mai jos, fiindcă lasă deoparte TVA-ul sau socotesc doar metrii utili. De aceea compari liste de lucrări, niciodată doar numele etapei.',
           ],
-          figure: { kind: 'bars', title: 'Ordin de mărime 2026, cu manoperă, mijloc de interval', unit: 'lei/mp construit', best: 'none', rows: [
-            { label: 'La roșu (2.400-4.500)', value: 3450 }, { label: 'La gri (3.700-7.000)', value: 5350 }, { label: 'La cheie (5.300-8.000)', value: 6650 },
+          figure: { kind: 'bars', title: 'Estimare 2026, cu manoperă și TVA, mijloc de interval', unit: 'lei/mp construit', best: 'none', rows: [
+            { label: 'La roșu (2.000-4.000)', value: 3000 }, { label: 'La gri (3.000-6.000)', value: 4500 }, { label: 'La cheie (5.300-8.000)', value: 6650 },
           ] },
         },
         {
@@ -393,7 +394,7 @@ const m: Module = {
             'Cifrele de mai jos sunt o împărțire orientativă. Ghidurile diferă mult între ele, iar terenul prost sau finisajele scumpe schimbă ordinea.',
           ],
           figure: { kind: 'bars', title: 'Împărțire orientativă a costului la cheie', unit: '%', best: 'none', rows: [
-            { label: 'Fundație', value: 15 }, { label: 'Structură și planșee', value: 21 }, { label: 'Zidărie', value: 12 }, { label: 'Acoperiș', value: 10 }, { label: 'Instalații', value: 17 }, { label: 'Finisaje', value: 25 },
+            { label: 'Fundație', value: 14 }, { label: 'Pereți, stâlpi și planșee', value: 24 }, { label: 'Acoperiș', value: 12 }, { label: 'Ferestre și uși exterioare', value: 7 }, { label: 'Instalații', value: 18 }, { label: 'Finisaje și fațadă', value: 25 },
           ] },
         },
         {
@@ -421,7 +422,7 @@ const m: Module = {
           title: 'Costurile uitate cel mai des',
           rows: [
             { label: 'Racorduri', value: 'Curent, apă, canal, gaz', note: 'Depind de distanță. Ceri estimare în scris înainte de cumpărarea terenului.' },
-            { label: 'Proiect, avize, taxe', value: 'De obicei 3-8% din buget', note: 'Se plătesc la început, adesea înainte de credit și mult înainte de prima cărămidă.' },
+            { label: 'Proiect, avize, taxe', value: 'De obicei 3-8% din buget', note: 'Se plătesc devreme, adesea înainte de credit. Include și cota de 0,5% din lucrări către Inspectoratul de Stat în Construcții.' },
             { label: 'Exteriorul', value: 'Gard, alei, terasă, scurgerea apei', note: 'Rar apar în prețul la cheie.' },
             { label: 'Mobilier fix și aparate', value: 'Bucătărie, dulapuri, electrocasnice', note: '„La cheie” se oprește de regulă înaintea lor.' },
           ],
@@ -455,6 +456,7 @@ const m: Module = {
       sources: [
         { title: 'Facetotibanii: cât costă să construiești o casă în 2026', url: 'https://facetotibanii.ro/cat-costa-sa-construiesti-o-casa/' },
         { title: 'Sigromid: preț construcție casă 2026 și costuri ascunse', url: 'https://sigromid-construct.ro/pret-constructie-casa-2026-calculator-costuri-ghid/' },
+        { title: 'Financiarul: costul pe etape al unei case de 100 mp, 2026', url: 'https://financiarul.ro/economie/construirea-unei-case-de-100-mp-in-2026-costa-pana-la-120-000-de-euro/' },
         { title: 'Brig: cât costă construcțiile în 2026', url: 'https://brig.ro/cat-costa/constructii' },
         { title: 'Materiale.online: costul unui metru pătrat în iunie 2026', url: 'https://www.materiale.online/blog/piata-materialelor-de-constructii/cat-costa-un-metru-patrat-de-constructie-in-iunie-2026' },
         { title: 'TVR Info: casă la roșu și casă la gri', url: 'https://tvrinfo.ro/p-casa-la-rosu-vs-casa-la-gri-care-sunt-principalele-diferente/' },
