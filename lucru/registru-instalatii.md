@@ -64,3 +64,50 @@ Surse prescurtate:
 | sanitare | proba la 1,5 x, 20 min „din caiete de sarcini" | confirmat, întărit | I9 21.3 (D): minimum 6 bar, fără scădere | sursă înlocuită |
 | sanitare | 100 m² x 20 mm = 2.000 l; boiler 2.400 / 800 kWh | confirmat | aritmetică (4 x 40 l x 35 K) | - |
 | sanitare | fosă 7.000-16.000, stație de la 7.500 lei | N | surse inaccesibile | orientative |
+
+## Încălzire și energie.json (sesiunea a doua, 25 decembrie 2026)
+
+EC: https://economisi.ro/energie/... (pret-gaze-naturale, cea-mai-ieftina-incalzire-casa, centrala-pe-gaz, centrala-peleti, centrala-pe-lemne, lemn-de-foc-calculator-metru-ster, iscir, nzeb), toate deschise.
+
+| Fișier / lecție | Afirmația | Verdict | Sursa | Ce am schimbat |
+|---|---|---|---|---|
+| incalzire / necesar | casă nouă 30-50 W/m²; neizolată 120 | confirmat | R Bosch, Enpal, rechner-portal; D EA (100-150 m² neizolată 12-20 kW) | - |
+| incalzire / necesar | casă 2000-2015: 45 W/m² | corectat | R: 44-50 e casă germană după EnEV, 60-67 e 1995-2001; D EA (izolată 6-10 kW) | „anii 2000, izolată subțire", 60 |
+| incalzire / necesar | perete 150 m²: 7,9 și 1,3 kW; 140 m² = 4-7 kW | confirmat | C | „cerut" devine „recomandat" |
+| incalzire / necesar | energie primară 120-148 kWh/m² | confirmat (120,1-147,9) | D EC nzeb, tabel 2.10a | - |
+| incalzire / necesar | 30% regenerabil | completat | D EC nzeb, Legea 372/2005 art. 3 | minimum 10% la fața locului |
+| incalzire / necesar | oferta bună de 8 kW la 130 m² nou | corectat, contrazicea 30-50 W/m² | C | 7 kW, cu apa caldă |
+| incalzire / surse | Fraunhofer 2,6-5,4 | completat | D ISE | medii 3,4 aer-apă, 4,3 sol |
+| incalzire / surse | gaz 0,36 lei/kWh | păstrat ca valoare de mijloc | D FE gaze (0,28-0,69, mediana 0,44), D EC (media Eurostat 0,31) | explicat în text și în ipoteze |
+| incalzire / surse | curent 1,19-2,76, mediana 1,82; 1,60 | confirmat | D FE | - |
+| incalzire / surse | 0,39 / 0,42 / 0,31 lei; costuri pe 10.000 kWh; prag SCOP 4,1 și 3 | confirmat | C | - |
+| incalzire / surse | SCOP 3,8 și 4,5 | ipoteză, spusă ca estimare | D EC (4,4 la 35 °C și 3,3 la 55 °C în fișe), D ISE | notă în figură și în ipoteze |
+| incalzire / surse | centrală gaz 6.000-12.000 montată; peleți 15.000-35.000 | confirmat | D EA | - |
+| incalzire / surse | gaz 10.000-24.000 cu instalație | confirmat ca sumă | D EA branșament (3.000-9.000 partea ta) + centrală + boiler | notă |
+| incalzire / surse | pompă aer-apă 30.000-48.000 | păstrat, slăbit | D EA dă 25.000-55.000 | notă |
+| incalzire / surse | sol-apă 100.000-135.000 | corectat | D EA 45.000-90.000; R bugetul 60.000-100.000, brig 50.000-120.000, Bosch 20.000-25.000 euro | 70.000-130.000 peste tot, plus energie.json |
+| incalzire / surse | verificare gaz 2 ani, revizie 10 ani; VTP 2 ani | confirmat | D EC iscir (Ord. ANRE 179/2015 art. 3; PT A1-2010 art. 21) | adăugat ISCIR la montaj, orice combustibil |
+| incalzire / surse | lipsea detectorul de gaze la termopan | adăugat (siguranță) | R, mai multe surse, Ord. ANRE 89/2018 | text, separat de detectorul de CO |
+| incalzire / surse | coș curățat | adăugat | D EC (HG 537/2007) | cel puțin o dată pe an |
+| incalzire / surse | lemn 400 lei/ster, 1.900 kWh | confirmat (fag 380-480, 2.040 kWh) | D EC | sursă înlocuită |
+| incalzire / surse | peleți 2.230 lei/t, 4,8 kWh/kg | confirmat (2,23 lei/kg; EA 4,6-5,0) | D EC, D EA | sac la 29,9 lei: 2.000-2.350 |
+| incalzire / distribuție | radiator 877 W la 55/45, jumătate | confirmat (51% după EN 442) | D EC centrala-pe-gaz | cauza corectată: 50 scade la 30 de grade, nu la jumătate |
+| incalzire / distribuție | retur sub 55 °C pentru condensare | confirmat (rouă la 57 °C) | D EC | - |
+| incalzire / distribuție | pardoseală 110-200 lei/m² | corectat | R Hornbach 18.000-28.000 la 100 m² | 110-280 |
+| incalzire / distribuție | ordine: izolație, apoi bandă | corectat | practică DIN 18560, R Oventrop | banda întâi, apoi izolație și folie |
+| incalzire / distribuție | 29 °C zona de stat, lemn 26-27 °C | N (EN 1264 și fișe, din cunoștințe) | - | păstrat „pe la", „de obicei" |
+| incalzire / ventilație | 30 m³/h de om, 480 m³, 4.100 și 800 kWh, 1.600 lei | confirmat | C; Passipedia R | - |
+| incalzire / ventilație | 12.000-25.000 lei | N în 2026 | R: 15.000 lei la 100 m² în 2020 | „orientativ" |
+| incalzire / reguli | 1 ian. 2025, 2028, 2030, 29 mai 2026 | confirmat | D Comisia Europeană (două pagini) | - |
+| incalzire / reguli | gaz: plafon 0,31 până la 31.03.2026, 110 lei/MWh | confirmat, completat | D EC | OUG 12/2026, cel mai mic preț, adaos 15 lei/MWh |
+| incalzire / reguli | ETS2 din 2028, cereri de amânare | confirmat | R Comisia, ICAP, Il Foglio | sursă CE |
+| incalzire / reguli | 45-70 lei/MWh, 41,5 și 44,5 bani | aritmetică confirmată, scenariul R | C | „estimare" |
+| incalzire / reguli | recepție și certificat energetic | completat | D EC nzeb | raport nZEB la autorizare, recepție nulă fără certificat |
+| materials/incalzire | tot fișierul citit | prețuri aliniate cu lecțiile; termoșemineu cu protecție la pană de curent; aluminiu 710 W la ΔT 30 | R Hornbach, D EC | vezi diff |
+| energie.json | id-uri și structură | neschimbate | - | text ipoteze, surse, sol-apă |
+| sanitare / apă caldă | arsură într-o secundă la 60 °C | confirmat | D I9 (textual, arsuri de gradul 2) | - |
+| materials/sanitare | PPR 20 mm 2,5-5,4 lei/m; PEX-Al 16 mm 3,9-7,1 lei/m | confirmat | R Hornbach, Dedeman | -; cupru, inox și scurgere rămân N |
+| materials/electrice | cablu 3x2,5: 6-6,8 lei/m; diferențial 2P 40 A 204 lei | confirmat | R Hornbach | - |
+| materials/electrice | siguranță 1P+N 16 A de la 25 lei | corectat | R Hornbach (18,4-29,5) | 18-100 |
+| sanitare | foraj 130-350 lei/m | confirmat | R brig.ro București (130-200 și 250-350), Capital (200-400) | - |
+| comparisons/instalatii | citit integral | coerent cu lecțiile | - | - |

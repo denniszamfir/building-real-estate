@@ -39,7 +39,7 @@ export default [
     avoidWhen: ['Ca singură protecție la prize, fără diferențial', 'Mai mare decât permite secțiunea cablului'],
     mistakes: ['Înlocuiești C16 cu C25 pentru că sare des', 'Pui curba D la prize obișnuite', 'Lași clemele nestrânse, care se încălzesc'],
     specs: [{ label: 'Iluminat', value: 'B10 sau C10' }, { label: 'Prize', value: 'B16 sau C16' }, { label: 'Capacitate de rupere', value: '6 kA uzual' }, { label: 'Lățime', value: '18-36 mm' }],
-    price: { min: 25, max: 100, unit: 'lei/bucată (1P+N, 16 A)' }, lifespan: '20-30 de ani',
+    price: { min: 18, max: 100, unit: 'lei/bucată (1P+N, 16 A)' }, lifespan: '20-30 de ani',
     scores: { cost: 5, durability: 4, insulation: 4, ease: 3, eco: 3 }, alternatives: ['diferential-rcd'],
     sources: [{ title: 'Siguranță Schneider Easy 9, 6 kA, 1P+N, 16 A (Dedeman)', url: 'https://www.dedeman.ro/ro/siguranta-automata-modulara-mcb-schneider-electric-easy-9-ez9p35616-6-ka-1p-n-16-a-curba-c/p/1118098' }, { title: 'Întreruptor automat Siemens 1P+N 16 A (Hornbach)', url: 'https://www.hornbach.ro/p/intreruptor-automat-siemens-mcb-1pn-16a-6ka-curba-c/12083982/' }],
   },

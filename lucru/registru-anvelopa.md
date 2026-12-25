@@ -39,3 +39,33 @@ Sursa: D = pagină sau fișă deschisă, R = doar rezumat din căutare, C = calc
 | ferestre / montaj | fixare la max. 70 cm, rost 1-2 cm | slăbit | N | „după ghidul profilului, 70-80 cm” |
 | ferestre / umbrire | 30% / 50% / 60% din căldura soarelui | corectat (baza de raportare) | R AIVC, două rezumate | „față de geamul neumbrit” |
 | ferestre / umbrire | 15-20% din pardoseală | N, prezentat ca regulă orientativă | N | nimic |
+
+## Finisaje, tâmplărie, comparații și recitire cap-coadă (sesiunea a doua, 25 decembrie 2026)
+
+| Fișier / lecție | Afirmația | Verdict | Sursa | Ce am schimbat |
+|---|---|---|---|---|
+| finisaje / tencuieli | ciment-var 14 kg/mp/cm, 10-25 mm pe strat | confirmat | D fișa Baumit MPI 25 | nimic |
+| finisaje / tencuieli | ipsos 10 kg/mp/cm, cel mult 1%, minimum 10 mm sub faianță, nedrișcuit | confirmat | D fișa Knauf MP 75 | nimic |
+| mat. finisaje / ipsos | grosime 8-30 mm | slăbit | D fișa dă doar 10 mm; restul N | „de obicei 10-30 mm" |
+| finisaje / tencuieli | 1 mm pe zi; 15 mm = 15 zile | regulă de șantier, N | D confirmă ritmul doar la șapă (Adeplast TOP 2) | păstrat ca regulă |
+| finisaje / tencuieli | λ 0,35 / 0,7 / 0,8 | N, valori de tabel; fișa MPI 25 dă 0,43 | D Baumit | nimic |
+| finisaje / tencuieli | lei/mp la 1,5 cm: ipsos 24, ciment-var 28 | confirmat | C cu R Hornbach (39,19 și 32,90 lei/sac) | nimic; var și lut rămân estimări |
+| finisaje / tencuieli | manoperă 20-60 lei/mp; glet 8-22 pe strat | confirmat | R brig.ro și alte ghiduri | nimic |
+| finisaje / vopsele | clase 1-5 după EN 13300, 1 cea mai bună | confirmat | R Brillux, baukobox | nimic |
+| finisaje / vopsele | silicatică 7-14 lei/mp | confirmat | C cu R Hornbach (229-252 lei la 10 l) | nimic |
+| finisaje / șapă | 6 cm: răspuns 8 săptămâni | corectat | D Adeplast TOP 2 (cel mult 1 cm pe săptămână); R Quick-Step (9 săptămâni la 6 cm) | 9, toleranță 3; planul 6-12; fișa aliniată |
+| finisaje / șapă | CM 2 / 1,8 / 0,5 / 0,3% | confirmat | D Ceresit CN 68; R Haro (1,8 și 0,3) | scos „uneori 1,5%"; sursa Sika (blocată) înlocuită cu Haro |
+| finisaje / șapă | cam o mie de litri la 6 mc | confirmat | C (160-200 l/mc) | nimic |
+| finisaje / pardoseli | limita 0,15 m²K/W; 27 °C la vinil | confirmat | R Egger, Quick-Step; D Uponor (27 °C, doar vinil) | nimic; la lemn 27 °C rămâne N |
+| finisaje / pardoseli | laminat 8 mm 0,08; triplu 14 mm 0,1; SPC 0,04 | laminat confirmat | R Egger (0,07-0,10); triplu C; SPC N | „aproximativ" |
+| finisaje / pardoseli | rost 10-15 mm, 48 h, 2-3 mm la 2 m | N | practică, fișa produsului decide | „cam" |
+| finisaje / baie | două straturi, bandă în colțuri, 1 mm | confirmat | D Ceresit CL 51 | nimic |
+| finisaje / baie | hidroizolație până la vreo 2 m în duș | corectat | R Dallmer, Schlüter despre DIN 18534: 20 cm peste capul de duș | „20 cm peste capul de duș, peste 2 m" |
+| finisaje / baie | pantă 1,5-2% | confirmat ca practică | R Dallmer (2% uzual, norma nu fixează) | nimic |
+| mat. finisaje / gresie | R10 în baie, clasa B la duș | confirmat ca recomandare | R mai multe ghiduri germane | nimic |
+| mat. finisaje | prețuri: gips-carton 14,7-22,4; gresie 73-149; triplu 115-219; laminat 34-72; SPC 59-129 | confirmate, SPC corectat | R Hornbach | SPC 60-130 |
+| mat. finisaje | lut, tapet, masiv, microciment, șapă din saci | N | - | „interval estimativ" sau orientativ |
+| mat. tamplarie, tot fișierul | valori aliniate cu lecțiile | coerent | ca la ferestre | nimic |
+| comparații / anvelopa-finisaje, tot fișierul | valori și reguli de foc aliniate | coerent | ca la lecții | nimic |
+| izolatii, modul și materiale | recitite integral | coerente, fără corecturi pe jumătate | C refăcut | nimic |
+| ferestre, modul | recitit integral | un rezumat contrazicea graficul (70% față de 40% oprit) | C | „intră cam jumătate din căldura care trece de cea interioară" |
