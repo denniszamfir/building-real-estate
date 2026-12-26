@@ -21,7 +21,7 @@ Sursa: D = pagină sau fișă deschisă, R = doar rezumat din căutare, C = calc
 | izolatii / condens | barieră pe partea caldă, Sd 100 m, lipită | confirmat | D Rockwool FAQ și broșura acoperișuri | nimic |
 | izolatii / zgomot | Rw 46/52/65 pe profil 75 | corectat | D Rockwool teste acustice, fișa Acoustic Extra | profil 50: 52, profil 75: 56, dublă: 65 |
 | izolatii / zgomot | profil 75 cu 2+2 plăci intră în 12 cm | corectat | C (75+4x12,5=125 mm) | 13 cm disponibili |
-| izolatii / apă | suprapuneri membrană 10/15 cm; ridicare 30 cm | N, păstrat „cam, după fișă” | N | rază de preț 14-36 lei |
+| izolatii / apă | suprapuneri membrană 10/15 cm; ridicare 30 cm | N, păstrat „cam, după fișă” | N; prețul 14-36 lei/mp: R Dedeman 14,8-19,4 | rază de preț 14-36 lei |
 | mat. izolatii / PUR | λ deschisă 0,037-0,039; închisă 0,022-0,028 | corectat | R PU Europe factsheet 22 | 0,035-0,042; închisă 0,026-0,028; PIR 0,022-0,023 |
 | mat. izolatii / celuloză | tasare 10-20%; densitate 30-40 | slăbit | R Isocell (4% la 28 kg/mc), ETA | „diferă mult”; 28-40; foc B sau E |
 | mat. izolatii / barieră | 3-12 lei/mp | corectat | R Hornbach (15,3 lei folie inteligentă) | 3-16 |
@@ -64,7 +64,12 @@ Sursa: D = pagină sau fișă deschisă, R = doar rezumat din căutare, C = calc
 | finisaje / baie | pantă 1,5-2% | confirmat ca practică | R Dallmer (2% uzual, norma nu fixează) | nimic |
 | mat. finisaje / gresie | R10 în baie, clasa B la duș | confirmat ca recomandare | R mai multe ghiduri germane | nimic |
 | mat. finisaje | prețuri: gips-carton 14,7-22,4; gresie 73-149; triplu 115-219; laminat 34-72; SPC 59-129 | confirmate, SPC corectat | R Hornbach | SPC 60-130 |
-| mat. finisaje | lut, tapet, masiv, microciment, șapă din saci | N | - | „interval estimativ" sau orientativ |
+| mat. finisaje / tapet | 15-80 lei/mp | corectat | R Dedeman, role de 5,3 mp la 58-160 lei; C | 11-30, vlies obișnuit |
+| mat. finisaje / parchet masiv | 150-260 lei/mp | corectat | R Hornbach 177-234, Leroy Merlin 179,9, Dedeman 259-279 | 175-280 |
+| mat. finisaje / șapă din saci | 40-75 lei/mp la 5 cm | corectat | R Dedeman 13,49 lei/25 kg și 32,75 lei/40 kg, Hornbach 17,80 lei/25 kg, 18-20 kg/mp/cm; C 50-83 | 50-85 |
+| mat. finisaje / microciment | 180-410 lei/mp cu manoperă | confirmat, o singură platformă | R brig.ro 180-350, medie 410 la proiecte mici | „orientativ, cere ofertă" |
+| mat. finisaje / lut și var | 40-120 și 30-65 lei/mp | negăsit în România | N | rămân „interval estimativ" |
+| mat. tamplarie | geam tripan 200-450, lemn-aluminiu 1.800-4.000 lei/mp | negăsit | N | rămân „interval estimativ" |
 | mat. tamplarie, tot fișierul | valori aliniate cu lecțiile | coerent | ca la ferestre | nimic |
 | comparații / anvelopa-finisaje, tot fișierul | valori și reguli de foc aliniate | coerent | ca la lecții | nimic |
 | izolatii, modul și materiale | recitite integral | coerente, fără corecturi pe jumătate | C refăcut | nimic |

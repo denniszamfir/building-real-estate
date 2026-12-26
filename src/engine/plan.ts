@@ -85,7 +85,7 @@ function innerWalls(rs: Room[], stair?: Stair): InnerWall[] {
         return { w, from, len: w.to - from }
       }).sort((a, b) => b.len - a.len)[0]
     if (!c || c.len < 0.9) continue
-    const width = r.kind === 'living' ? Math.min(1.6, c.len - 0.2) : Math.min(r.kind === 'baie' || r.kind === 'tehnic' ? 0.8 : 0.9, c.len - 0.1)
+    const width = r.kind === 'living' ? Math.min(1.6, c.len - 0.2) : Math.min(r.kind === 'tehnic' ? 0.8 : 0.9, c.len - 0.1)
     const at = r.kind === 'living' ? c.from + (c.len - width) / 2 : c.from + Math.min(0.15, (c.len - width) / 2)
     c.w.opening = { kind: r.kind === 'living' ? 'gap' : 'door', at, width, sill: 0, height: 2.1, room: r.id }
   }

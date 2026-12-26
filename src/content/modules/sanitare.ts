@@ -17,6 +17,9 @@ const S = {
   boiler: { title: 'Boiler cu pompă de căldură: tot ce trebuie să știi', url: 'https://www.boilerpompacaldura.ro/boiler-cu-pompa-de-caldura-tot-ce-trebuie-sa-stii-a38' },
   ord119: { title: 'Ordinul 119/2014, norme de igienă, text cu modificări (FAOLEX)', url: 'https://faolex.fao.org/docs/pdf/rom226031.pdf' },
   fosaPret: { title: 'Preț fosă septică montată', url: 'https://ghidamenajari.ro/instalatii-casa/cat-costa-fosa-septica-montata-pret/' },
+  fosaRezervor: { title: 'Fosă septică de 2.000 l, preț (Dedeman)', url: 'https://www.dedeman.ro/ro/fosa-septica-tricompartimentata-2000-l-4-5-persoane-bio-fibromar-vidanjabila/p/2013108' },
+  statie: { title: 'Financiarul: costurile unei stații de epurare pentru casă', url: 'https://financiarul.ro/casa-si-gradina/analiza-financiara-ce-costuri-implica-o-statie-de-epurare-pentru-casa-si-in-cat-timp-se-amortizeaza-investitia/' },
+  pompa: { title: 'Pompă submersibilă pentru puț, preț (Hornbach)', url: 'https://www.hornbach.ro/p/pompa-submersibila-apa-curata-wasserkonig-hs1250-6-2-1250-w-3000-l-h-h-62-m/10722135/' },
   racord: { title: 'Obligația racordării la rețeaua de canalizare', url: 'https://www.puterea.ro/obligatia-racordarii-la-reteaua-de-canalizare/' },
 }
 
@@ -58,7 +61,7 @@ const m: Module = {
           'Observă cum baia, bucătăria și camera tehnică stau aproape una de alta. E una dintre cele mai bune economii din proiect: trasee scurte, apă caldă care ajunge repede și mai puține locuri care pot curge.' ] },
         { type: 'facts', title: 'Dacă nu ai apă în stradă: puțul', rows: [
           { label: 'Foraj', value: 'cam 130-350 lei/m', note: 'Ofertă de firmă, cu tubaj. Pompa și instalația se adaugă separat.' },
-          { label: 'Pompă submersibilă', value: 'de la circa 1.000 lei', note: 'Plus vas de expansiune sau convertizor, ca să nu pornească la fiecare pahar.' },
+          { label: 'Pompă submersibilă', value: 'circa 600-800 lei', note: 'Modele simple, în magazin. Mărcile cunoscute pot costa mai mult. Mai pui vas de expansiune sau convertizor, ca să nu pornească la fiecare pahar.' },
           { label: 'Analiza apei', value: 'înainte de a o bea', note: 'Cere nitrați, bacterii, fier, mangan și duritate.' },
           { label: 'Acte', value: 'întrebi la Apele Române și la primărie', note: 'Normativul I9 cere acordul autorităților înainte de foraj. Ce hârtii îți trebuie exact afli de la ele, pentru zona ta.' } ] },
         { type: 'scenario', situation: 'Apa din zona ta lasă depuneri albe pe fierbător. Vrei boiler nou și pui la socoteală tratarea apei.', question: 'Cum procedezi?', options: [
@@ -67,7 +70,7 @@ const m: Module = {
           { text: 'Curăț boilerul de calcar în fiecare an', result: 'merge', outcome: 'La apă moderat dură poate fi suficient. La apă foarte dură, calcarul se depune repede și pe rezistență, și în baterii.' } ] },
       ],
       remember: [ 'Robinetul general trebuie să fie accesibil și cunoscut de toată casa.', 'Ordinea la intrare: filtru, reductor, eventual dedurizator, apoi distribuitor.', 'Cu distribuitor nu ai îmbinări ascunse și poți izola un singur consumator.' ],
-      sources: [S.i9, S.reductor, S.presiune, S.dedurizator, S.foraj, S.foraj2],
+      sources: [S.i9, S.reductor, S.presiune, S.dedurizator, S.foraj, S.foraj2, S.pompa],
     },
     {
       id: 'sanitare-alegerea-tevilor',
@@ -87,7 +90,7 @@ const m: Module = {
         { type: 'text', title: 'Metalele', body: [
           '**Cuprul** rezistă la temperatură mare și la soare, ocupă puțin loc, dar costă de câteva ori mai mult și cere lipire sau presare. Nu îi place apa foarte acidă și nici legătura directă cu oțelul zincat.',
           '**Inoxul** presat e curat, tare și scump. În case are sens la vedere, în camera tehnică sau acolo unde apa e agresivă. Dacă îl folosești la apă de băut, sistemul trebuie declarat potrivit pentru asta.' ],
-          figure: { kind: 'bars', title: 'Preț orientativ pe metru, fără fitinguri', unit: 'lei/m', best: 'low', rows: [ { label: 'PPR 20 mm', value: 4 }, { label: 'Multistrat 16 mm', value: 4.5 }, { label: 'PE-Xa 16 mm', value: 7 }, { label: 'Cupru 15 mm', value: 33 } ] } },
+          figure: { kind: 'bars', title: 'Preț orientativ pe metru, fără fitinguri', unit: 'lei/m', best: 'low', rows: [ { label: 'PPR 20 mm', value: 4 }, { label: 'Multistrat 16 mm', value: 4.5 }, { label: 'PE-Xa 16 mm', value: 7 }, { label: 'Cupru 15 mm', value: 28 } ] } },
         { type: 'match', question: 'Potrivește țeava cu modul de îmbinare.', pairs: [
           { left: 'PPR', right: 'Lipire la cald' }, { left: 'Multistrat', right: 'Presare pe fiting' }, { left: 'PE-Xa', right: 'Lărgire și manșon' }, { left: 'Cupru', right: 'Lipire cu aliaj sau presare' } ],
           why: 'Nu amesteca țeava unui producător cu fitingul altuia fără acordul lor. Garanția e dată pentru sistem, iar forma cleștelui diferă.' },
@@ -177,8 +180,8 @@ const m: Module = {
         { type: 'facts', title: 'Fosă și stație, pe scurt', rows: [
           { label: 'Distanță', value: 'minimum 10 m', note: 'Față de cea mai apropiată locuință, după Ordinul 119/2014. Confirmă la primărie, inclusiv distanța față de gard.' },
           { label: 'Puț de băut', value: '20-50 m de fosă', note: 'I9 cere 20 m dacă fosa e în aval și 50 m dacă e în amonte. Alte norme citează 10 m, dar aici mergi pe distanța mai mare.' },
-          { label: 'Fosă ecologică montată', value: 'circa 7.000-16.000 lei', note: 'Pentru 4-5 persoane, cu drenaj.' },
-          { label: 'Stație de epurare', value: 'de la 7.500 lei echipamentul', note: 'Unele modele ajung la 20.000 lei. Consumă curent tot anul.' } ] },
+          { label: 'Fosă ecologică montată', value: 'estimare, 7.000-16.000 lei', note: 'Pentru 4-5 persoane, cu săpătură și drenaj. Doar rezervorul de 2.000 de litri costă 2.200-3.050 lei în magazin. Cere ofertă.' },
+          { label: 'Stație de epurare', value: 'circa 8.000-15.000 lei echipamentul', note: 'Orientativ, pentru 4-6 persoane, fără montaj. Consumă curent tot anul.' } ] },
         { type: 'text', title: 'Apa de ploaie are drumul ei', body: [
           'Ploaia de pe acoperiș nu se amestecă cu scurgerea din baie. La o ploaie serioasă, 100 m² de acoperiș adună 2.000 de litri din 20 mm de precipitații. Fosa s-ar umple și s-ar revărsa.',
           'Trimite-o la rezervor pentru grădină, la infiltrare departe de fundație sau la rețeaua pluvială. Nu în curtea vecinului și nu lângă zidul tău, unde ar uda exact pământul de care se sprijină casa.' ],
@@ -191,7 +194,7 @@ const m: Module = {
           { text: 'Amân șapa cu o săptămână și văd', result: 'merge', outcome: 'E mai bine decât să acoperi o problemă, dar doar timpul nu îți spune nimic. Trebuie refăcută proba și căutată cauza.' } ] },
       ],
       remember: [ 'Apa caldă se stochează la circa 60 °C și se amestecă înainte de piele, pentru că la 60 °C arde într-o secundă.', 'Apa de ploaie nu intră niciodată în fosă sau în canalizarea menajeră.', 'Fără probă de presiune notată și pozată, nu se toarnă șapa.' ],
-      sources: [S.i9, S.legionella, S.ord119, S.recirc, S.boiler, S.apaCalda, S.fosaPret, S.racord],
+      sources: [S.i9, S.legionella, S.ord119, S.recirc, S.boiler, S.apaCalda, S.fosaPret, S.fosaRezervor, S.statie, S.racord],
     },
   ],
   glossary: [

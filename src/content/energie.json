@@ -38,7 +38,7 @@
       "potrivitCand": "Casă fără gaz, cu radiatoare vechi și spațiu uscat de depozitare." },
     { "id": "centrala-lemne", "nume": "Centrală pe lemne cu gazeificare", "leiPeKwhIntrat": 0.21, "randament": 0.8, "instalareMin": 22000, "instalareMax": 40000, "viataAni": 20, "intretinereLeiAn": 400, "co2KgPeKwhIntrat": 0.02,
       "plus": ["Cel mai ieftin combustibil, dacă ai sursă bună", "Independentă de gaz", "Cu puffer mare arde curat și rar"],
-      "minus": ["Încarci manual, în fiecare zi de iarnă", "Lemnul trebuie uscat 1-2 ani", "Cere puffer mare, coș curățat anual și protecție la pană de curent"],
+      "minus": ["Încarci manual, în fiecare zi de iarnă", "Lemnul trebuie uscat 1-2 ani", "Cere puffer mare, coș curățat de două ori pe an și protecție la pană de curent"],
       "potrivitCand": "Zonă rurală, lemn aproape, timp și cineva acasă care o alimentează." },
     { "id": "centrala-electrica", "nume": "Centrală electrică", "leiPeKwhIntrat": 1.6, "randament": 0.99, "instalareMin": 6000, "instalareMax": 12000, "viataAni": 15, "intretinereLeiAn": 100, "co2KgPeKwhIntrat": 0.17,
       "plus": ["Cea mai mică investiție", "Fără coș, fără combustibil", "Montaj simplu"],

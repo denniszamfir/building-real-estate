@@ -11,6 +11,7 @@ const S = {
   ieftina: { title: 'Cea mai ieftină încălzire: lei pe kWh de căldură', url: 'https://economisi.ro/energie/solutii-casa/cea-mai-ieftina-incalzire-casa' },
   iscir: { title: 'ISCIR la centrala termică: punere în funcțiune și verificare la 2 ani', url: 'https://economisi.ro/energie/solutii-casa/iscir' },
   bransament: { title: 'Branșament de gaz: pași, acte și costuri 2026', url: 'https://energieacasa.ro/ghid/bransament-gaz-pret-pasi-2026' },
+  i13: { title: 'Ordinul 170/2023, normativul I 13-2015, pct. 7.139: curățarea coșului (Lege5)', url: 'https://lege5.ro/Gratuit/geztgnbqhayto/pentru-centralele-termice-mici-cu-puterea-termica-maxima-de-03-mw-se-aplica-urmatoarele-prevederi-ordin-170-2023-art-i-reglementarea-tehnica-normativ-pentru-proiectarea-executarea-si-exploatarea-insta?dp=guytonzugq2dioi' },
   detector: { title: 'Când e obligatoriu detectorul de gaze la centrala cu termopan', url: 'https://financiarul.ro/casa-si-gradina/cand-este-obligatoriu-detectorul-de-gaze-la-centrala-cu-termopan/' },
   centralaGaz: { title: 'Centrala pe gaz: condensare, putere, calorifere', url: 'https://economisi.ro/energie/solutii-casa/centrala-pe-gaz' },
   peleti: { title: 'Preț peleți 2026: sacul, tona și un sezon', url: 'https://pifcentrale.ro/blog/pret-peleti-2026' },
@@ -25,6 +26,7 @@ const S = {
   uponor: { title: 'Uponor Classic, informații tehnice pentru pardoseală', url: 'https://brandportal.uponor.com/m/451ba5f4fd64c9f8/original/TI-Classic-UFH-C-RO-1144032-v2.pdf' },
   radiator: { title: 'Radiator Classic K 22/600/1000, putere la 75/65 și 55/45', url: 'https://www.termix.ro/en/cumpara/radiator-classic-k-22-600-1000-31240' },
   aer: { title: 'Passipedia: calitatea aerului interior', url: 'https://www.passipedia.org/_media/picopen/21_fact_sheet_indoor_air_quality.pdf?cache=' },
+  ventilatieCost: { title: 'Ventilație cu recuperare: ghid și costuri 2026', url: 'https://energieacasa.ro/ghid/ventilatie-cu-recuperare-caldura-vmc' },
   ventilatie: { title: 'Cât costă o ventilație cu recuperare de căldură', url: 'https://casamagazin.ro/cat-costa-instalarea-unei-ventilatii/' },
   ventilatie2: { title: 'Cost ventilație cu recuperare de căldură (Rovento)', url: 'https://rovento.ro/cost-ventilatie-cu-recuperare-de-caldura/' },
   roua: { title: 'Uponor, set senzor pentru punctul de rouă', url: 'https://brandportal.uponor.com/m/ffb2aa6b990b0e5/original/SD-Base-cond-set-S-80-230V-RO-1143069-v1.pdf' },
@@ -111,14 +113,14 @@ const m: Module = {
           why: '1,60 împărțit la 0,39 dă cam 4,1. Dacă ai contract de curent la 1,19 lei, pragul scade pe la 3. De aceea contează enorm furnizorul, panourile și apa călduță, nu fierbinte.' },
         { type: 'text', title: 'Unde nu ai voie să improvizezi', body: [
           'Instalația de gaz se proiectează și se execută numai de firme autorizate ANRE. Se verifică la 2 ani și se revizuiește la 10. Centrala o montează și o pornește o firmă autorizată ISCIR, care o verifică și ea la 2 ani, pe orice combustibil.',
-          'Cu geam termopan lângă aparatul pe gaz, norma cere **detector de gaze** care închide singur robinetul. **Monoxidul de carbon** e alt pericol: vine din ardere și coș înfundat și nu are miros. Pentru el pui separat un detector de CO lângă dormitor. La lemne și peleți, coșul se curăță cel puțin o dată pe an.' ] },
+          'Cu geam termopan lângă aparatul pe gaz, norma cere **detector de gaze** care închide singur robinetul. **Monoxidul de carbon** e alt pericol: vine din ardere și coș înfundat și nu are miros. Pentru el pui separat un detector de CO lângă dormitor. La centrala pe gaz, coșul se curăță cel puțin o dată pe an, iar la cea pe lemne sau peleți, de cel puțin două ori.' ] },
         { type: 'scenario', situation: 'Construiești o casă nouă de 130 m², izolată bine. Ai gaz în stradă și bani fie pentru gaz plus panouri, fie pentru pompă de căldură.', question: 'Ce alegi?', options: [
           { text: 'Pompă de căldură cu pardoseală, panouri mai târziu', result: 'bun', outcome: 'Costul pe an e apropiat de al gazului, primești și răcire, atingi mai ușor cei 30% regenerabil și scapi de branșament și coș. Panourile scad apoi factura.' },
           { text: 'Gaz în condensație cu pardoseală și panouri', result: 'merge', outcome: 'Investiție mai mică și cost bun azi. Lucrând deja cu apă călduță, poți schimba sursa peste 15 ani fără să spargi. Rămâne riscul prețului gazului.' },
           { text: 'Centrală electrică și multe panouri', result: 'gresit', outcome: 'Iarna, când ai nevoie de căldură, panourile produc cel mai puțin. Surplusul de vară nu se mută în ianuarie, pentru că regularizarea e lunară.' } ] },
       ],
       remember: [ 'Costul căldurii: prețul energiei împărțit la randament sau la SCOP.', 'La prețurile din decembrie 2026, gazul și pompa aer-apă sunt aproape la egalitate.', 'În casă nouă alegem pompă aer-apă, în casă veche cu gaz izolăm întâi.' ],
-      sources: [S.curent, S.gazOferte, S.gaz, S.ieftina, S.lemne, S.lemneCentrala, S.fraunhofer, S.gazPret, S.bransament, S.solApa, S.iscir, S.detector, S.peleti, S.pompaPret],
+      sources: [S.curent, S.gazOferte, S.gaz, S.ieftina, S.lemne, S.lemneCentrala, S.fraunhofer, S.gazPret, S.bransament, S.solApa, S.iscir, S.i13, S.detector, S.peleti, S.pompaPret],
     },
     {
       id: 'incalzire-distributie',
@@ -179,7 +181,7 @@ const m: Module = {
           figure: { kind: 'sequence', steps: [ { title: 'Aer proaspăt de afară', detail: 'Trece prin filtru: praf, polen, fum.' }, { title: 'Schimbătorul de căldură', detail: 'Preia căldura aerului care iese.' }, { title: 'Dormitoare și living', detail: 'Intră aer curat, temperat.' }, { title: 'Pe sub uși, spre hol', detail: 'Aerul are nevoie de un spațiu sub ușă.' }, { title: 'Băi și bucătărie', detail: 'De aici se extrage aerul umed.' } ] } },
         { type: 'text', title: 'Merită banii?', body: [
           'La o casă de 130 m², aerul proaspăt cere în jur de 170 m³ pe oră. Fără recuperare, asta înseamnă circa 4.000 kWh de căldură pe an, adică 1.600 lei la prețurile de azi. Recuperatorul salvează cea mai mare parte, dar consumă și el curent.',
-          'Un sistem centralizat costă orientativ 12.000-25.000 lei, după aparat și tubulatură. Îl cumperi pentru aer bun și casă uscată, nu ca investiție care se plătește repede.' ],
+          'Un sistem centralizat costă orientativ 10.000-30.000 lei la o casă de 120-160 m², după aparat și tubulatură. Îl cumperi pentru aer bun și casă uscată, nu ca investiție care se plătește repede.' ],
           figure: { kind: 'bars', title: 'Căldură pierdută prin aer, casă de 130 m² (estimare)', unit: 'kWh/an', best: 'low', rows: [ { label: 'Ferestre deschise corect', value: 4100 }, { label: 'Ventilație cu recuperare de 80%', value: 800 } ] } },
         { type: 'choice', question: 'Vara vrei să răcești prin încălzirea în pardoseală. Care e pericolul?', options: [
           { text: 'Podeaua prea rece se umezește, ca un pahar cu gheață', correct: true, why: 'Când suprafața coboară sub **punctul de rouă**, vaporii din aer devin apă. De aceea se folosește senzor de umiditate care oprește răcirea și se ține apa pe la 18-20 °C.' },
@@ -196,7 +198,7 @@ const m: Module = {
           { text: 'Niciuna, las o fereastră rabatată permanent', result: 'gresit', outcome: 'Fereastra rabatată răcește spaleta și pereții din jur, tocmai unde vrei să eviți condensul. Pierzi mult și schimbi aerul încet.' } ] },
       ],
       remember: [ 'Casă etanșă fără ventilație înseamnă condens și mucegai.', 'Circa 30 m³ de aer proaspăt pe oră de om, umiditate între 40 și 60%.', 'Tubulatura se pune la roșu, chiar dacă aparatul vine mai târziu.' ],
-      sources: [S.aer, S.ventilatie, S.ventilatie2, S.roua],
+      sources: [S.aer, S.ventilatieCost, S.ventilatie, S.ventilatie2, S.roua],
     },
     {
       id: 'incalzire-reguli-si-alegere',

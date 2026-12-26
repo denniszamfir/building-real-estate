@@ -104,7 +104,7 @@ export default [
       { label: 'Înălțimea falțului', value: '25 mm la modelul consultat' },
       { label: 'Dilatare', value: 'circa 7 mm la 10 m, pentru 60 °C diferență' },
     ],
-    price: { min: 80, max: 140, unit: 'lei/mp, oțel vopsit, fără accesorii' },
+    price: { min: 85, max: 120, unit: 'lei/mp, oțel vopsit, fără accesorii' },
     lifespan: '40-60 de ani la oțel, mai mult la zinc sau cupru',
     scores: { cost: 3, durability: 4, insulation: 1, ease: 2, eco: 4 },
     alternatives: ['tigla-metalica', 'membrana-epdm'],

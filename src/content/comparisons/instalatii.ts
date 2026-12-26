@@ -64,7 +64,7 @@ export default [
     criteria: ['Investiție', 'Aer bun noaptea', 'Căldură păstrată', 'Fără mucegai', 'Efort zilnic mic'],
     options: [
       { name: 'Ferestre deschise', texture: 'glass', scores: [5, 1, 1, 2, 1], pros: ['Nu costă nimic la montaj', 'Bune la mijloc de sezon'], cons: ['Pierzi căldura și filtrarea', 'Depinde de tine, la fiecare câteva ore'], pickIf: 'Casa e veche, cu infiltrații, sau stai mult acasă și aerisești des.' },
-      { name: 'Ventilație centralizată cu recuperare', materialId: 'ventilatie-recuperare', texture: 'air', scores: [2, 5, 5, 5, 5], pros: ['Aer proaspăt constant', 'Păstrează cea mai mare parte din căldură'], cons: ['12.000-25.000 lei', 'Filtre și tubulatură'], pickIf: 'Construiești etanș și tavanele nu sunt încă închise.' },
+      { name: 'Ventilație centralizată cu recuperare', materialId: 'ventilatie-recuperare', texture: 'air', scores: [2, 5, 5, 5, 5], pros: ['Aer proaspăt constant', 'Păstrează cea mai mare parte din căldură'], cons: ['Orientativ 10.000-30.000 lei', 'Filtre și tubulatură'], pickIf: 'Construiești etanș și tavanele nu sunt încă închise.' },
       { name: 'Aparate descentralizate, prin perete', texture: 'air', scores: [4, 4, 4, 4, 4], pros: ['Fără tubulatură', 'Le pui doar unde ai nevoie'], cons: ['Se aud în dormitor', 'Câte o gaură în fațadă pentru fiecare'], pickIf: 'Casa e finisată și ai probleme în una sau două camere.' },
     ],
   },

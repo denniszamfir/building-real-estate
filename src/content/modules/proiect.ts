@@ -345,7 +345,8 @@ const m: Module = {
         { title: 'SketchUp Help: funcțiile versiunii web', url: 'https://help.sketchup.com/en/sketchup-web/creating-and-editing-models' },
         { title: 'Autodesk: tutoriale AutoCAD', url: 'https://www.autodesk.com/solutions/aec/autocad-tutorials' },
         { title: 'AI BIM Tool: Revit vs AutoCAD, diferențe și preț', url: 'https://aibimtool.com/blog/revit-vs-autocad' },
-        { title: 'G2: prețuri SketchUp', url: 'https://www.g2.com/products/sketchup/pricing' },
+        { title: 'SketchUp: planuri și prețuri', url: 'https://sketchup.trimble.com/plans-pricing' },
+        { title: 'Prețul Revit în 2026', url: 'https://www.renderahouse.com/blog/revit-pricing' },
       ],
     },
     {
@@ -403,7 +404,7 @@ const m: Module = {
           type: 'text',
           title: 'Scara: formula care îți cruță genunchii',
           body: [
-            'O scară comodă urmează pasul omului: de două ori înălțimea treptei plus lățimea ei face **62-64 cm**. Se scrie **2h + l**, unde h e înălțimea și l adâncimea pe care calci. Ghidurile care citează normativul NP 063 dau, la scările principale, trepte de aproximativ 16,6-17,5 cm.',
+            'O scară comodă urmează pasul omului: de două ori înălțimea treptei plus lățimea ei face **62-64 cm**. Se scrie **2h + l**, unde h e înălțimea și l adâncimea pe care calci. Formula apare și în normativul pentru locuințe, NP 057. La scările principale, normativul pentru scări, NP 063, recomandă trepte de 16,6-17,5 cm.',
             'Toate treptele trebuie să fie egale. O singură treaptă cu 2 cm mai înaltă, de obicei prima sau ultima, e cea pe care cazi, fiindcă piciorul a învățat ritmul celorlalte. Cere înălțimile la pardoseala **finită**.',
           ],
           figure: { kind: 'bars', title: 'Cât dă 2h + l (ținta e 62-64)', unit: 'cm', best: 'none', rows: [
@@ -414,7 +415,7 @@ const m: Module = {
           type: 'estimate',
           question: 'De la pardoseala parterului la pardoseala etajului sunt 289 cm. Dacă fiecare treaptă are 17 cm înălțime, câte înălțimi de treaptă ai?',
           min: 10, max: 25, step: 1, unit: 'înălțimi', answer: 17, tolerance: 0.5,
-          why: '289 / 17 = 17 înălțimi. Ultima „treaptă” e chiar pardoseala etajului, deci calci pe 16 trepte. Cu l = 29 cm, scara dreaptă are 16 × 29 = 464 cm lungime. Atât loc trebuie să existe în plan.',
+          why: '289 / 17 = 17 înălțimi. Ultima „treaptă” e chiar pardoseala etajului, deci calci pe 16 trepte. Cu l = 29 cm, scara dreaptă are 16 × 29 = 464 cm lungime. Atât loc trebuie să existe în plan. Normativul pentru locuințe admite cel mult 18 trepte fără podest.',
         },
         {
           type: 'scenario',
@@ -468,10 +469,11 @@ const m: Module = {
       ],
       remember: [
         'Program, bule, soare, trasee, plan la scară, verificare. Fațada vine la urmă.',
-        'La scară, 2h + l = 62-64 cm, cu trepte egale de cel mult 17,5 cm înălțime.',
+        'La scară, 2h + l = 62-64 cm, cu trepte egale, recomandat de cel mult 17,5 cm înălțime.',
         'Prețul se socotește la metri construiți, nu utili.',
       ],
       sources: [
+        { title: 'NP 057-02, normativul pentru locuințe: scări și uși (Lege5)', url: 'https://lege5.ro/Gratuit/geztinrxgmya/siguranta-in-exploatare-normativ-3-cerinte-de-calitate-conditii-tehnice-criterii-si-niveluri-de-performanta-privind-proiectarea-constructiilor-de-locuinte?dp=geydsobugyytkmq' },
         { title: 'Kapal: calculator scări, Blondel și NP 063', url: 'https://kapal.ro/ghiduri/scari-dimensionare' },
         { title: 'NP 063-2002, criterii pentru scări și rampe', url: 'https://arhitectura2tm2016.wordpress.com/wp-content/uploads/2015/10/normativ-privind-criteriile-de-performanta-specifice-rampelor-si-scarilor-pentru-circulatia-pietonala-in-constructii-indicativ-np-063-021.pdf' },
         { title: 'Mansarda Casei: dimensiuni scară interioară', url: 'https://mansardacasei.ro/scari/dimensiuni-scara-interioara/' },
@@ -705,10 +707,10 @@ const m: Module = {
           type: 'facts',
           title: 'Foaia ușii și golul din zid',
           rows: [
-            { label: 'Baie', value: 'foaie de 60 cm, gol de circa 70', note: 'O mașină de spălat are și ea cam 60 cm lățime. Verifici dacă trece pe ușă.' },
-            { label: 'Dormitor', value: 'foaie de 70 cm, gol de circa 80' },
-            { label: 'Living', value: 'foaie de 80 cm, gol de circa 90' },
-            { label: 'De unde vine diferența', value: 'tocul și spațiul de montaj', note: 'Sunt repere de magazin, nu cifre dintr-un normativ. Înainte de zidire, verifici fișa ușii alese.' },
+            { label: 'Baie, în magazin', value: 'foaie de 60 cm, gol de circa 70', note: 'O mașină de spălat are și ea cam 60 cm lățime. Verifici dacă trece pe ușă.' },
+            { label: 'Dormitor, în magazin', value: 'foaie de 70 cm, gol de circa 80' },
+            { label: 'Ce cere normativul NP 057', value: 'cel puțin 80 cm liberi', note: 'La ușile camerelor. La intrare, 90 cm. Pentru casele P și P+1 din mediul rural e doar recomandare. O foaie de 80 cere un gol de circa 90.' },
+            { label: 'De unde vine diferența', value: 'tocul și spațiul de montaj', note: 'Golurile sunt repere de magazin. Înainte de zidire, verifici fișa ușii alese și lățimea liberă.' },
           ],
         },
         {
@@ -740,7 +742,7 @@ const m: Module = {
           type: 'text',
           title: 'Scara, văzută de sus',
           body: [
-            'Fiecare linie e marginea unei trepte. **Săgeata** arată încotro urci. Scara casei-model e în formă de U: urci, te întorci sus, apoi continui înapoi.',
+            'Fiecare linie e marginea unei trepte. **Săgeata** arată încotro urci. Scara casei-model e în formă de U: urci, te întorci sus, apoi continui înapoi. Treptele ei au cam 18,4 cm, peste recomandarea de 17,5, ca să încapă în plan.',
             'Desenul nostru arată scara întreagă. În multe proiecte, la parter e tăiată de o **linie frântă**, fiindcă planul taie casa pe la un metru. Restul treptelor îl găsești pe planul etajului.',
           ],
           figure: { kind: 'plan', title: 'Scara, lângă intrare', upTo: 'scara' },
@@ -769,6 +771,8 @@ const m: Module = {
         'Scara și golul ei stau în același loc pe ambele planuri.',
       ],
       sources: [
+        { title: 'NP 057-02, normativul pentru locuințe: lățimea ușilor (Lege5)', url: 'https://lege5.ro/Gratuit/geztinrxgmya/siguranta-in-exploatare-normativ-3-cerinte-de-calitate-conditii-tehnice-criterii-si-niveluri-de-performanta-privind-proiectarea-constructiilor-de-locuinte?dp=geydsobugyytkmq' },
+        { title: 'Hornbach, catalog de uși 2025: goluri de 68, 78 și 88 cm la tocul reglabil', url: 'https://media.hornbach.ro/hb/brochure/as.180637478.pdf' },
         { title: 'Hornbach: golul de zid și foaia de ușă', url: 'https://www.hornbach.ro/proiecte/ghidul-dimensiunilor-standard-golul-de-zid-vs-foaia-de-usa/' },
         { title: 'Ordinul Arhitecților: ghid practic pentru piesele desenate de bază, DTAC (2026)', url: 'https://oar.archi/wp-content/uploads/2026/06/Ghid-practic-pentru-piesele-desenate-de-baza-DTAC.pdf' },
         { title: 'EPFL: geometralul proiectului, tăietura la un metru (în franceză)', url: 'https://infoscience.epfl.ch/record/117049/files/P1_Le%20g%C3%A9om%C3%A9tral%20du%20projet%20d%27architecture.pdf' },
@@ -795,7 +799,7 @@ const m: Module = {
           body: [
             'Un **șir de cote** e o linie împărțită în bucăți, cu măsura fiecăreia. Aproape de casă stau bucățile mici. Mai în afară stă totalul.',
             'Citește desenul de jos: 6,00 e livingul, 4,00 e bucătăria, până la axul peretelui dintre ele. Sub ele, 10,80 e casa întreagă, cu pereții exteriori.',
-            'În planurile de arhitectură, măsurile se scriu de obicei în metri.',
+            'În planurile de arhitectură, măsurile se scriu de obicei în metri. La zidărie și beton întâlnești și centimetri.',
           ],
           figure: { kind: 'plan', title: 'Două șiruri jos, două în stânga', upTo: 'cote' },
         },

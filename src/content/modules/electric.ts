@@ -2,6 +2,8 @@ import type { Module } from '../types.ts'
 
 const S = {
   ordin959: { title: 'Ordinul 959/2023, art. I, modificarea normativului I7-2011 (Lege5)', url: 'https://lege5.ro/Gratuit/geztomzrguyde/art-i-ordin-959-2023?dp=guztamrzgu4dony' },
+  i7: { title: 'Normativul I7-2011, instalații electrice, Portal legislativ', url: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/286763' },
+  np057: { title: 'NP 057-02, normativul pentru locuințe: priza de pământ de 4 și 1 ohm (Lege5)', url: 'https://lege5.ro/Gratuit/geztinrxgmya/siguranta-in-exploatare-normativ-3-cerinte-de-calitate-conditii-tehnice-criterii-si-niveluri-de-performanta-privind-proiectarea-constructiilor-de-locuinte?dp=geydsobugyytkmq' },
   i7dioda: { title: 'Modificări normativ I7 2023: ce aduce Ordinul 959/2023', url: 'https://www.dioda.ro/blog/instalatii-electrice/modificari-normativ-i7-2023' },
   schema: { title: 'Schema instalației electrice în casă: circuite și tablou', url: 'https://www.dioda.ro/blog/instalatii-electrice/schema-instalatie-electrica-casa' },
   bransament: { title: 'Branșament electric monofazat sau trifazat: pași, costuri', url: 'https://energieacasa.ro/ghid/bransament-electric-trifazat-pret-pasi' },
@@ -122,7 +124,7 @@ const m: Module = {
           { text: 'Refac instalația complet, înainte de tencuieli și zugrăveli', result: 'bun', outcome: 'E momentul cel mai ieftin. Cabluri noi din cupru, circuite multe, împământare măsurată și tablou cu diferențiale, apoi finisajele.' } ] },
       ],
       remember: [ 'Siguranța protejează cablul, diferențialul de 30 mA protejează oamenii.', 'Niciodată siguranță mai mare pe același cablu: cauza e circuitul prea încărcat.', 'Tabloul și circuitele le face și le verifică un electrician autorizat ANRE.' ],
-      sources: [S.ordin959, S.i7dioda, S.rcd, S.sectiune, S.dedicat],
+      sources: [S.ordin959, S.np057, S.i7, S.i7dioda, S.rcd, S.sectiune, S.dedicat],
     },
     {
       id: 'electric-plan-pe-camere',
@@ -144,7 +146,7 @@ const m: Module = {
           why: 'Ghidurile pentru case dau de obicei 10-15 circuite, uneori până la 20. Mai multe circuite înseamnă fire mai puțin încărcate și defecte ușor de izolat. Lasă și cam un sfert din tablou liber.' },
         { type: 'facts', title: 'Înălțimi de pornire, de la pardoseala finită', rows: [
           { label: 'Prize obișnuite', value: 'cam 30 cm', note: 'Mai sus dacă vrei să nu te apleci sau dacă folosește casa cineva în vârstă.' },
-          { label: 'Întrerupătoare', value: '90-110 cm', note: 'Aici e obicei, nu o cifră fixă din lege. Alege o singură înălțime în toată casa.' },
+          { label: 'Întrerupătoare', value: '90-110 cm', note: 'E obicei. Normativul I7 recomandă între 60 și 150 cm. Alege o singură înălțime în toată casa.' },
           { label: 'Prize peste blat', value: '105-110 cm', note: 'Blatul e pe la 90 cm, iar priza trebuie să rămână peste plintă.' },
           { label: 'Prize lângă pat', value: '60-70 cm', note: 'Puțin deasupra noptierei, cu întrerupător cap-scară.' },
           { label: 'Televizor pe perete', value: '100-130 cm', note: 'Ascunse în spatele ecranului: 3-4 prize și 2 rețele.' } ] },
@@ -153,7 +155,7 @@ const m: Module = {
           { text: 'Lângă lavoar, în afara volumelor din jurul dușului, cu diferențial de 30 mA', correct: true, why: 'Înseamnă cel puțin 60 cm de la marginea căzii sau a cădiței și mai mult la dușul fără cădiță. Contează distanța, pentru că pielea udă conduce mult mai bine curentul.' },
           { text: 'Pe hol, în baie nu e voie nicio priză', correct: false, why: 'Prizele sunt permise în baie, dar doar în afara zonelor de protecție. Prelungitorul tras de pe hol ar fi mai periculos.' } ] },
         { type: 'text', title: 'Zonele din baie', body: [
-          'Baia se împarte în volume. **Volumul 0** e în cadă sau în cădiță. **Volumul 1** e deasupra lor, până la 2,25 m. **Volumul 2** e fâșia de 60 cm din jur. La dușul fără cădiță, zona periculoasă e mai largă, de obicei 1,20 m de la duș.',
+          'Baia se împarte în volume. **Volumul 0** e în cadă sau în cădiță. **Volumul 1** e deasupra lor, până la 2,25 m. **Volumul 2** e fâșia de 60 cm din jur. La dușul fără cădiță, volumul 1 e mai larg: 1,20 m de la para de duș fixă.',
           'În ele intră doar aparate făcute pentru asta, cu etanșeitate IPX7 în cadă și cel puțin IPX4 în rest. Prizele normale și mașina de spălat stau dincolo de ele. Părțile metalice le leagă la împământare electricianul, unde cere proiectul.' ],
           figure: { kind: 'sequence', steps: [ { title: 'Volumul 0', detail: 'În cadă sau în cădiță. Doar aparate IPX7, la tensiune foarte joasă.' }, { title: 'Volumul 1', detail: 'Deasupra căzii sau a dușului, până la 2,25 m.' }, { title: 'Volumul 2', detail: 'Încă 60 cm în jur. Corpuri IPX4, fără prize normale.' }, { title: 'În afara volumelor', detail: 'Aici stau prizele și mașina de spălat, cu diferențial de 30 mA.' } ] } },
         { type: 'match', question: 'Câte puncte merită lăsate de la început?', pairs: [
@@ -170,7 +172,7 @@ const m: Module = {
           { text: 'Pun multe prize în bucătărie, la întâmplare', result: 'merge', outcome: 'Unele vor cădea bine, altele în spatele corpurilor. E mai bun decât nimic, dar plătești puncte pe care nu le vei folosi.' } ] },
       ],
       remember: [ 'Planul de prize se face după planul de mobilă.', 'În baie, prizele normale stau în afara volumelor: peste 60 cm de cadă sau cădiță, mai mult la dușul fără cădiță.', 'Fotografiază toți pereții cu metrul lângă, înainte de tencuială.' ],
-      sources: [S.schema, S.inaltimi, S.baie, S.baieSE, S.wallbox, S.wallbox2],
+      sources: [S.schema, S.i7, S.inaltimi, S.baie, S.baieSE, S.wallbox, S.wallbox2],
     },
     {
       id: 'electric-fotovoltaice-si-baterie',
