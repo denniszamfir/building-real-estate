@@ -15,7 +15,7 @@ export function Shell({ children, dark }: { children: ReactNode; dark?: boolean 
   const n = LESSONS.filter(l => done[l.id]).length
   return <div className={dark ? 'raze' : undefined} style={{ height: '100%', color: 'var(--ink)' }}>
     <header className="top">
-      <a className="brand" href={href('casa')}><Mark />Temelie</a>
+      <a className="brand" href={href('casa')}><Mark />Prispa</a>
       <nav className="pills pills--bar glass" aria-label="Secțiuni">{NAV.map(i => <a key={i.page} className="pill" href={href(i.page)} aria-current={page === i.page || i.also?.includes(page) ? 'page' : undefined}>{i.label}</a>)}</nav>
       <div className="top__end">
         <span className="small num">{n} din {LESSONS.length} lecții</span>

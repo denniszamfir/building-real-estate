@@ -1,7 +1,7 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
-/** `npm run build:local`: totul într-un singur Temelie.html, care se deschide cu dublu clic, fără server. */
+/** `npm run build:local`: totul într-un singur Prispa.html, care se deschide cu dublu clic, fără server. */
 const unFisier: Plugin = {
   name: 'un-fisier', enforce: 'post',
   generateBundle(_, bundle) {
@@ -13,7 +13,7 @@ const unFisier: Plugin = {
     }
     html = html.replace(/<script type="module"[^>]*><\/script>/, '').replace(/<link rel="(stylesheet|modulepreload)"[^>]*>/g, '')
     page.source = html.replace('</head>', () => `<style>${css}</style></head>`).replace('</body>', () => `<script>${js.replace(/<\/script/gi, '<\\/script')}</script></body>`)
-    page.fileName = 'Temelie.html'
+    page.fileName = 'Prispa.html'
   },
 }
 const faraCrossorigin: Plugin = { name: 'fara-crossorigin', transformIndexHtml: { order: 'post', handler: h => h.replace(/ crossorigin/g, '') } }

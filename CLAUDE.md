@@ -1,8 +1,8 @@
-# Temelie
+# Prispa
 
 Platformă web în română, doar pentru desktop, care generează case 3D și învață un începător cum se construiește o casă. Răspunde în limba în care e scris mesajul utilizatorului. Textele platformei rămân în română. Când menționezi un issue, spune și ce este, nu doar numărul. Termenii de project management rămân în engleză și când vorbim în română: issue, milestone, backlog, priority, pull request, merge.
 
-Statusul, sarcinile și deciziile sunt în Linear, proiectul Temelie.
+Statusul, sarcinile și deciziile sunt în Linear, proiectul Prispa.
 Înainte să începi, citește proiectul, «Context și decizii» și issue-ul.
 Dacă munca nu are issue, creează-l. La început: In Progress.
 La final: deschide pull request, iar după ce trec verificările fă tu merge (squash), fără să aștepți utilizatorul. Dacă pică, repară întâi. Apoi comentariu cu ce ai schimbat și In Review. Niciodată Done.
@@ -10,7 +10,7 @@ La final: deschide pull request, iar după ce trec verificările fă tu merge (s
 Dacă Linear nu e disponibil, spune-mi și oprește-te.
 
 ## Comenzi
-`npm install`, `npm run dev`. Înainte de orice commit: `npx tsc --noEmit`, `npm test`, `npm run check:content`, `npm run build`. `npm run build:local` face `Temelie.html`, care se deschide cu dublu clic.
+`npm install`, `npm run dev`. Înainte de orice commit: `npx tsc --noEmit`, `npm test`, `npm run check:content`, `npm run build`. `npm run build:local` face `Prispa.html`, care se deschide cu dublu clic.
 
 ## Unde e fiecare lucru
 - `src/content/`: lecții (`modules/`), materiale, comparații, `energie.json`; contractul e în `types.ts`
@@ -19,7 +19,7 @@ Dacă Linear nu e disponibil, spune-mi și oprește-te.
 - `src/lib/textures.ts`, `src/pages/materiale/looks.ts`: imaginile materialelor
 
 ## Reguli
-- Progresul salvat (`temelie.v1` în localStorage) ține de id-ul lecției și poziția pasului. Nu schimba id-uri, ordinea, numărul sau tipul pașilor.
+- Progresul salvat (`temelie.v1` în localStorage, cheia rămâne cu numele vechi) ține de id-ul lecției și poziția pasului. Nu schimba id-uri, ordinea, numărul sau tipul pașilor.
 - Textele: diacritice corecte, propoziții scurte, fără linii lungi, fără săgeți, fără emoji. Orice cifră, lege sau preț are sursă reală în `sources` sau e spusă ca estimare.
 - Costurile din `src/engine/estimate.ts` și valorile din laboratoare trebuie să spună același lucru ca lecțiile.
 - Design: gri de studio, panouri de sticlă, cifre mari subțiri, galben pentru selecție, portocaliu ca accent, raze X pe fundal închis.
