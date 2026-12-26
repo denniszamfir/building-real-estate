@@ -1,11 +1,12 @@
 # Temelie
 
-Platformă web în română, doar pentru desktop, care generează case 3D și învață un începător cum se construiește o casă. Cu utilizatorul se vorbește în română.
+Platformă web în română, doar pentru desktop, care generează case 3D și învață un începător cum se construiește o casă. Răspunde în limba în care e scris mesajul utilizatorului. Textele platformei rămân în română. Când menționezi un issue, spune și ce este, nu doar numărul.
 
 Statusul, sarcinile și deciziile sunt în Linear, proiectul Temelie.
 Înainte să începi, citește proiectul, «Context și decizii» și issue-ul.
 Dacă munca nu are issue, creează-l. La început: In Progress.
 La final: comentariu cu ce ai schimbat, apoi In Review. Niciodată Done.
+În descrierea pull request-ului scrie `Ref DEN-12`, cu numărul issue-ului. Nu pune numărul în titlu sau în numele ramurii și nu scrie `Fixes`: Linear ar pune singur Done la merge.
 Dacă Linear nu e disponibil, spune-mi și oprește-te.
 
 ## Comenzi
@@ -27,4 +28,4 @@ Dacă Linear nu e disponibil, spune-mi și oprește-te.
 - Fără documentație lungă.
 
 ## Mai multe conversații în paralel
-Fiecare conversație lucrează pe ramura ei și atinge doar aria ei. Fișierele comune (`types.ts`, `package.json`, `src/ui/kit.tsx`) se schimbă doar dacă e nevoie, în commituri mici.
+Pe `main` se intră doar prin pull request, cu verificările trecute. Fiecare conversație lucrează pe ramura ei și atinge doar aria ei. Fișierele comune (`types.ts`, `package.json`, `src/ui/kit.tsx`) se schimbă doar dacă e nevoie, în commituri mici.
