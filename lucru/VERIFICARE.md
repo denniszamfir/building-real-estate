@@ -1,4 +1,4 @@
-# Verificarea conținutului Temelie
+# Verificarea conținutului Prispa
 
 Proiect: rădăcina repo-ului (platformă în română care învață un începător cum se construiește o casă). Conținut în `src/content/`, contractul în `src/content/types.ts`. Tu NU ai scris textele: citește-le cu ochi critic, ca un inginer care semnează.
 

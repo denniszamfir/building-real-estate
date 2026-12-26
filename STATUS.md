@@ -1,1 +1,1 @@
-Statusul, sarcinile și deciziile sunt în Linear, proiectul [Temelie](https://linear.app/denniszam/project/temelie-3b324ae08207).
+Statusul, sarcinile și deciziile sunt în Linear, proiectul [Prispa](https://linear.app/denniszam/project/prispa-3b324ae08207).
