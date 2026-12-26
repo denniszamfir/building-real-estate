@@ -14,9 +14,9 @@ const m: Module = {
       steps: [
         {
           type: 'estimate',
-          question: 'Cât spațiu liber îți trebuie în spatele unui scaun de la masă, ca să îl tragi și să poată trece cineva?',
-          min: 20, max: 160, step: 5, unit: 'cm', answer: 85, tolerance: 10,
-          why: 'Între 75 și 90 cm e confortabil. La 50-60 cm te poți ridica, dar nu mai trece nimeni prin spate. Măsoară de la marginea mesei, nu de la scaunul împins.',
+          question: 'Cât spațiu liber îți trebuie în spatele unui scaun de la masă, ca să îl tragi și să se poată strecura cineva pe lângă?',
+          min: 20, max: 160, step: 5, unit: 'cm', answer: 90, tolerance: 10,
+          why: 'La 70-80 cm te așezi și te ridici comod. Pe la 90 cm se strecoară cineva prin spate, iar pentru mers lejer vrei cam 110 cm. Măsoară de la marginea mesei, nu de la scaunul împins.',
         },
         {
           type: 'text',
@@ -26,15 +26,15 @@ const m: Module = {
             'Pentru un drum folosit des, ținta e 80-90 cm. Pe un traseu secundar poți coborî la 60 cm. Sub asta mergi pe o parte, ca într-un avion.',
           ],
           figure: { kind: 'bars', title: 'Distanțe libere confortabile', unit: 'cm', best: 'none', rows: [
-            { label: 'Canapea până la măsuța de cafea', value: 45 }, { label: 'Lângă pat', value: 65 }, { label: 'Trecere principală', value: 90 }, { label: 'În fața dulapului', value: 90 }, { label: 'Între două fronturi de bucătărie', value: 110 },
+            { label: 'Canapea până la măsuța de cafea', value: 40 }, { label: 'Lângă pat', value: 70 }, { label: 'Trecere principală', value: 90 }, { label: 'În fața dulapului', value: 90 }, { label: 'Între două fronturi de bucătărie', value: 120 },
           ] },
         },
         {
           type: 'choice',
-          question: 'Măsuța de cafea stă la 45 cm de canapea. De ce nu la 80, ca să ai loc?',
+          question: 'Măsuța de cafea stă la 40 cm de canapea. De ce nu la 80, ca să ai loc?',
           options: [
             { text: 'Ba da, la 80 cm e mai bine pentru curățenie.', correct: false, why: 'Aspiratorul e mulțumit, dar tu te ridici la fiecare înghițitură. Măsuța are sens doar dacă ajungi la ea.' },
-            { text: 'Fiindcă trebuie să ajungi la cană fără să te ridici.', correct: true, why: 'La 40-45 cm ajungi cu mâna și încap și picioarele. Distanța corectă nu e mereu cea mai mare, ci cea potrivită gestului.' },
+            { text: 'Fiindcă trebuie să ajungi la cană fără să te ridici.', correct: true, why: 'La 35-45 cm ajungi cu mâna și încap și picioarele. Distanța corectă nu e mereu cea mai mare, ci cea potrivită gestului.' },
             { text: 'Pentru că așa se potrivește covorul.', correct: false, why: 'Covorul se alege după mobilier. Bun la vedere este ca picioarele din față ale canapelei să stea pe el.' },
           ],
         },
@@ -64,9 +64,9 @@ const m: Module = {
           rows: [
             { label: 'Blat de bucătărie', value: '90 cm', note: 'Proba bună: blatul e cu 10-15 cm sub cotul îndoit. Îl ajustezi după cine gătește.' },
             { label: 'Corpuri suspendate', value: 'de la 140-150 cm de pardoseală', note: 'Adică 50-60 cm peste blat.' },
-            { label: 'Masă', value: 'aproximativ 75 cm', note: 'Cu șezutul la 45 cm.' },
+            { label: 'Masă', value: '72-75 cm', note: 'Cu șezutul la 41-45 cm. Între ele vrei cam 30 cm, ca să încapă genunchii.' },
             { label: 'Lavoar', value: '85-90 cm la marginea de sus' },
-            { label: 'Pendul deasupra mesei', value: '60-75 cm peste blatul mesei', note: 'Luminează farfuriile fără să îți ascundă omul din față.' },
+            { label: 'Pendul deasupra mesei', value: '50-75 cm peste blatul mesei', note: 'Ghidurile diferă. Te așezi la masă și îl cobori până nu îți mai ascunde omul din față.' },
           ],
         },
         {
@@ -74,7 +74,7 @@ const m: Module = {
           question: 'Potrivește problema cu distanța greșită.',
           pairs: [
             { left: 'Nu deschizi dulapul până la capăt', right: 'Sub 60 cm în față' },
-            { left: 'Doi oameni nu gătesc împreună', right: 'Sub 110 cm între fronturi' },
+            { left: 'Doi oameni nu gătesc împreună', right: 'Sub 120 cm între fronturi' },
             { left: 'Te lovești la WC de lavoar', right: 'Sub 60 cm în fața vasului' },
             { left: 'Îți ții cana în mână tot filmul', right: 'Peste 60 cm la măsuță' },
           ],
@@ -86,7 +86,7 @@ const m: Module = {
           question: 'Ce alegi?',
           options: [
             { text: 'Insula de 90 cm, și trecerile cât rămân.', result: 'gresit', outcome: '260 - 60 - 90 = 110 cm de împărțit pe ambele părți ale insulei. Ușa cuptorului și cea a mașinii de spălat vase nu se mai deschid ca lumea.' },
-            { text: 'Mobilă în L și o masă îngustă, de 60 cm, pe roți.', result: 'bun', outcome: 'Rămân cam 140 cm liberi când lucrezi, iar masa o tragi când vin oaspeți. Insula cere în practică o cameră mai lată de 3,3-3,5 m.' },
+            { text: 'Mobilă în L și o masă îngustă, de 60 cm, pe roți.', result: 'bun', outcome: 'Rămân cam 140 cm liberi când lucrezi, iar masa o tragi când vin oaspeți. Insula cere în practică o cameră lată de cel puțin 3,5 m.' },
             { text: 'O peninsulă de 60 cm lipită de perete.', result: 'merge', outcome: 'Poate merge, dacă lași cel puțin 90-100 cm la capăt. Verifică dacă nu închizi drumul spre fereastră sau terasă.' },
           ],
         },
@@ -100,12 +100,13 @@ const m: Module = {
         },
       ],
       remember: [
-        'Trecerea principală 80-90 cm, lângă pat 60-70 cm, măsuța la 40-45 cm.',
+        'Trecerea principală 80-90 cm, lângă pat 60-70 cm, măsuța la 35-45 cm.',
         'În bucătărie, triunghiul dintre frigider, chiuvetă și plită are laturi de 1,2-2,7 m.',
         'Măsori mobila deschisă și folosită, nu închisă și goală.',
       ],
       sources: [
         { title: 'NKBA: Kitchen Planning Guidelines', url: 'https://kb.nkba.org/uploads/2022/05/Kitchen-Planning-Guidelines.pdf' },
+        { title: 'Frida Ramstedt: The Interior Design Handbook', url: 'https://www.penguinrandomhouse.com/books/625470/the-interior-design-handbook-by-frida-ramstedt/9780593139318' },
         { title: 'Kera: dimensiunile mobilei de bucătărie', url: 'https://www.kera.ro/blog/dimensiuni-mobila-bucatarie' },
         { title: 'No Boring Design: distanțe și înălțimi pe camere', url: 'https://noboring.design/blog/distante-si-inaltimi-standard-camera-cu-camera/' },
         { title: 'John Lewis: măsurarea camerei și a mobilei', url: 'https://www.johnlewis.com/buying-guides/measuring-up-for-furniture-guide' },
@@ -157,13 +158,13 @@ const m: Module = {
           type: 'estimate',
           question: 'Ai un living de 25 mp și vrei 150 de lucși. Cam 60% din lumină ajunge unde trebuie. Câți lumeni însumează toate corpurile?',
           min: 1000, max: 15000, step: 250, unit: 'lm', answer: 6250, tolerance: 1000,
-          why: '25 × 150 = 3.750 lumeni pe podea. Împarți la 0,6, fiindcă restul se pierde în abajururi și pereți, și ies 6.250. Îi distribui în 5-8 surse, nu într-una singură.',
+          why: '25 × 150 = 3.750 lumeni pe podea. Împarți la 0,6, fiindcă restul se pierde în abajururi și pereți, și ies 6.250. Îi distribui în 5-7 surse, nu într-una singură.',
         },
         {
           type: 'text',
           title: 'Câtă lumină, unde',
           body: [
-            'Ochiul nu are nevoie de aceeași lumină peste tot. Pe canapea, prea multă obosește. Pe blat, prea puțină te taie la deget. Valorile de mai jos sunt repere uzuale, iar sursele diferă între ele.',
+            'Ochiul nu are nevoie de aceeași lumină peste tot. Pe canapea, prea multă obosește. Pe blat, prea puțină te taie la deget. Valorile de mai jos sunt repere, nu o normă pentru locuințe, iar sursele diferă între ele.',
             'Pereții închiși la culoare înghit lumina. Dacă vrei un living verde închis, prevezi mai multe surse decât la unul alb.',
           ],
           figure: { kind: 'bars', title: 'Lumină recomandată pe suprafață', unit: 'lx', best: 'none', rows: [
@@ -188,7 +189,7 @@ const m: Module = {
             { left: 'Camera tehnică', right: 'CRI 80, ieftin' },
             { left: 'Blatul de bucătărie', right: 'Bandă sub corpuri, CRI 90+' },
           ],
-          why: 'CRI 90+ costă de obicei cu 15-30% mai mult. Îl plătești unde judeci culori: față, haine, mâncare. În debara nu aduce nimic. La oglindă, lumina din lateral evită umbrele de sub ochi.',
+          why: 'CRI 90+ costă de obicei ceva mai mult. Îl plătești unde judeci culori: față, haine, mâncare. În debara nu aduce nimic. La oglindă, lumina din lateral evită umbrele de sub ochi.',
         },
         {
           type: 'scenario',
@@ -213,6 +214,7 @@ const m: Module = {
         'CRI 90+ la oglindă, dressing și blat. În rest, 80 e destul.',
       ],
       sources: [
+        { title: 'Frida Ramstedt: The Interior Design Handbook', url: 'https://www.penguinrandomhouse.com/books/625470/the-interior-design-handbook-by-frida-ramstedt/9780593139318' },
         { title: 'Ledkia: niveluri de iluminare recomandate în locuințe', url: 'https://www.ledkia.com/blog/uk/?p=905' },
         { title: 'Super Bright LEDs: niveluri de lumină rezidențiale', url: 'https://www.superbrightleds.com/blog/residential-recommended-lighting-levels.html' },
         { title: 'Penn State: câtă lumină este necesară', url: 'https://courses.ems.psu.edu/egee102/node/2363' },
@@ -230,7 +232,7 @@ const m: Module = {
           question: 'Ai găsit vopseaua perfectă pe telefon, un bej cald. Ce faci înainte să cumperi 15 litri?',
           options: [
             { text: 'Compari cu alte poze de pe internet cu aceeași nuanță.', correct: false, why: 'Fiecare poză are altă lumină și alt filtru. Ecranul tău adaugă și el culoarea lui.' },
-            { text: 'Vopsești o placă mare și o muți prin cameră, ziua și seara.', correct: true, why: 'Aceeași vopsea pare roz la apus și verzuie lângă o fereastră spre nord. O mostră de minimum 50 × 50 cm îți arată asta pentru câțiva lei.' },
+            { text: 'Vopsești o placă mare, în două straturi, și o muți prin cameră, ziua și seara.', correct: true, why: 'Aceeași vopsea pare roz la apus și verzuie lângă o fereastră spre nord. O mostră de vreo 50 × 50 cm, ținută în picioare lângă perete, îți arată asta pentru câțiva lei.' },
             { text: 'Iei cu un ton mai închis, că pe perete se deschide.', correct: false, why: 'De regulă e invers: pe suprafețe mari culoarea pare mai intensă decât pe cartelă. De aceea contează mostra mare.' },
           ],
         },
@@ -284,7 +286,7 @@ const m: Module = {
           type: 'estimate',
           question: 'Living de 28 mp. Dacă ții regula, cam câte materiale și culori de bază, principale, are camera?',
           min: 1, max: 12, step: 1, unit: 'materiale', answer: 4, tolerance: 1,
-          why: 'De la trei la cinci e suficient: vopseaua, lemnul, textilul mare, un metal, poate o piatră. Peste șapte, ochiul nu mai găsește unde să se oprească.',
+          why: 'De la trei la cinci e suficient: vopseaua, lemnul, textilul mare, un metal, poate o piatră. E o regulă de gust, nu o normă: peste șapte, ochiul nu mai găsește unde să se oprească.',
         },
         {
           type: 'scenario',
@@ -300,7 +302,7 @@ const m: Module = {
           type: 'choice',
           question: 'Camera ta e la nord și primește lumină rece. Ce alb alegi?',
           options: [
-            { text: 'Un alb cu o urmă de galben sau roșu, cald.', correct: true, why: 'Compensează lumina albăstruie. Un alb pur la nord virează spre gri și face camera tristă.' },
+            { text: 'Un alb cald, cu o urmă de roșu sau ocru.', correct: true, why: 'Compensează lumina albăstruie. Un alb pur la nord pare rece, iar unul prea galben poate da în verzui. De aceea îl testezi pe placă.' },
             { text: 'Albul cel mai pur, că reflectă mai mult.', correct: false, why: 'Reflectă mult, dar reflectă o lumină rece. Vei avea o cameră luminoasă și neprietenoasă.' },
             { text: 'Un gri deschis, modern.', correct: false, why: 'La nord, griul pare albastru sau murdar. Păstrează-l pentru camere cu soare.' },
           ],
@@ -318,6 +320,7 @@ const m: Module = {
         'Culoarea curajoasă o pui pe ce se schimbă ieftin și o testezi pe mostră mare.',
       ],
       sources: [
+        { title: 'Frida Ramstedt: The Interior Design Handbook', url: 'https://www.penguinrandomhouse.com/books/625470/the-interior-design-handbook-by-frida-ramstedt/9780593139318' },
         { title: 'Homes & Gardens: regula 60-30-10', url: 'https://www.homesandgardens.com/news/60-30-10-rule-design' },
         { title: 'Bob Vila: regula 60-30-10', url: 'https://bobvila.com/articles/60-30-10-rule' },
         { title: 'MasterClass: ce este japandi', url: 'https://www.masterclass.com/articles/japandi' },
@@ -345,7 +348,7 @@ const m: Module = {
           title: 'Mobila scrie planul electric',
           body: [
             'O priză bună e lângă obiect, nu în spatele lui. Treci prin fiecare cameră și te întrebi: ce bag în priză aici, unde stau, cu ce mână ajung? Lângă noptieră, priza merge la 60-70 cm, altfel dispare după mobilă.',
-            'Orientativ, ghidurile recomandă 4-6 prize în dormitor, 6-8 în living și 8-10 în bucătărie. O priză în plus acum costă puțin. Una adăugată după zugrăvit costă un weekend.',
+            'Ca estimare, pornești de la 6-8 prize în dormitorul dublu, 6-8 în living și 8-10 în bucătărie, cam una dublă la fiecare 1,5 m de blat. Unele ghiduri cer mai multe. O priză în plus acum costă puțin. Una adăugată după zugrăvit costă un weekend.',
           ],
           figure: { kind: 'sequence', steps: [
             { title: 'Plan de mobilă la scară', detail: 'Pat, canapea, TV, birou, blat, aparate.' },
@@ -360,9 +363,9 @@ const m: Module = {
           title: 'Cote de pornire',
           rows: [
             { label: 'Prize generale', value: '30-40 cm de la pardoseala finită' },
-            { label: 'Prize peste blat', value: '10-15 cm deasupra blatului', note: 'Departe de chiuvetă și de plită.' },
-            { label: 'Hotă', value: 'priză la 180-200 cm', note: 'Ascunsă în corp. Distanța până la plită o ia din manual: de obicei 65-75 cm.' },
-            { label: 'WC', value: 'minimum 60 cm liberi în față, 40 cm din ax până la perete' },
+            { label: 'Prize peste blat', value: '15-20 cm deasupra blatului', note: 'Adică la 105-110 cm, pentru un blat de 90 cm. Departe de chiuvetă și de plită.' },
+            { label: 'Hotă', value: 'priză pe la 180-200 cm', note: 'Ascunsă în corp. Distanța până la plită o iei din manual: de obicei 65-75 cm la gaz, mai puțin la inducție.' },
+            { label: 'WC', value: 'minimum 60 cm liberi în față, 40 cm din ax până la perete', note: 'Cu 70-75 cm în față e mai comod.' },
             { label: 'Duș', value: '90 × 90 cm confortabil, 80 × 80 minimum funcțional' },
             { label: 'Protecție', value: 'diferențial de 30 mA la prize și în baie', note: 'În baie există zone cu restricții. Pozițiile le confirmă electricianul autorizat.' },
           ],
@@ -408,10 +411,10 @@ const m: Module = {
           title: 'Bugetul: gros pe ce atingi, subțire pe ce schimbi',
           body: [
             'Împarte lista în două. **Fixe și greu de schimbat**: blat, baterii, feronerie, saltea, pardoseală, prize. Aici cumperi calitate. **Ușor de schimbat**: veioze, perne, măsuțe, tablouri. Acolo începi simplu și înlocuiești în timp.',
-            'Pune întâi banii pentru bucătărie și baie, fiindcă fără ele nu te poți muta. Lasă 10-15% neatinși până la capăt: perdelele, corpurile de iluminat și transportul sunt uitate aproape mereu.',
+            'Pune întâi banii pentru bucătărie și baie, fiindcă fără ele nu te poți muta. Lasă cam 10-15% neatinși până la capăt: perdelele, corpurile de iluminat și transportul sunt uitate aproape mereu.',
           ],
           figure: { kind: 'bars', title: 'Bucătărie la comandă, 2026, mijloc de interval', unit: 'lei/ml', best: 'low', rows: [
-            { label: 'Fronturi PAL (1.700-2.800)', value: 2250 }, { label: 'Fronturi MDF vopsit (2.900-4.500)', value: 3700 }, { label: 'Blat HPL 38 mm (110-210)', value: 160 }, { label: 'Blat cuarț (500-1.500)', value: 1000 }, { label: 'Blat sinterizat (1.300-3.600)', value: 2450 },
+            { label: 'Fronturi PAL (1.500-2.800)', value: 2150 }, { label: 'Fronturi MDF vopsit (3.000-6.000)', value: 4500 }, { label: 'Blat HPL 38 mm (100-300)', value: 200 }, { label: 'Blat cuarț (500-2.300)', value: 1400 }, { label: 'Blat sinterizat (1.300-3.600)', value: 2450 },
           ] },
         },
         {

@@ -79,13 +79,13 @@ export default [
     options: [
       {
         name: 'Laminat HPL 38 mm', materialId: 'blat-hpl', texture: 'clt', scores: [5, 2, 2, 4, 5, 2],
-        pros: ['Circa 110-210 lei/ml', 'Orice tâmplar îl montează', 'Ușor de schimbat'],
+        pros: ['Circa 100-300 lei/ml', 'Orice tâmplar îl montează', 'Ușor de schimbat'],
         cons: ['Apa intră la îmbinări și decupaje', 'Oala fierbinte lasă urmă', 'Nu suportă bine chiuveta sub blat'],
         pickIf: 'Bugetul e strâns sau vrei să schimbi bucătăria peste 10 ani.',
       },
       {
         name: 'Cuarț compozit', materialId: 'blat-cuart-compozit', texture: 'stone', scores: [3, 3, 5, 4, 3, 4],
-        pros: ['Aproape fără absorbție de lichide', 'Chiuvetă sub blat', 'Circa 500-1.500 lei/ml'],
+        pros: ['Aproape fără absorbție de lichide', 'Chiuvetă sub blat', 'Circa 500-2.300 lei/ml'],
         cons: ['Rășina se teme de șoc termic', 'Nu merge afară', 'Greu și tăiat doar umed, în atelier'],
         pickIf: 'Gătești zilnic și ai obiceiul de a folosi suport pentru oale.',
       },
