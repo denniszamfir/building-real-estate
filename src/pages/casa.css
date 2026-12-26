@@ -24,7 +24,8 @@
 .casa__views .pill { padding: 0 15px; } .casa__extra { width: 330px; padding: 8px 20px 4px; border-radius: 24px; }
 .casa__time { position: absolute; left: 28px; right: 28px; bottom: 24px; height: calc(var(--dock) - 40px); border-radius: 32px; display: grid; grid-template-columns: 330px 1fr; gap: 34px; padding: 22px 28px 14px; }
 .casa__phase h2 { font-size: 27px; font-weight: 300; letter-spacing: -.025em; margin-bottom: 8px; } .casa__phase p { color: var(--ink-2); line-height: 1.45; }
-.casa__track { display: flex; flex-direction: column; justify-content: space-between; } .casa__trackhead { display: flex; align-items: center; gap: 8px; } .casa__trackhead .btn { min-height: 42px; padding: 0 18px; font-size: 15px; } .casa__week { margin-left: auto; }
+.casa__track { display: flex; flex-direction: column; justify-content: space-between; } .casa__trackhead { display: flex; align-items: center; gap: 8px; } .casa__trackhead .btn { min-height: 42px; padding: 0 18px; font-size: 15px; } .casa__week { margin-left: auto; white-space: nowrap; }
+.casa__learn { display: flex; } .casa__learn .btn { max-width: 100%; } .casa__learn .btn > span { overflow: hidden; text-overflow: ellipsis; }
 .casa__ruler { display: flex; } .casa__ruler li { flex: 1 1 0; }
 .casa__ruler button { display: block; width: 100%; padding: 0; font-size: 13.5px; color: var(--mute); border-radius: 10px; } .casa__ruler button:hover { color: var(--ink); }
 .casa__ruler button::before { content: ''; display: block; height: 26px; transition: background-color .3s;
@@ -38,10 +39,14 @@
 .casa__cost .big__unit { font-size: 14.5px; margin-left: .4em; } .casa__cost .num { white-space: nowrap; }
 @media (max-width: 1400px) { .casa__time { grid-template-columns: 250px 1fr; gap: 24px; padding-inline: 24px; } .casa__ruler button { font-size: 12.5px; letter-spacing: -.01em; } }
 @media (max-height: 940px) { .casa__heat { padding: 14px 20px; } .casa__heat .big { margin: 6px 0 8px; } .casa__heat p { margin-top: 8px; } .casa__cost { flex: none; } }
+@media (max-height: 899px) {
+  .casa__right { top: 76px; gap: 8px; } .casa__area { padding: 0; } .casa__area .big { font-size: 46px; }
+  .casa__heat { padding: 12px 18px; font-size: 13.5px; } .casa__heat h2, .casa__cost h2 { font-size: 15.5px; } .casa__heat .big { font-size: 32px; margin: 4px 0 6px; } .casa__heat li { height: 17px; font-size: 13px; } .casa__heat p { margin-top: 6px; line-height: 1.35; }
+  .casa__cost { padding: 11px 18px; } .casa__cost .big { margin-top: 4px; font-size: 27px; } .casa__cost p { line-height: 1.4; } .casa__bar { margin: 6px 0; height: 14px; }
+}
 @media (max-height: 840px) {
   .casa { --dock: 188px; } .casa__title h1 { font-size: 38px; } .casa__left { gap: 12px; } .casa__gen { margin-top: 10px; }
-  .casa__right { top: 76px; gap: 10px; } .casa__area { padding: 0; } .casa__area .big { font-size: 54px; }
-  .casa__heat { padding: 14px 18px; font-size: 13.5px; } .casa__heat .big { font-size: 42px; margin: 8px 0; } .casa__heat li { height: 19px; font-size: 13px; } .casa__heat p { margin-top: 7px; line-height: 1.4; }
-  .casa__cost { padding: 13px 18px; } .casa__cost .big { margin-top: 5px; } .casa__bar { margin: 8px 0 7px; }
   .casa__time { padding-top: 16px; padding-bottom: 8px; } .casa__phase h2 { font-size: 24px; margin-bottom: 4px; } .casa__fields { gap: 10px; }
 }
+/* pe ferestre foarte scunde rămâne fraza care explică cifra, nu lista */
+@media (max-height: 700px) { .casa__heat ul { display: none; } }

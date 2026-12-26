@@ -30,21 +30,21 @@ export default function Casa({ onDark }: { onDark: (d: boolean) => void }) {
   const { params: p, set, generate, back, past, done, at: saved } = useStore()
   const phases = useMemo(() => phasesFor(p), [p.wall, p.ventilation]), last = phases.length - 1
   const intro = useRef(!reduced() && !sessionStorage.getItem('intro')).current
-  const [step, setStep] = useState(intro ? 0 : last), [playing, setPlaying] = useState(intro), [explain, setExplain] = useState(false)
+  const [step, setStep] = useState(intro ? 0 : last), [playing, setPlaying] = useState(intro), [explain, setExplain] = useState(false), [hold, setHold] = useState(false)
   const [mode, setMode] = useState<Mode>('exterior'), [cutAt, setCut] = useState(0.5), [level, setLevel] = useState(0), [tab, setTab] = useState<(typeof TABS)[number]>('Formă')
   const at = Math.min(step, last), phase = phases[at], lv = Math.min(level, p.floors - 1), dark = mode === 'raze'
   const plan = useMemo(() => makePlan(p), [p]), e = useMemo(() => estimate(p, plan), [p, plan])
 
   useEffect(() => { onDark(dark) }, [dark, onDark])
   useEffect(() => {
-    if (!playing) return
+    if (!playing || hold) return
     if (at >= last) { const t = setTimeout(() => { setPlaying(false); setMode('exterior'); setExplain(false); try { sessionStorage.setItem('intro', '1') } catch { /* fără stocare */ } }, explain ? 2200 : 500); return () => clearTimeout(t) }
     // intro-ul trece repede peste etape; „Construiește” se oprește la fiecare
     const t = setTimeout(() => { const n = at + 1; setStep(n); if (explain) setMode(viewFor(phases[n].layer)) }, explain ? 3400 : 430)
     return () => clearTimeout(t)
-  }, [playing, at, last, explain, phases])
+  }, [playing, hold, at, last, explain, phases])
   const pick = (i: number) => { setPlaying(false); setExplain(true); setStep(i); setMode(viewFor(phases[i].layer)) }
-  const play = () => { if (playing) return setPlaying(false); setExplain(true); if (at >= last) { setStep(0); setMode('exterior') } setPlaying(true) }
+  const play = () => { setHold(false); if (playing) return setPlaying(false); setExplain(true); if (at >= last) { setStep(0); setMode('exterior') } setPlaying(true) }
 
   const sys = energie.sisteme.find(s => SYSTEM_ID[p.heating].test(s.id) && !/sol/.test(s.id))
   const perKwh = sys ? sys.leiPeKwhIntrat / (p.heating === 'pompa' && !p.floorHeating ? sys.randament * 0.82 : sys.randament) : 0
@@ -53,6 +53,9 @@ export default function Casa({ onDark }: { onDark: (d: boolean) => void }) {
   const module = MODULES.find(m => m.id === phase.module), weeks = phases.slice(0, at + 1).reduce((s, f) => s + f.weeks, 0)
   // până termină prima lecție, omul află aici ce e Prispa și de unde începe
   const start = Object.keys(done).length ? null : LESSONS.find(l => saved[l.id]) ?? LESSONS[0]
+  const todo = LESSONS.find(l => saved[l.id] && !done[l.id]) ?? LESSONS.find(l => !done[l.id])
+  // ce lecție deschide legătura de lângă „Construiește”: etapa arătată sau, când șantierul stă, următoarea lecție
+  const learn = explain && module ? { to: module.lessons[0] ? href('lectie', module.lessons[0].id) : href('lectii'), text: `Învață: ${module.title.toLowerCase()}` } : start ? null : todo ? { to: href('lectie', todo.id), text: `Următoarea lecție: ${todo.title}` } : { to: href('lectii'), text: 'Toate lecțiile' }
   const [lo, hi] = LIMITS.width(p.floors), [pl, ph] = LIMITS.pitch(p.roof)
 
   return (
@@ -144,7 +147,8 @@ export default function Casa({ onDark }: { onDark: (d: boolean) => void }) {
         <div className="casa__track">
           <div className="casa__trackhead">
             <Button kind={playing && explain ? 'line' : start ? 'soft' : 'sun'} onClick={play}>{playing && explain ? <Pause size={17} weight="fill" /> : <Play size={17} weight="fill" />}{playing && explain ? 'Oprește' : 'Construiește'}</Button>
-            {explain && module && <LinkButton kind="line" href={module.lessons[0] ? href('lectie', module.lessons[0].id) : href('lectii')}><BookOpen size={18} />Învață: {module.title.toLowerCase()}</LinkButton>}
+            {/* cât timp mouse-ul sau tastatura e pe legătură, șantierul așteaptă: altfel lecția s-ar schimba sub deget */}
+            {learn && <span className="casa__learn" onPointerEnter={() => setHold(true)} onPointerLeave={e => setHold(!!e.currentTarget.querySelector(':focus-visible'))} onFocus={() => setHold(true)} onBlur={e => setHold(e.currentTarget.matches(':hover'))}><LinkButton kind="line" href={learn.to}><BookOpen size={18} /><span>{learn.text}</span></LinkButton></span>}
             <span className="small mute num casa__week">Săptămâna {weeks} din {phases.reduce((s, f) => s + f.weeks, 0)}</span>
           </div>
           <ol className="casa__ruler">{phases.map((f, i) => <li key={f.layer} className={i < at ? 'is-past' : i === at ? 'is-now' : ''}><button onClick={() => pick(i)} aria-current={i === at ? 'step' : undefined}><span>{f.name}</span></button></li>)}</ol>
