@@ -28,4 +28,4 @@ Dacă Linear nu e disponibil, spune-mi și oprește-te.
 - Fără documentație lungă.
 
 ## Mai multe conversații în paralel
-`main` e protejat: se intră doar prin pull request, cu verificările trecute. Fiecare conversație lucrează pe ramura ei și atinge doar aria ei. Fișierele comune (`types.ts`, `package.json`, `src/ui/kit.tsx`) se schimbă doar dacă e nevoie, în commituri mici.
+Pe `main` se intră doar prin pull request, cu verificările trecute. Fiecare conversație lucrează pe ramura ei și atinge doar aria ei. Fișierele comune (`types.ts`, `package.json`, `src/ui/kit.tsx`) se schimbă doar dacă e nevoie, în commituri mici.
