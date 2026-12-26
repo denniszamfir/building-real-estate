@@ -92,7 +92,10 @@ const m: Module = {
           type: 'house',
           title: 'Unde stă casa pe lot',
           layer: 'teren',
-          body: ['Uită-te la relația dintre casă, teren și fundație. Pe un teren în pantă, diferența de nivel se plătește în beton, ziduri de sprijin și pământ cărat. La două loturi asemănătoare, cel aproape plat, cu front lat la stradă, e de obicei cel mai ieftin de construit.'],
+          body: [
+            'Casa nu e încă aici. Sforile întinse între țăruși arată unde vin zidurile, iar pe marginea tăiată se văd straturile de pământ de sub iarbă.',
+            'Lotul din imagine e plat. Pe unul în pantă, diferența de nivel se plătește în beton, ziduri de sprijin și pământ cărat. La două loturi asemănătoare, cel aproape plat, cu front lat la stradă, e de obicei cel mai ieftin de construit.',
+          ],
         },
         {
           type: 'match',

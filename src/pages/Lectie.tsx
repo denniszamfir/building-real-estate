@@ -30,7 +30,7 @@ export default function Lectie({ id }: { id: string }) {
       <span className="small num lesson__count">{end ? 'Gata' : `${i + 1} din ${n}`}</span>
       <button className="icon" aria-label="Pasul anterior" title="Pasul anterior" disabled={!i} onClick={() => setI(i - 1)}><ArrowLeft size={19} /></button>
     </header>
-    <main ref={main} className={`lesson__body ${house || end ? 'lesson__body--scene' : ''} ${i ? '' : 'lesson__body--first'}`}>
+    <main ref={main} className={`lesson__body ${house || end ? 'lesson__body--scene' : ''} ${end ? 'lesson__body--end' : ''} ${i ? '' : 'lesson__body--first'}`}>
       {!i && step && <div className="lesson__goal"><Target size={22} weight="fill" /><p>{lesson.goal}</p>{isExercise(step) && <p className="small mute">Nu trebuie să știi încă. Ghicește, apoi vezi de ce.</p>}</div>}
       {step && isExercise(step)
         ? <Exercise key={i} first={!i} step={step as ExerciseStep} onNext={next} nextLabel={i + 1 >= n ? 'Termină lecția' : 'Continuă'} onResult={ok => { setScore(s => (i in s ? s : { ...s, [i]: ok })); answer(`${id}#${i}`, ok) }} />
@@ -61,10 +61,13 @@ function End({ lesson, score, total, params }: { lesson: NonNullable<ReturnType<
   return <>
     <div className="lesson__scene"><HouseScene params={params} upTo={st.phase.layer} view="exterior" pins={false} zoom={0.82} inset={{ left: 700, right: 20, top: 80, bottom: 80 }} /></div>
     <section className="lesson__end">
-      <h1>{!all.length || good === all.length ? 'Ai terminat lecția' : `${good} din ${all.length} din prima`}</h1>
-      {good < all.length && <p>Exercițiile greșite revin mâine la Recapitulare, când le-ai uitat pe jumătate. Atunci se fixează.</p>}
+      <h1>Ai terminat lecția</h1>
+      {!!all.length && <p>Ai răspuns bine din prima la {good} din {all.length} exerciții.{good < all.length && ' Cele greșite revin mâine la Recapitulare, când le-ai uitat pe jumătate. Atunci se fixează.'}</p>}
       <div className="card"><h2><BookmarkSimple size={20} weight="fill" />De ținut minte</h2><ul>{lesson.remember.map(r => <li key={r}><Rich text={r} /></li>)}</ul></div>
-      <p className="small">{st.left ? <>Casa ta e la etapa „{st.phase.name}”. Mai {st.left === 1 ? 'e o lecție' : `sunt ${st.left} lecții`} până la „{st.next.name}”.</> : 'Casa ta e gata, până la ultimul fotoliu.'}</p>
+      <div className="lesson__grow">
+        <p><b>{total} din {LESSONS.length} lecții făcute.</b> {!st.left ? 'Casa ta e gata, până la ultimul fotoliu.' : st.made ? `Mai ${st.left === 1 ? 'e o lecție' : `sunt ${st.left} lecții`} până când casa ta trece la etapa „${st.next.name}”.` : `Casa ta a ajuns la etapa „${st.phase.name}”.`}</p>
+        {!!st.left && <><span role="img" aria-label={`${st.made} din ${st.need} lecții până la etapa ${st.next.name}`}>{Array.from({ length: st.need }, (_, k) => <i key={k} className={k < st.made ? 'is-on' : ''} />)}</span><p className="small mute">Casa crește cu o etapă la fiecare 4-5 lecții, oricare ar fi capitolul.</p></>}
+      </div>
       <div className="lesson__acts">{after && <Button onClick={() => go('lectie', after.id)}>Următoarea: {after.title}</Button>}<LinkButton kind={after ? 'soft' : 'solid'} href={href('lectii')}>Toate lecțiile</LinkButton></div>
       <details className="small"><summary>Surse ({lesson.sources.length})</summary><ul>{lesson.sources.map(s => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.title}</a></li>)}</ul></details>
     </section>
