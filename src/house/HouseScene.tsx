@@ -8,6 +8,7 @@ import type { HouseParams } from '../engine/params.ts'
 import { phasesFor } from '../engine/phases.ts'
 import { STOREY } from '../engine/plan.ts'
 import { buildHouse, GROUND, type Built, type Part, type Pin } from './build.ts'
+import { FOV, frame } from './frame.ts'
 import { cut, ghost, glow, solid } from './materials.ts'
 import './house.css'
 
@@ -25,6 +26,8 @@ export interface SceneProps {
   pins?: boolean
   /** pixeli ocupați de panouri, ca să rămână casa în centrul zonei libere */
   inset?: { left?: number; right?: number; bottom?: number; top?: number }
+  /** încadrează și punctele cu etichetele lor, nu doar casa */
+  fitPins?: boolean
   interactive?: boolean
   zoom?: number
 }
@@ -78,22 +81,15 @@ const LayerGroup = memo(function LayerGroup({ layer, parts, params, on, xray, li
   )
 })
 
-function Rig({ built, view, level, inset, zoom }: { built: Built; view: View; level: number; inset: NonNullable<SceneProps['inset']>; zoom: number }) {
+function Rig({ built, view, level, inset, zoom, fit }: { built: Built; view: View; level: number; inset: NonNullable<SceneProps['inset']>; zoom: number; fit?: Pin[] }) {
   const ref = useRef<CameraControls>(null), size = useThree(s => s.size), camera = useThree(s => s.camera) as THREE.PerspectiveCamera, first = useRef(true)
-  const l = inset.left ?? 0, r = inset.right ?? 0, b = inset.bottom ?? 0, t = inset.top ?? 0
-  useLayoutEffect(() => {
-    // mută centrul optic în mijlocul zonei libere dintre panouri
-    camera.setViewOffset(size.width, size.height, (r - l) / 2, (b - t) / 2, size.width, size.height); camera.updateProjectionMatrix()
-  }, [camera, size.width, size.height, l, r, b, t])
+  const { left, right, top, bottom } = inset, { width, height } = size
+  const { eye: [x, y, z], ty, shift: [sx, sy] } = useMemo(() => frame({ built, view, level, size: { width, height }, inset: { left, right, top, bottom }, zoom, fit }), [built, view, level, width, height, left, right, top, bottom, zoom, fit])
+  useLayoutEffect(() => { camera.setViewOffset(width, height, sx, sy, width, height); camera.updateProjectionMatrix() }, [camera, width, height, sx, sy])
   useEffect(() => {
     const c = ref.current; if (!c) return
-    const free = Math.max(0.35, (size.width - l - r) / Math.max(1, size.height - b - t)), tall = Math.max(1, size.height / Math.max(200, size.height - b - t))
-    const span = Math.max(built.outer.x * 2 + 7, (built.outer.z * 2 + 7) * 1.05), dist = Math.max((span * 2.15) / free, (built.topY + 9) * 2.35) * tall * 0.92 / zoom
-    const dir = view === 'interior' ? new THREE.Vector3(0.32, 1.35, 0.95) : view === 'sectiune' ? new THREE.Vector3(0.36, 0.3, 1) : new THREE.Vector3(0.82, 0.5, 1)
-    dir.normalize().multiplyScalar(view === 'interior' ? dist * 0.8 : view === 'sectiune' ? dist * 0.92 : dist)
-    const ty = view === 'interior' ? level * STOREY : built.topY * 0.36
-    c.setLookAt(dir.x, ty + dir.y, dir.z, 0, ty, 0, !first.current); first.current = false
-  }, [built.topY, built.outer.x, built.outer.z, view, level, size.width, size.height, l, r, b, t, zoom])
+    c.setLookAt(x, y, z, 0, ty, 0, !first.current); first.current = false
+  }, [x, y, z, ty, view, level, width, height, sx, sy])
   return <CameraControls ref={ref} makeDefault minDistance={8} maxDistance={90} maxPolarAngle={Math.PI * 0.56} smoothTime={0.45} draggingSmoothTime={0.12} mouseButtons={{ left: 1, middle: 2, right: 2, wheel: 8 }} />
 }
 
@@ -103,12 +99,15 @@ function PinTracker({ pins, box, right }: { pins: Pin[]; right: number; box: Ref
   useEffect(() => { invalidate() }, [pins, invalidate])
   useFrame(({ camera, size }) => {
     const els = box.current?.children; if (!els) return
-    pins.forEach((p, i) => {
-      const el = els[i] as HTMLElement | undefined; if (!el) return
-      v.set(...p.at).project(camera)
-      const x = ((v.x + 1) / 2) * size.width
-      el.classList.toggle('pin--left', x > size.width - right - 265)
-      el.style.transform = `translate(${x}px, ${((1 - v.y) / 2) * size.height}px)`; el.style.visibility = 'visible'
+    const put: { x: number; y: number; w: number }[] = []
+    pins.map((p, i) => { v.set(...p.at).project(camera); return { el: els[i] as HTMLElement | undefined, x: ((v.x + 1) / 2) * size.width, y: ((1 - v.y) / 2) * size.height } }).sort((a, b) => b.y - a.y).forEach(({ el, x, y }) => {
+      if (!el) return
+      const left = x > size.width - right - 265, w = (el.lastElementChild as HTMLElement).offsetWidth, x0 = left ? x - w : x
+      // două etichete nu se acoperă: cea mai de sus se ridică
+      let lift = 0; while (put.some(o => x0 < o.x + o.w && x0 + w > o.x && Math.abs(y - lift - o.y) < 44)) lift += 4
+      put.push({ x: x0, y: y - lift, w })
+      el.classList.toggle('pin--left', left); el.style.setProperty('--lift', `${lift}px`)
+      el.style.transform = `translate(${x}px, ${y}px)`; el.style.visibility = 'visible'
     })
   })
   return null
@@ -130,7 +129,7 @@ function World(props: SceneProps & { built: Built; shown: Pin[]; box: RefObject<
   const visible = (l: HouseLayer) => (l as string) === 'capac' ? at === 0 : (l as string) === 'trasare' ? at < 2 : SYSTEMS.includes(l) ? order.indexOf(l) <= at && order.includes(l) && (xray || view !== 'exterior' || ['incalzire', 'sanitare'].includes(l)) : order.indexOf(l) <= at
   const sun = built.outer.x + 8
   return <>
-    <Rig built={built} view={view} level={level} inset={inset} zoom={zoom} />
+    <Rig built={built} view={view} level={level} inset={inset} zoom={zoom} fit={props.fitPins ? shown : undefined} />
     <ambientLight intensity={0.12} />
     <directionalLight position={[-sun * 0.75, 17, sun]} intensity={1.75} color="#fff1dd" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.03} shadow-radius={5}>
       <orthographicCamera attach="shadow-camera" args={[-17, 17, 17, -17, 1, 60]} />
@@ -157,7 +156,7 @@ export default function HouseScene(props: SceneProps) {
   const shown = useMemo(() => (pins && focus ? built.pins.filter(p => p.layer === focus && (view !== 'sectiune' || p.at[2] <= zCut) && (view !== 'interior' || p.at[1] <= yCut)) : []), [built, pins, focus, view, view === 'sectiune' && zCut, yCut])
   useEffect(() => setOpen(null), [focus])
   return <>
-    <Canvas className="scene" shadows="soft" frameloop="demand" dpr={[1, 2]} camera={{ fov: 26, near: 0.5, far: 200, position: [20, 14, 26] }} gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05, preserveDrawingBuffer: false }} style={{ pointerEvents: props.interactive === false ? 'none' : 'auto' }}>
+    <Canvas className="scene" shadows="soft" frameloop="demand" dpr={[1, 2]} camera={{ fov: FOV, near: 0.5, far: 200, position: [20, 14, 26] }} gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05, preserveDrawingBuffer: false }} style={{ pointerEvents: props.interactive === false ? 'none' : 'auto' }}>
       <World {...props} built={built} shown={shown} box={box} />
     </Canvas>
     <div className="pins" ref={box}>{shown.map(p => <div key={p.layer + p.title} className="pin" data-open={open === p.title}>

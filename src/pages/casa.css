@@ -2,6 +2,7 @@
 .casa__scene, .casa__scene .scene { position: absolute; inset: 0; } .casa__scene { z-index: 0; } .casa__scene ~ * { z-index: 1; }
 .casa h2 { font-size: var(--t-m); font-weight: 500; letter-spacing: -.01em; }
 .casa__left { position: absolute; left: 28px; top: 88px; bottom: var(--dock); width: 320px; display: flex; flex-direction: column; gap: 18px; pointer-events: none; } .casa__left > * { pointer-events: auto; }
+.casa__start { position: absolute; left: 360px; right: 328px; top: 88px; display: flex; align-items: center; justify-content: center; gap: 20px; } .casa__start .btn { flex: none; } .casa__start p { max-width: 350px; font-size: 20px; line-height: 1.35; text-wrap: balance; }
 .casa__title h1 { font-size: 46px; font-weight: 250; letter-spacing: -.04em; } .casa__title p { margin-top: 5px; color: var(--ink-2); }
 .casa__gen { display: flex; gap: 8px; margin-top: 14px; }
 .casa__config { padding: 8px; overflow: hidden auto; scrollbar-width: none; min-height: 0; border-radius: 28px; }
