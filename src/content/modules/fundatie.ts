@@ -67,7 +67,7 @@ const m: Module = {
           title: 'Repere pentru România',
           rows: [
             { label: 'Harta de îngheț', value: 'STAS 6054/77', note: 'Standard din 1977, încă reperul folosit pentru adâncimile maxime de îngheț.' },
-            { label: 'Ordin de mărime', value: 'circa 70-110 cm', note: 'Mai puțin spre litoral, mai mult în depresiunile reci de munte.' },
+            { label: 'Ordin de mărime', value: 'circa 70-110 cm', note: 'Mai puțin în vest, în sud și pe litoral, mai mult în Moldova și spre munte. În pământ fin sau cu apă aproape, talpa coboară cu încă 10-20 cm.' },
             { label: 'Exemplu real', value: '80-90 cm', note: 'Valoare dintr-un studiu geotehnic pentru o comună din Sălaj.' },
             { label: 'Cine decide cota', value: 'geotehnicianul și inginerul de structură', note: 'Uneori terenul bun e mai jos decât limita de îngheț.' },
           ],
@@ -120,6 +120,7 @@ const m: Module = {
       ],
       sources: [
         { title: 'Studiu despre adâncimea de îngheț și umflarea la îngheț în România (Applied Sciences, 2024)', url: 'https://mdpi.com/2076-3417/14/7/3086' },
+        { title: 'Metodic: adâncimea de îngheț și rezerva sub ea, după NP 112-2014', url: 'https://metodic.ro/calculatoare/adancime-inghet' },
         { title: 'Assessment of Frost Depth in Romania (E3S Web of Conferences, 2025)', url: 'https://www.e3s-conferences.org/10.1051/e3sconf/202560805006' },
         { title: 'Studiu geotehnic, comuna Cristolț (exemplu cu STAS 6054/77)', url: 'https://comunacristolt.ro/download/3Oeh26GYrdT1Pt8xWCR23GNBYJgwvw7CW3V41auy.pdf' },
         { title: 'Ce află proprietarul din studiul geotehnic', url: 'https://spotmedia.ro/stiri/casa-si-gradina/ce-afla-proprietarul-din-studiul-geotehnic-si-ce-nu-poate-spune-documentul-de-unul-singur' },
@@ -216,7 +217,7 @@ const m: Module = {
           type: 'facts',
           title: 'Bani și cantități, orientativ',
           rows: [
-            { label: 'Radier complet', value: 'circa 400-600 lei/mp', note: 'O singură estimare de presă, din 2025. Cu săpătură, izolație, regia firmei și TVA poate trece de 1.000 lei/mp. Cere ofertă actuală.' },
+            { label: 'Radier complet', value: 'estimare, 400-600 lei/mp', note: 'O singură sursă de presă, din 2025. Cu săpătură, izolație, regia firmei și TVA poate trece de 1.000 lei/mp. Cere ofertă actuală.' },
             { label: 'Autobetonieră', value: 'cam 6-9 mc pe cursă' },
             { label: 'Rezervă de beton', value: '5-10% peste calcul', note: 'Șanțurile nu sunt niciodată perfect drepte.' },
             { label: 'Surpriză frecventă', value: 'apa în săpătură', note: 'Pompele, drenajul și betonul special pot ridica mult costul.' },

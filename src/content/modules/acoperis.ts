@@ -330,7 +330,7 @@ const m: Module = {
           type: 'facts',
           title: 'Prețuri orientative 2026',
           rows: [
-            { label: 'Țiglă metalică montată', value: 'circa 170-250 lei/mp', note: 'Estimare de presă pentru sistem.' },
+            { label: 'Țiglă metalică montată', value: 'circa 170-250 lei/mp', note: 'Estimare de presă, material și manoperă, fără șarpantă.' },
             { label: 'Țiglă ceramică montată', value: 'circa 150-300 lei/mp', note: 'Depinde de model și de forma acoperișului.' },
             { label: 'Tablă fălțuită, material', value: 'de la circa 85 lei/mp', note: 'Doar foile, în magazin.' },
             { label: 'Șindrilă, material', value: 'circa 30-34 lei/mp', note: 'Fără plăcile suport și stratul de sub ea, care costă mai mult decât șindrila.' },
@@ -406,7 +406,7 @@ const m: Module = {
           title: 'Coșul de fum: apă și foc',
           body: [
             'Tabla din jurul coșului urcă pe zidărie, iar marginea ei intră într-un șliț sau sub un profil etanșat. Doar siliconul pe cărămidă ține puțin: se desprinde după câteva ierni. În spatele coșului, spre coamă, apa și zăpada trebuie deviate.',
-            'Lemnul șarpantei păstrează distanța cerută în fișa coșului. La un sistem ceramic, de exemplu, **minimum 5 cm**, umpluți cu vată bazaltică. Coșul depășește coama cu **cel puțin 40 cm** când e lângă ea, ca să tragă bine. Sistemul îl verifică un specialist, înainte de primul foc.',
+            'Lemnul șarpantei păstrează distanța cerută în fișa coșului. La un sistem ceramic, de exemplu, **minimum 5 cm**, umpluți cu vată bazaltică. La mai puțin de 1,50 m de coamă, coșul o depășește cu **cel puțin 50 cm**, iar la o învelitoare care arde, cu 1 m. Mai departe, urcă cel puțin 1 m peste învelitoare. Sistemul îl verifică un specialist, înainte de primul foc.',
           ],
           figure: {
             kind: 'sequence',
@@ -484,7 +484,8 @@ const m: Module = {
       sources: [
         { title: 'Ghid de montaj sistem pluvial Bilka', url: 'https://www.bilka.ro/bilka/documentatie_files/Ghid_montaj_sistem_pluvial.pdf' },
         { title: 'Ghid de instalare pentru sistemul de coș de fum (Wienerberger)', url: 'https://www.wienerberger.ro/content/dam/wienerberger/romania/marketing/documents-magazines/documente-tondach-2024/accesorii-neceramice/Ghid%20de%20instalare%20sistem%20complet%20cos%20de%20fum.pdf' },
-        { title: 'Ce înălțime trebuie să aibă un coș de fum (Hornbach)', url: 'https://www.hornbach.ro/proiecte/ce-inaltime-trebuie-sa-aiba-un-cos-de-fum-din-caramida-sau-inox/' },
+        { title: 'Ordinul 170/2023, normativul I 13-2015, pct. 7.139: înălțimea coșului (Lege5)', url: 'https://lege5.ro/Gratuit/geztgnbqhayto/ordinul-nr-170-2023-pentru-modificarea-si-completarea-reglementarii-tehnice-normativ-pentru-proiectarea-executarea-si-exploatarea-instalatiilor-de-incalzire-centrala-revizuire-si-comasare-normativele-' },
+        { title: 'Normativul P118/1-2025, Portal legislativ', url: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/295705' },
         { title: 'Motive pentru scurgerile din acoperiș', url: 'https://www.puterea.ro/?p=207337' },
         { title: 'De ce se umezesc pereții casei', url: 'https://www.bzi.ro/de-ce-se-umezesc-peretii-casei-5122606' },
       ],

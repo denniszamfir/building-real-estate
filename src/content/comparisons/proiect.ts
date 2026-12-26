@@ -31,7 +31,7 @@ export default [
     options: [
       {
         name: 'Proiect tip adaptat', texture: 'wood', scores: [4, 2, 2, 5, 2],
-        pros: ['Vezi casa înainte să plătești', 'Planșe disponibile repede', 'Cost inițial mic, adesea 500-2.000 euro la catalog'],
+        pros: ['Vezi casa înainte să plătești', 'Planșe disponibile repede', 'Cost inițial mic: estimare, 400-2.000 euro la catalog, fără adaptare'],
         cons: ['Fundația și structura trebuie recalculate pentru terenul tău', 'Oglindirea sau mutarea ferestrelor costă', 'Poate să nu respecte POT, retragerile sau înălțimea locală'],
         pickIf: 'Terenul e plat și lat, îți place planul aproape fără schimbări și ai un arhitect local care îl adaptează și semnează.',
       },

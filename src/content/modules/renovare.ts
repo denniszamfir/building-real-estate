@@ -235,7 +235,7 @@ const m: Module = {
           'Pentru același apartament găsești 1.000 lei/mp și găsești 3.500 lei/mp. De multe ori ambele sunt corecte: prima include finisaje și câteva instalații, a doua include tot, cu firmă, TVA și materiale mai bune.',
           'De aceea nu compara totalul. Compară **lista de lucrări**: aceleași cantități, aceleași materiale, aceleași incluziuni. Tu scrii lista, ofertanții pun prețurile.',
         ], figure: { kind: 'bars', title: 'Repere publicate pentru două camere, 2026', unit: 'lei/mp', best: 'none', rows: [
-          { label: 'Calcul pentru 52 mp, lucrări ample', value: 1080 }, { label: 'Renovare completă, minim', value: 2400 }, { label: 'Renovare completă, maxim', value: 3400 }, { label: 'Premium', value: 4500 },
+          { label: 'Calcul pentru 52 mp, lucrări ample', value: 1080 }, { label: 'Renovare completă, minim', value: 2400 }, { label: 'Renovare completă, maxim', value: 3400 }, { label: 'Finisaje premium, maxim', value: 4500 },
         ] } },
         { type: 'choice', question: 'Primești trei oferte: 98.000, 104.000 și 61.000 de lei. Cum o citești pe ultima?', options: [
           { text: 'Celelalte două firme au adaos prea mare', correct: false, why: 'Când două oferte independente sunt apropiate, probabil ele descriu piața. Diferența de 40% vine de undeva.' },
@@ -252,8 +252,8 @@ const m: Module = {
         { type: 'text', title: 'Ce faci singur și ce nu', body: [
           'Economia adevărată e la lucrările cu multă manoperă și risc mic: demontat obiecte și finisaje, șlefuit, zugrăvit, laminat sau SPC, plinte, montat mobilier. Codul din 2026 îți lasă în regie proprie întreținerea și reparațiile curente, restul cere firmă. La demontări porți mască și ochelari și afli întâi ce e în perete.',
           'Lași la profesioniști structura, tabloul și circuitele (electrician autorizat ANRE), gazul (doar firmă autorizată), hidroizolația dacă nu ai experiență, acoperișul și azbestul. Aici o greșeală nu arată urât, ci rănește sau inundă.',
-        ], figure: { kind: 'bars', title: 'Manoperă orientativă pe care o poți economisi', unit: 'lei/mp', best: 'none', rows: [
-          { label: 'Laminat', value: 30 }, { label: 'Glet, două straturi', value: 25 }, { label: 'Parchet stratificat flotant', value: 50 }, { label: 'Gresie standard', value: 100 },
+        ], figure: { kind: 'bars', title: 'Manoperă orientativă pe care o poți economisi, mijloc de interval', unit: 'lei/mp', best: 'none', rows: [
+          { label: 'Laminat', value: 40 }, { label: 'Glet, două straturi', value: 30 }, { label: 'Parchet stratificat flotant', value: 50 }, { label: 'Gresie standard', value: 100 },
         ] } },
         { type: 'match', question: 'Cine face lucrarea?', pairs: [
           { left: 'Tablou și circuite noi', right: 'Electrician autorizat ANRE' },

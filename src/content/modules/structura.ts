@@ -223,7 +223,7 @@ const m: Module = {
           title: 'Repere de cost și timp',
           rows: [
             { label: 'Casă la cheie, din zidărie', value: 'circa 1.000-1.550 euro/mp construit', note: 'Estimare 2026, cu firmă și TVA, ca în lecția despre buget. Presa dă și sume mai mici, de la 650 euro, adesea fără TVA sau cu lucrări lipsă.' },
-            { label: 'Structură metalică ușoară', value: '300-600 lei/mp', note: 'Doar scheletul, după o singură platformă de oferte. Cere preț pe proiectul tău.' },
+            { label: 'Structură metalică ușoară', value: 'estimare, 300-600 lei/mp', note: 'Doar scheletul, după o singură platformă de oferte. Cere preț pe proiectul tău.' },
             { label: 'Panouri din lemn', value: 'zile sau săptămâni la montaj', note: 'Fabricarea și proiectul durează separat, uneori luni.' },
             { label: 'Fundația', value: 'aproape la fel la toate', note: 'Și casa ușoară coboară sub îngheț. Economia e mai mică decât pare.' },
           ],
@@ -371,7 +371,8 @@ const m: Module = {
       ],
       sources: [
         { title: 'Scări: înălțimea corectă a treptei (Hornbach)', url: 'https://www.hornbach.ro/proiecte/scari-flotante-inaltimea-corecta-a-treptei/' },
-        { title: 'NP 063-2002, normativ pentru scări și rampe', url: 'https://ro.scribd.com/document/619318708/NP-063-2002' },
+        { title: 'NP 063-2002, normativ pentru scări și rampe', url: 'https://arhitectura2tm2016.wordpress.com/wp-content/uploads/2015/10/normativ-privind-criteriile-de-performanta-specifice-rampelor-si-scarilor-pentru-circulatia-pietonala-in-constructii-indicativ-np-063-021.pdf' },
+        { title: 'NP 057-02, normativul pentru locuințe: scări (Lege5)', url: 'https://lege5.ro/Gratuit/geztinrxgmya/siguranta-in-exploatare-normativ-3-cerinte-de-calitate-conditii-tehnice-criterii-si-niveluri-de-performanta-privind-proiectarea-constructiilor-de-locuinte?dp=geydsobugyytkmq' },
         { title: 'Izolația fonică pentru pardoseală (Hornbach)', url: 'https://www.hornbach.ro/proiecte/montajul-izolatiei-fonice-pentru-pardoseala/' },
         { title: 'Comparație între sistemele constructive', url: 'https://gadget.ro/comparatie-intre-sistemele-constructive-pentru-o-casa-zidarie-portanta-si-neportanta-lemn-si-structura-metalica-avantaje-si-dezavantaje/' },
       ],

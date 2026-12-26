@@ -25,9 +25,9 @@ export default [
     avoidWhen: ['Variantă de tencuială în beton turnat', 'Tub obișnuit la soare, fără protecție UV'],
     mistakes: ['Îndeși prea multe cabluri în același tub și se încălzesc', 'Nu lași sârmă de tragere în tuburile goale', 'Faci trasee pe diagonală, pe care nu le mai ghicește nimeni'],
     specs: [{ label: 'Diametre uzuale', value: '16, 20, 25, 32 mm' }, { label: 'Umplere recomandată', value: 'lasă cam jumătate liber' }, { label: 'În șapă sau beton', value: 'tub cu rezistență mecanică medie sau mare' }],
-    price: { min: 1, max: 5, unit: 'lei/m, estimare' }, lifespan: 'cât peretele',
+    price: { min: 0.5, max: 3.5, unit: 'lei/m (16-20 mm, la colac)' }, lifespan: 'cât peretele',
     scores: { cost: 5, durability: 4, insulation: 3, ease: 4, eco: 2 }, alternatives: ['cablu-cupru'],
-    sources: [{ title: 'Schema instalației electrice în casă', url: 'https://www.dioda.ro/blog/instalatii-electrice/schema-instalatie-electrica-casa' }],
+    sources: [{ title: 'Schema instalației electrice în casă', url: 'https://www.dioda.ro/blog/instalatii-electrice/schema-instalatie-electrica-casa' }, { title: 'Tub flexibil fără halogeni, 20 mm, preț (Hornbach)', url: 'https://www.hornbach.ro/p/tub-flexibil-copex-fara-halogenuri-total-plast-hf-o20mm-diam-ext-320n-lungime-50m/10511150/' }],
   },
   {
     id: 'siguranta-automata', name: 'Siguranță automată (MCB)', category: 'instalatii-electrice', texture: 'pvc',

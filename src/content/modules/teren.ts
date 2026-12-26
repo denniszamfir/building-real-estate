@@ -72,10 +72,10 @@ const m: Module = {
           title: 'De ce fundația coboară sub îngheț',
           body: [
             'Apa din pământ îngheață, își mărește volumul și împinge în sus. Dacă talpa fundației stă în zona care îngheață, casa e ridicată și lăsată inegal în fiecare iarnă, iar pereții crapă.',
-            'România e împărțită în zone de îngheț, cu valori de la aproximativ 70 cm până la 110 cm. Cifra pentru lotul tău o ia proiectantul din standard și din studiul geotehnic, nu din tabele de pe internet.',
+            'Standardul STAS 6054-77 împarte România în zone de îngheț, de la 70 până la 110 cm. Valorile de mai jos sunt marginea adâncă a zonei, luate din studii locale. Cifra pentru lotul tău o dau studiul geotehnic și proiectantul, nu tabelele de pe internet.',
           ],
           figure: { kind: 'bars', title: 'Adâncime de îngheț orientativă', unit: 'cm', best: 'none', rows: [
-            { label: 'Constanța', value: 80 }, { label: 'București', value: 90 }, { label: 'Cluj', value: 90 }, { label: 'Iași', value: 100 }, { label: 'Botoșani', value: 110 },
+            { label: 'Arad', value: 80 }, { label: 'București', value: 90 }, { label: 'Cluj', value: 90 }, { label: 'Iași', value: 90 }, { label: 'Bucecea, lângă Botoșani', value: 110 },
           ] },
         },
         {
@@ -127,8 +127,12 @@ const m: Module = {
       sources: [
         { title: 'Kehaiyan: ce verifici când cumperi teren', url: 'https://kehaiyan.ro/ce-verifici-cand-cumperi-teren/' },
         { title: 'Brig: studiu geotehnic, prețuri și foraje', url: 'https://brig.ro/studiu-geotehnic/timisoara' },
-        { title: 'Prețuri Construcții: adâncimea fundației pe județ', url: 'https://preturiconstructii.ro/zone/' },
         { title: 'Metodic: adâncimea de îngheț după STAS 6054', url: 'https://metodic.ro/calculatoare/adancime-inghet' },
+        { title: 'Applied Sciences, 2024: îngheț de 70-80 cm la Arad, după STAS 6054/77', url: 'https://www.mdpi.com/2076-3417/14/7/3086' },
+        { title: 'Primăria Iași, memoriu PUZ: îngheț de 90 cm', url: 'https://www.primaria-iasi.ro/dm_iasi/hotarari.nsf/201AA3A67F230CC7C2258AEF004A4B62/$FILE/MEMORIU%20PUZ%20Obregia.pdf' },
+        { title: 'București, documentație publică: îngheț de 80-90 cm', url: 'https://doc.pmb.ro/monitorul_oficial/2025/11/CLS_6/HCLS6_232.pdf' },
+        { title: 'UTCN, articol: îngheț de 80-90 cm la Cluj-Napoca', url: 'https://oldconstructii.utcluj.ro/ActaCivilEng/download/atn/ATN2014(2)_7.pdf' },
+        { title: 'Primăria Bucecea: îngheț de 100-110 cm', url: 'https://primariabucecea.ro/wp-content/uploads/2024/09/PRIMARIE-BUCECEA-R01-A3.pdf' },
         { title: 'Codul civil, art. 612: 60 cm față de hotar', url: 'https://lege5.ro/gratuit/gi2tsmbqhe/distanta-si-lucrarile-intermediare-cerute-pentru-anumite-constructii-lucrari-si-plantatii-codul-civil?dp=gu3dmnbyhaytg' },
         { title: 'Codul civil, art. 615: 2 m la fereastra de vedere', url: 'https://lege5.ro/Gratuit/gi2tsmbqhe/art-615-distanta-minima-pentru-fereastra-de-vedere-codul-civil?dp=gu3dmnbyhazdo' },
       ],
@@ -305,7 +309,7 @@ const m: Module = {
           rows: [
             { label: 'Proiect complet', value: 'Aproximativ 50-190 lei/mp construit', note: 'Media ofertelor e pe la 130 lei/mp. Întrebi dacă include structura, instalațiile și proiectul tehnic.' },
             { label: 'Studiu geotehnic', value: 'De obicei 800-2.500 lei', note: 'Pentru o casă obișnuită. Pe teren dificil poate ajunge la 5.000 lei.' },
-            { label: 'Diriginte', value: 'De obicei 1-3% din valoarea lucrărilor', note: 'Alții cer tarif lunar, circa 150-300 euro. Ceri numărul de vizite scris în contract.' },
+            { label: 'Diriginte', value: 'De obicei 1-3% din valoarea lucrărilor', note: 'Alții cer tarif lunar sau pe vizită. Ceri ofertă, cu numărul de vizite scris în contract.' },
             { label: 'Vizite obligatorii în contract', value: 'La fazele care se acoperă', note: 'Fundație, armături, hidroizolație, instalații înainte de tencuială.' },
           ],
         },
@@ -425,7 +429,7 @@ const m: Module = {
           title: 'Costurile uitate cel mai des',
           rows: [
             { label: 'Racorduri', value: 'Curent, apă, canal, gaz', note: 'Depind de distanță. Ceri estimare în scris înainte de cumpărarea terenului.' },
-            { label: 'Proiect, avize, taxe', value: 'De obicei 3-8% din buget', note: 'Se plătesc devreme, adesea înainte de credit. Include și cota de 0,5% din lucrări către Inspectoratul de Stat în Construcții.' },
+            { label: 'Proiect, avize, taxe', value: 'Estimare, 3-8% din buget', note: 'Cu diriginte cu tot. Proiectul și avizele se plătesc devreme, adesea înainte de credit. Include și cota de 0,5% din lucrări către Inspectoratul de Stat în Construcții.' },
             { label: 'Exteriorul', value: 'Gard, alei, terasă, scurgerea apei', note: 'Rar apar în prețul la cheie.' },
             { label: 'Mobilier fix și aparate', value: 'Bucătărie, dulapuri, electrocasnice', note: '„La cheie” se oprește de regulă înaintea lor.' },
           ],
