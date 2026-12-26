@@ -10,6 +10,7 @@ import HouseScene, { type View } from '../house/HouseScene.tsx'
 import { viewFor } from '../house/view.ts'
 import { INTERIORS } from '../house/materials.ts'
 import { Plan2D } from '../house/Plan2D.tsx'
+import { calm } from '../lib/motion.ts'
 import { href } from '../lib/router.ts'
 import { useStore } from '../lib/store.ts'
 import { Big, Button, IconButton, LinkButton, num, Pills, Slider, Swatch, Switch, Thermal } from '../ui/kit.tsx'
@@ -22,14 +23,13 @@ const VIEWS: { value: Mode; label: string; icon: typeof House }[] = [
 ]
 const TABS = ['Formă', 'Pereți', 'Energie', 'Interior'] as const
 const opts = <T extends string>(l: Record<T, string>) => (Object.keys(l) as T[]).map(value => ({ value, label: l[value] }))
-const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 /** Sistemele din energie.json, după id. */
 const SYSTEM_ID: Record<HeatingType, RegExp> = { pompa: /aer-apa/, gaz: /gaz/, peleti: /peleti/, electric: /electric/ }
 
 export default function Casa({ onDark }: { onDark: (d: boolean) => void }) {
   const { params: p, set, generate, back, past, done, at: saved } = useStore()
   const phases = useMemo(() => phasesFor(p), [p.wall, p.ventilation]), last = phases.length - 1
-  const intro = useRef(!reduced() && !sessionStorage.getItem('intro')).current
+  const intro = useRef(!calm() && !sessionStorage.getItem('intro')).current
   const [step, setStep] = useState(intro ? 0 : last), [playing, setPlaying] = useState(intro), [explain, setExplain] = useState(false), [hold, setHold] = useState(false)
   const [mode, setMode] = useState<Mode>('exterior'), [cutAt, setCut] = useState(0.5), [level, setLevel] = useState(0), [tab, setTab] = useState<(typeof TABS)[number]>('Formă')
   const at = Math.min(step, last), phase = phases[at], lv = Math.min(level, p.floors - 1), dark = mode === 'raze'
@@ -63,7 +63,7 @@ export default function Casa({ onDark }: { onDark: (d: boolean) => void }) {
       <div className="casa__scene">
         {mode === 'plan'
           ? <div className="casa__plan"><Plan2D params={p} level={lv} /></div>
-          : <HouseScene params={p} upTo={phase.layer} view={mode} focus={explain ? phase.layer : null} cutAt={cutAt} level={lv} inset={{ left: 348, right: 316, top: start ? 156 : 84, bottom: 206 }} />}
+          : <HouseScene params={p} upTo={phase.layer} view={mode} focus={explain ? phase.layer : null} cutAt={cutAt} level={lv} nav inset={{ left: 348, right: 376, top: start ? 156 : 84, bottom: 206 }} />}
       </div>
 
       {start && mode !== 'plan' && <section className="casa__start" aria-label="De unde începi">
