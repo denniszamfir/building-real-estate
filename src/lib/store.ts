@@ -1,11 +1,10 @@
 import { create } from 'zustand'
 import { DEFAULT_PARAMS, normalize, randomHouse, type HouseParams } from '../engine/params.ts'
+import type { Card, Saved } from './progres.ts'
 
 const KEY = 'temelie.v1', DAY = 864e5
 /** După câte zile revine un exercițiu, pe cutii (repetiție spațiată). */
 const GAPS = [1, 3, 7, 16, 35]
-export interface Card { box: number; due: number }
-interface Saved { params: HouseParams; done: Record<string, number>; cards: Record<string, Card>; at: Record<string, number> }
 interface State extends Saved {
   past: HouseParams[]
   set: (p: Partial<HouseParams>) => void
@@ -15,6 +14,8 @@ interface State extends Saved {
   /** ține minte la ce pas ai rămas */
   bookmark: (lesson: string, step: number) => void
   answer: (key: string, ok: boolean) => void
+  /** pune în loc progresul citit dintr-un fișier */
+  restore: (s: Saved) => void
 }
 
 function load(): Partial<Saved> { try { return JSON.parse(localStorage.getItem(KEY) ?? '{}') } catch { return {} } }
@@ -35,6 +36,7 @@ export const useStore = create<State>((set, get) => ({
     const box = ok ? Math.min(GAPS.length - 1, (old?.box ?? -1) + 1) : 0
     return { cards: { ...s.cards, [key]: { box, due: midnight(Date.now()) + GAPS[box] * DAY } } }
   }),
+  restore: ({ params, done, cards, at }) => set({ params, done, cards, at, past: [] }),
 }))
 useStore.subscribe(({ params, done, cards, at }) => { try { localStorage.setItem(KEY, JSON.stringify({ params, done, cards, at })) } catch { /* fără stocare: merge fără progres salvat */ } })
 

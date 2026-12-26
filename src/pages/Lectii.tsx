@@ -7,6 +7,7 @@ import { stage } from '../house/view.ts'
 import { href } from '../lib/router.ts'
 import { dueCards, useStore } from '../lib/store.ts'
 import { Big, LinkButton } from '../ui/kit.tsx'
+import { Progres } from '../ui/Progres.tsx'
 import './lectii.css'
 
 export default function Lectii() {
@@ -18,6 +19,7 @@ export default function Lectii() {
     <section className="track__me">
       <h1>Casa ta</h1>
       <p>{!n ? 'Acum e doar un teren cu sfori. Crește pe măsură ce înveți.' : st.left ? `A ajuns la etapa „${st.phase.name}”. Mai ${st.left === 1 ? 'e o lecție' : `sunt ${st.left} lecții`} până la „${st.next.name}”.` : 'E gata, până la ultimul fotoliu.'}</p>
+      <Progres />
     </section>
     <section className="track__next glass panel">
       <Big value={n} unit={`din ${LESSONS.length} lecții`} />
