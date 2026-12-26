@@ -1,12 +1,15 @@
+import { ArrowArcLeft, ArrowArcRight, CrosshairSimple, MagnifyingGlassMinus, MagnifyingGlassPlus, MapTrifold } from '@phosphor-icons/react'
 import { CameraControls, ContactShadows, Environment, Lightformer } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { EffectComposer, N8AO, SMAA } from '@react-three/postprocessing'
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { memo, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref, type RefObject } from 'react'
 import * as THREE from 'three'
 import type { HouseLayer } from '../content/types.ts'
 import type { HouseParams } from '../engine/params.ts'
 import { phasesFor } from '../engine/phases.ts'
 import { STOREY } from '../engine/plan.ts'
+import { calm } from '../lib/motion.ts'
+import { IconButton } from '../ui/kit.tsx'
 import { buildHouse, GROUND, type Built, type Part, type Pin } from './build.ts'
 import { FOV, frame } from './frame.ts'
 import { cut, ghost, glow, solid } from './materials.ts'
@@ -29,6 +32,8 @@ export interface SceneProps {
   /** încadrează și punctele cu etichetele lor, nu doar casa */
   fitPins?: boolean
   interactive?: boolean
+  /** arată butoanele de zoom și rotire */
+  nav?: boolean
   zoom?: number
 }
 
@@ -81,15 +86,25 @@ const LayerGroup = memo(function LayerGroup({ layer, parts, params, on, xray, li
   )
 })
 
-function Rig({ built, view, level, inset, zoom, fit }: { built: Built; view: View; level: number; inset: NonNullable<SceneProps['inset']>; zoom: number; fit?: Pin[] }) {
-  const ref = useRef<CameraControls>(null), size = useThree(s => s.size), camera = useThree(s => s.camera) as THREE.PerspectiveCamera, first = useRef(true)
+/** Ce pot face butoanele cu camera. `by` sub 1 apropie, peste 1 depărtează; `turn` e în radiani. */
+interface Nav { zoom: (by: number) => void; turn: (by: number) => void; top: () => void; home: () => void }
+
+function Rig({ built, view, level, inset, zoom, fit, nav }: { nav: Ref<Nav>; built: Built; view: View; level: number; inset: NonNullable<SceneProps['inset']>; zoom: number; fit?: Pin[] }) {
+  const ref = useRef<CameraControls>(null), size = useThree(s => s.size), camera = useThree(s => s.camera) as THREE.PerspectiveCamera, invalidate = useThree(s => s.invalidate), first = useRef(true)
   const { left, right, top, bottom } = inset, { width, height } = size
   const { eye: [x, y, z], ty, shift: [sx, sy] } = useMemo(() => frame({ built, view, level, size: { width, height }, inset: { left, right, top, bottom }, zoom, fit }), [built, view, level, width, height, left, right, top, bottom, zoom, fit])
   useLayoutEffect(() => { camera.setViewOffset(width, height, sx, sy, width, height); camera.updateProjectionMatrix() }, [camera, width, height, sx, sy])
-  useEffect(() => {
-    const c = ref.current; if (!c) return
-    c.setLookAt(x, y, z, 0, ty, 0, !first.current); first.current = false
-  }, [x, y, z, ty, view, level, width, height, sx, sy])
+  // după setLookAt, normalizeRotations alege drumul scurt: altfel casa ar desface toate rotirile făcute
+  const home = (smooth: boolean) => { const c = ref.current; if (!c) return; void c.setLookAt(x, y, z, 0, ty, 0, smooth); c.normalizeRotations(); invalidate() }
+  useImperativeHandle(nav, () => {
+    const move = (f: (c: CameraControls, smooth: boolean) => void) => { if (ref.current) { f(ref.current, !calm()); invalidate() } }
+    return {
+      zoom: by => move((c, s) => void c.dollyTo(c.getSpherical(new THREE.Spherical()).radius * by, s)), turn: by => move((c, s) => void c.rotate(by, 0, s)),
+      // de sus, casa stă dreaptă, cu fața în jos, ca în planul cotat
+      top: () => move((c, s) => { void c.rotateTo(0, 0, s); c.normalizeRotations() }), home: () => home(!calm()),
+    }
+  })
+  useEffect(() => { home(!first.current && !calm()); first.current = false }, [x, y, z, ty, view, level, width, height, sx, sy])
   return <CameraControls ref={ref} makeDefault minDistance={8} maxDistance={90} maxPolarAngle={Math.PI * 0.56} smoothTime={0.45} draggingSmoothTime={0.12} mouseButtons={{ left: 1, middle: 2, right: 2, wheel: 8 }} />
 }
 
@@ -113,7 +128,7 @@ function PinTracker({ pins, box, right }: { pins: Pin[]; right: number; box: Ref
   return null
 }
 
-function World(props: SceneProps & { built: Built; shown: Pin[]; box: RefObject<HTMLDivElement | null> }) {
+function World(props: Omit<SceneProps, 'nav'> & { nav: Ref<Nav>; built: Built; shown: Pin[]; box: RefObject<HTMLDivElement | null> }) {
   const { params, upTo, view, focus = null, cutAt = 0.5, level = 0, inset = {}, zoom = 1, built, shown, box } = props
   const { gl, scene, invalidate } = useThree()
   const order = useMemo(() => phasesFor(params).map(p => p.layer), [params])
@@ -129,7 +144,7 @@ function World(props: SceneProps & { built: Built; shown: Pin[]; box: RefObject<
   const visible = (l: HouseLayer) => (l as string) === 'capac' ? at === 0 : (l as string) === 'trasare' ? at < 2 : SYSTEMS.includes(l) ? order.indexOf(l) <= at && order.includes(l) && (xray || view !== 'exterior' || ['incalzire', 'sanitare'].includes(l)) : order.indexOf(l) <= at
   const sun = built.outer.x + 8
   return <>
-    <Rig built={built} view={view} level={level} inset={inset} zoom={zoom} fit={props.fitPins ? shown : undefined} />
+    <Rig nav={props.nav} built={built} view={view} level={level} inset={inset} zoom={zoom} fit={props.fitPins ? shown : undefined} />
     <ambientLight intensity={0.12} />
     <directionalLight position={[-sun * 0.75, 17, sun]} intensity={1.75} color="#fff1dd" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.03} shadow-radius={5}>
       <orthographicCamera attach="shadow-camera" args={[-17, 17, 17, -17, 1, 60]} />
@@ -148,7 +163,7 @@ function World(props: SceneProps & { built: Built; shown: Pin[]; box: RefObject<
 }
 
 export default function HouseScene(props: SceneProps) {
-  const { params, view, focus, level = 0, cutAt = 0.5, pins = true } = props, box = useRef<HTMLDivElement>(null), [open, setOpen] = useState<string | null>(null)
+  const { params, view, focus, level = 0, cutAt = 0.5, pins = true } = props, box = useRef<HTMLDivElement>(null), nav = useRef<Nav>(null), [open, setOpen] = useState<string | null>(null)
   const built = useMemo(() => buildHouse(params), [params])
   useEffect(() => () => built.parts.forEach(p => p.geometry.dispose()), [built])
   // ce e tăiat de secțiune nu mai are etichetă
@@ -157,11 +172,19 @@ export default function HouseScene(props: SceneProps) {
   useEffect(() => setOpen(null), [focus])
   return <>
     <Canvas className="scene" shadows="soft" frameloop="demand" dpr={[1, 2]} camera={{ fov: FOV, near: 0.5, far: 200, position: [20, 14, 26] }} gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05, preserveDrawingBuffer: false }} style={{ pointerEvents: props.interactive === false ? 'none' : 'auto' }}>
-      <World {...props} built={built} shown={shown} box={box} />
+      <World {...props} nav={nav} built={built} shown={shown} box={box} />
     </Canvas>
     <div className="pins" ref={box}>{shown.map(p => <div key={p.layer + p.title} className="pin" data-open={open === p.title}>
       <button className="pin__dot" aria-expanded={open === p.title} aria-label={p.title} onClick={() => setOpen(open === p.title ? null : p.title)} />
       <span className="pin__line" /><div className="pin__card"><b>{p.title}</b><p>{p.text}</p></div>
     </div>)}</div>
+    {props.nav && <div className="nav glass" role="group" aria-label="Mișcă imaginea casei">
+      <IconButton label="Apropie" onClick={() => nav.current?.zoom(0.8)}><MagnifyingGlassPlus size={19} /></IconButton>
+      <IconButton label="Depărtează" onClick={() => nav.current?.zoom(1.25)}><MagnifyingGlassMinus size={19} /></IconButton>
+      <IconButton label="Rotește spre stânga" onClick={() => nav.current?.turn(Math.PI / 6)}><ArrowArcLeft size={19} /></IconButton>
+      <IconButton label="Rotește spre dreapta" onClick={() => nav.current?.turn(-Math.PI / 6)}><ArrowArcRight size={19} /></IconButton>
+      <IconButton label="Vezi de sus" onClick={() => nav.current?.top()}><MapTrifold size={19} /></IconButton>
+      <IconButton label="Înapoi la vederea de la început" onClick={() => nav.current?.home()}><CrosshairSimple size={19} /></IconButton>
+    </div>}
   </>
 }

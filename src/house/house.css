@@ -4,3 +4,6 @@
 .pin__card { position: absolute; left: 0; bottom: calc(56px + var(--lift, 0px)); width: max-content; max-width: 250px; padding: 9px 14px; border-radius: 16px; background: var(--card); color: var(--ink); box-shadow: var(--shadow); font-size: 14.5px; line-height: 1.4; } .pin__card b { font-weight: 500; white-space: nowrap; }
 .pin__card p { display: none; } [data-open=true] { z-index: 5; } [data-open=true] .pin__card { width: 250px; } [data-open=true] .pin__card p { display: block; margin-top: 4px; color: var(--ink-2); }
 .pin--left .pin__card { left: auto; right: 0; }
+/* butoanele camerei, lângă panoul din dreapta */
+.nav { position: absolute; right: 328px; top: 156px; z-index: 6; display: grid; gap: 2px; padding: 5px; border-radius: 99px; } .nav .icon { width: 42px; height: 42px; background: transparent; } .nav .icon:hover { background: var(--solid); }
+@media (max-height: 700px) { .nav { grid-template-columns: auto auto; border-radius: 28px; } }

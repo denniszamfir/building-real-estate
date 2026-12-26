@@ -23,7 +23,7 @@ export function useSize<T extends HTMLElement>() {
   }, [])
   return [ref, s] as const
 }
-export const calm = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+export { calm } from '../lib/motion.ts'
 export const low = (s: string) => /^(BCA|EPS|XPS|PIR|OSB|TV)/.test(s) ? s : s[0].toLowerCase() + s.slice(1)
 
 /** Glisorul din kit, cu nume pe input: acolo <label> se leagă de <output>, deci cititorul de ecran aude doar cifra. */
