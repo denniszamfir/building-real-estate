@@ -77,7 +77,7 @@ export interface Module {
   summary: string       // 1-2 propoziții
   layer: HouseLayer     // stratul din casa 3D care reprezintă modulul
   lessons: Lesson[]
-  glossary: { term: string; def: string }[] // 8-12 termeni de șantier
+  glossary: { term: string; def: string }[] // 8-16 termeni de șantier
 }
 
 export type MaterialCategory =

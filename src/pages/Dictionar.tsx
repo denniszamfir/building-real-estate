@@ -1,31 +1,11 @@
 import { ArrowRight, CaretDown, Check, MagnifyingGlass, X } from '@phosphor-icons/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { MODULES } from '../content/index.ts'
+import { TERMS, type Term } from '../lib/termeni.ts'
 import { Big, Button, Pills } from '../ui/kit.tsx'
 import { count, fold, match, near, words } from './materiale/text.ts'
 import './dictionar.css'
 
-interface Sense { def: string; modules: string[] }
-interface Term { key: string; term: string; senses: Sense[]; modules: string[] }
-
-/** „Lucrare ascunsă” și „Lucrări ascunse” sunt același termen; „Lambda (λ)” la fel cu „Lambda”. */
-const keyOf = (t: string) => { const w = words(t.replace(/\(.*?\)/g, '')); return w.length > 1 ? w.map(x => x.slice(0, 5)).join(' ') : w.join('') || fold(t) }
-const FILLER = new Set('care este sunt prin pentru dintre unde fara dupa sau din intre catre atunci cand unui unei'.split(' '))
-const stems = (s: string) => new Set(words(s).filter(w => w.length > 3 && !FILLER.has(w)).map(w => w.slice(0, 5)))
-/** Două definiții fără nimic în comun înseamnă două sensuri (coloana de scurgere, coloana electrică). */
-const sameSense = (a: string, b: string) => { const x = stems(a), y = stems(b); let n = 0; x.forEach(w => y.has(w) && n++); return n > 0 }
-const TERMS: Term[] = (() => {
-  const by = new Map<string, Term>()
-  for (const m of MODULES) for (const g of m.glossary) {
-    const k = keyOf(g.term), t = by.get(k)
-    if (!t) { by.set(k, { key: k, term: g.term, senses: [{ def: g.def, modules: [m.id] }], modules: [m.id] }); continue }
-    if (!t.modules.includes(m.id)) t.modules.push(m.id)
-    if (g.term.length < t.term.length) t.term = g.term
-    const s = t.senses.find(s => sameSense(s.def, g.def))
-    s ? s.modules.push(m.id) : t.senses.push({ def: g.def, modules: [m.id] })
-  }
-  return [...by.values()].sort((a, b) => a.term.localeCompare(b.term, 'ro'))
-})()
 const letter = (t: Term) => t.term[0].toLocaleUpperCase('ro')
 const titleOf = (id: string) => MODULES.find(m => m.id === id)?.title ?? id
 

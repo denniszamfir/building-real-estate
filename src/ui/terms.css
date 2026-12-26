@@ -1,0 +1,6 @@
+.term { display: inline; padding: 0; font: inherit; color: inherit; letter-spacing: inherit; text-align: inherit; cursor: help; text-decoration: underline dotted 1.5px var(--ember); text-underline-offset: .22em; border-radius: 4px; } .term:hover { background: var(--hover); text-decoration-style: solid; }
+/* clasa se repetă ca să treacă peste regulile paginilor pentru „span” din liste și tabele */
+.term__card.term__card.term__card { position: fixed; inset: auto; margin: 0; padding: 14px 18px; border: 0; border-radius: 18px; background: var(--card); color: var(--ink-2); box-shadow: var(--shadow), 0 0 0 1px var(--line); font-size: 15px; font-weight: 400; line-height: 1.5; letter-spacing: 0; text-align: left; text-wrap: pretty; white-space: normal; }
+.term__card.term__card.term__card:not(:popover-open) { display: none; }
+.term__card strong { display: block; margin-bottom: 3px; font-size: 16px; font-weight: 500; color: var(--ink); }
+.words { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 20px; font-size: 15.5px; }

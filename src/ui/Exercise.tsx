@@ -2,6 +2,7 @@ import { ArrowDown, ArrowUp, Check, DotsSixVertical, X } from '@phosphor-icons/r
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { Step } from '../content/types.ts'
 import { Big, Button, num, Rich, Slider } from './kit.tsx'
+import { Words } from './Terms.tsx'
 import './exercise.css'
 
 type Ex<T extends Step['type']> = Extract<Step, { type: T }>
@@ -43,7 +44,7 @@ function Choice({ step, onResult, onNext, nextLabel = 'Continuă' }: ExercisePro
   useEffect(() => { const f = (e: KeyboardEvent) => { const n = +e.key - 1; if (!shown && opts[n]) setPick(n) }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [shown, opts])
   const ok = !!opts[pick]?.correct
   return <section className="ex">
-    <h1>{step.question}</h1>
+    <h1><Rich text={step.question} /></h1>
     <div className="ex__opts" role="radiogroup" aria-label={step.question}>{opts.map((o, i) => {
       const st = !shown ? (i === pick ? 'is-pick' : '') : o.correct ? 'is-good' : i === pick ? 'is-bad' : 'is-off'
       return <button key={o.text} role="radio" aria-checked={i === pick} aria-disabled={shown} className={`opt ${st}`} onClick={() => !shown && setPick(i)}>
@@ -51,6 +52,7 @@ function Choice({ step, onResult, onNext, nextLabel = 'Continuă' }: ExercisePro
         <span><span className="opt__text">{o.text}</span>{shown && <span className="opt__why"><Rich text={o.why} /></span>}</span>
       </button>
     })}</div>
+    <Words extra={shown ? opts.map(o => o.why) : []} />
     <Foot label={shown ? nextLabel : 'Verifică'} disabled={pick < 0} verdict={shown ? (ok ? 'bun' : 'gresit') : undefined} onClick={() => { if (shown) return onNext(); setShown(true); onResult(ok) }}>{shown && <b>{ok ? YES : NO}</b>}</Foot>
   </section>
 }
@@ -59,14 +61,15 @@ function Scenario({ step, onResult, onNext, nextLabel = 'Continuă' }: ExerciseP
   const [first, setFirst] = useState(-1), [open, setOpen] = useState<number[]>([]), opts = useMemo(() => shuffle(step.options, step.question + step.situation), [step])
   const res = opts[first]?.result, NAME = { bun: 'Alegere bună', merge: 'Merge, cu un preț', gresit: 'Te costă mai târziu' }
   return <section className="ex">
-    <p className="ex__story">{step.situation}</p>
-    <h1>{step.question}</h1>
+    <p className="ex__story"><Rich text={step.situation} /></p>
+    <h1><Rich text={step.question} /></h1>
     <div className="ex__fork">{opts.map((o, i) => {
       const on = open.includes(i)
       return <button key={o.text} aria-expanded={on} className={`fork ${on ? 'fork--' + o.result : ''}`} onClick={() => { if (on) return; if (first < 0) { setFirst(i); onResult(o.result !== 'gresit') } setOpen([...open, i]) }}>
         <span className="fork__text">{o.text}</span>{on && <span className="fork__out"><b>{NAME[o.result]}</b><Rich text={o.outcome} /></span>}
       </button>
     })}</div>
+    <Words extra={open.map(i => opts[i].outcome)} />
     <Foot label={nextLabel} disabled={first < 0} verdict={res} onClick={onNext}>{first < 0 ? <span className="mute">Alege o variantă ca să vezi ce urmează.</span> : open.length < opts.length ? 'Apasă și pe celelalte, ca să vezi unde duc.' : null}</Foot>
   </section>
 }
@@ -80,7 +83,7 @@ function Order({ step, onResult, onNext, nextLabel = 'Continuă' }: ExerciseProp
     if (t !== from && (t > from ? y > rows[t].top + rows[t].height / 2 : y < rows[t].top + rows[t].height / 2)) move(from, t) }
   const ok = (first ?? items).every((x, i) => x === step.items[i])
   return <section className="ex">
-    <h1>{step.question}</h1>
+    <h1><Rich text={step.question} /></h1>
     <ol className="ex__order" ref={list} onPointerMove={e => over(e.clientY)} onPointerUp={() => setDrag(null)} onPointerCancel={() => setDrag(null)}>{items.map((x, i) => {
       const was = first?.indexOf(x)
       return <li key={x} className={`ord ${drag === x ? 'is-drag' : ''} ${shown ? (was === i ? 'is-good' : 'is-bad') : ''}`} onPointerDown={e => { if (shown || (e.target as HTMLElement).closest('button')) return; list.current?.setPointerCapture(e.pointerId); setDrag(x) }}>
@@ -89,6 +92,7 @@ function Order({ step, onResult, onNext, nextLabel = 'Continuă' }: ExerciseProp
           : <span className="ord__tools"><button aria-label={`Mută mai sus: ${x}`} disabled={!i} onClick={() => move(i, i - 1)}><ArrowUp size={17} /></button><button aria-label={`Mută mai jos: ${x}`} disabled={i === items.length - 1} onClick={() => move(i, i + 1)}><ArrowDown size={17} /></button><DotsSixVertical size={22} className="mute" /></span>}
       </li>
     })}</ol>
+    <Words />
     <Foot label={shown ? nextLabel : 'Verifică'} verdict={shown ? (ok ? 'bun' : 'gresit') : undefined} onClick={() => { if (shown) return onNext(); onResult(items.every((x, i) => x === step.items[i])); setFirst(items); setShown(true); setItems(step.items) }}>
       {shown ? <><b>{ok ? YES : 'Asta e ordinea.'}</b> <Rich text={step.why} /></> : <span className="mute">Trage rândurile sau folosește săgețile.</span>}</Foot>
   </section>
@@ -101,12 +105,13 @@ function Match({ step, onResult, onNext, nextLabel = 'Continuă' }: ExerciseProp
   const put = (id: number) => { const g = got.map(x => (x === id ? null : x)); g[cur] = id; setGot(g); const free = [...g.keys()].map(i => (cur + 1 + i) % n).find(i => g[i] === null); if (free !== undefined) setCur(free) }
   const text = (i: number) => (got[i] === null ? null : step.pairs[got[i]!].right), good = step.pairs.map((p, i) => text(i) === p.right), ok = good.every(Boolean)
   return <section className="ex">
-    <h1>{step.question}</h1>
+    <h1><Rich text={step.question} /></h1>
     <div className="ex__match">
       <ol>{step.pairs.map((p, i) => <li key={i}><button className={`pair ${!shown && cur === i ? 'is-pick' : ''} ${shown ? (good[i] ? 'is-good' : 'is-bad') : ''}`} aria-pressed={!shown && cur === i} onClick={() => { if (shown) return; setCur(i); if (got[i] !== null) setGot(got.map((x, j) => (j === i ? null : x))) }}>
         <b>{p.left}</b><span className={got[i] !== null ? 'pair__in' : 'pair__in is-empty'}>{shown ? p.right : text(i) ?? 'alege din dreapta'}{shown && !good[i] && <small>ai pus: {text(i)}</small>}</span></button></li>)}</ol>
       {!shown && <ul aria-label="Variante">{right.map(r => <li key={r.id}><button className="opt opt--chip" disabled={got.includes(r.id)} onClick={() => put(r.id)}>{r.text}</button></li>)}</ul>}
     </div>
+    <Words />
     <Foot label={shown ? nextLabel : 'Verifică'} disabled={got.includes(null)} verdict={shown ? (ok ? 'bun' : 'gresit') : undefined} onClick={() => { if (shown) return onNext(); setShown(true); onResult(ok) }}>
       {shown && <><b>{ok ? YES : `${good.filter(Boolean).length} din ${n} corecte.`}</b> <Rich text={step.why} /></>}</Foot>
   </section>
@@ -118,7 +123,7 @@ function Estimate({ step, onResult, onNext, nextLabel = 'Continuă', first }: Ex
   const ok = Math.abs(v - step.answer) <= step.tolerance + 1e-9, pc = (x: number) => Math.min(100, Math.max(0, ((x - min) / (max - min)) * 100))
   const adec = step.answer % 1 ? Math.max(dec, String(step.answer).split('.')[1].length) : dec
   return <section className="ex">
-    <h1>{step.question}</h1>
+    <h1><Rich text={step.question} /></h1>
     <div className="ex__est">
       <div className="est__num"><Big value={v} dec={dec} unit={step.unit} size="l" />{shown && <span className="est__ans">Răspuns: <b className="num">{num(step.answer, adec)} {step.unit}</b></span>}</div>
       {shown

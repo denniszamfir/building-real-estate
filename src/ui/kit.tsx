@@ -1,6 +1,7 @@
-import type { ButtonHTMLAttributes, CSSProperties, ReactNode, Ref } from 'react'
+import { Fragment, useContext, type ButtonHTMLAttributes, type CSSProperties, type ReactNode, type Ref } from 'react'
 import type { Texture } from '../content/types.ts'
 import { textureUrl } from '../lib/textures.ts'
+import { mark, TermsCtx } from './Terms.tsx'
 
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(' ')
 
@@ -40,7 +41,10 @@ export const Swatch = ({ texture, className, style, size = 120 }: { texture: Tex
   <div className={cx('swatch', className)} style={{ backgroundImage: textureUrl(texture), backgroundSize: `${size}px`, ...style }} />
 /** Scor 1-5. */
 export const Dots = ({ score, label }: { score: number; label?: string }) => <span className="dots" role="img" aria-label={`${label ? label + ': ' : ''}${score} din 5`}>{[1, 2, 3, 4, 5].map(i => <i key={i} className={i <= score ? 'is-on' : ''} />)}</span>
-/** Text cu **bold**. */
-export const Rich = ({ text }: { text: string }) => <>{text.split(/\*\*(.+?)\*\*/g).map((t, i) => (i % 2 ? <b key={i}>{t}</b> : t))}</>
+/** Text cu **bold**. În lecții, termenii din dicționar se pot apăsa. */
+export function Rich({ text }: { text: string }) {
+  const hits = useContext(TermsCtx)?.inline.get(text); let at = 0
+  return <>{text.split(/\*\*(.+?)\*\*/g).map((t, i) => { const pad = i % 2 ? 2 : 0, from = at + pad, body = hits ? mark(t, from, hits) : t; at = from + t.length + pad; return pad ? <b key={i}>{body}</b> : <Fragment key={i}>{body}</Fragment> })}</>
+}
 export const Pros = ({ items }: { items: string[] }) => <ul className="plus">{items.map(t => <li key={t}><Rich text={t} /></li>)}</ul>
 export const Cons = ({ items }: { items: string[] }) => <ul className="minus">{items.map(t => <li key={t}><Rich text={t} /></li>)}</ul>

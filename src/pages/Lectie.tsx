@@ -1,5 +1,5 @@
 import { ArrowLeft, BookmarkSimple, Target, X } from '@phosphor-icons/react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { isExercise, lessonById, LESSONS } from '../content/index.ts'
 import type { Step } from '../content/types.ts'
 import { LESSON_INSET } from '../house/frame.ts'
@@ -8,9 +8,11 @@ import { stage, viewFor } from '../house/view.ts'
 import { Lab } from '../labs/index.tsx'
 import { go, href } from '../lib/router.ts'
 import { useStore } from '../lib/store.ts'
+import { marks, textsOf } from '../lib/termeni.ts'
 import { Exercise, Foot, type ExerciseStep } from '../ui/Exercise.tsx'
 import { Figure } from '../ui/Figure.tsx'
 import { Button, LinkButton, Rich } from '../ui/kit.tsx'
+import { TermsCtx } from '../ui/Terms.tsx'
 import './lectie.css'
 
 export default function Lectie({ id }: { id: string }) {
@@ -18,11 +20,16 @@ export default function Lectie({ id }: { id: string }) {
   const [i, setI] = useState(() => Math.min(at[id] ?? 0, lesson ? lesson.steps.length - 1 : 0)), [seen, setSeen] = useState(i), [score, setScore] = useState<Record<number, boolean>>({})
   const main = useRef<HTMLElement>(null), n = lesson?.steps.length ?? 0, step = lesson?.steps[i], end = !!lesson && i >= n
   useEffect(() => { main.current?.scrollTo(0, 0); setSeen(s => Math.max(s, i)); if (lesson && i < n) bookmark(id, i) }, [i])
+  const terms = useMemo(() => {
+    if (!lesson || !step) return null
+    const t = textsOf(step), all = { ...t, before: [...(i ? [] : [lesson.goal]), ...(t.before ?? [])] }, m = lesson.module.id
+    return { inline: marks(m, all).inline, chips: (extra: string[]) => marks(m, { ...all, buttons: [...(all.buttons ?? []), ...extra] }).chips }
+  }, [id, i])
   if (!lesson) return <main className="page"><div className="wrap empty"><h2>Lecția asta nu există</h2><p>Poate linkul e vechi. Toate lecțiile sunt în listă.</p><LinkButton href={href('lectii')}>Vezi lecțiile</LinkButton></div></main>
 
   const next = () => { if (i + 1 >= n) finish(id); setI(i + 1) }
   const house = step?.type === 'house', dark = house && viewFor(step.layer) === 'raze'
-  return <div className={`lesson ${dark ? 'raze' : ''}`}>
+  return <TermsCtx.Provider value={terms}><div className={`lesson ${dark ? 'raze' : ''}`}>
     <header className="lesson__top">
       <button className="icon" aria-label="Închide lecția" title="Închide. Rămâi la pasul ăsta." onClick={() => go('lectii')}><X size={19} /></button>
       <div className="lesson__name"><span className="small mute">{lesson.module.title}</span><b>{lesson.title}</b></div>
@@ -31,13 +38,13 @@ export default function Lectie({ id }: { id: string }) {
       <button className="icon" aria-label="Pasul anterior" title="Pasul anterior" disabled={!i} onClick={() => setI(i - 1)}><ArrowLeft size={19} /></button>
     </header>
     <main ref={main} className={`lesson__body ${house || end ? 'lesson__body--scene' : ''} ${end ? 'lesson__body--end' : ''} ${i ? '' : 'lesson__body--first'}`}>
-      {!i && step && <div className="lesson__goal"><Target size={22} weight="fill" /><p>{lesson.goal}</p>{isExercise(step) && <p className="small mute">Nu trebuie să știi încă. Ghicește, apoi vezi de ce.</p>}</div>}
+      {!i && step && <div className="lesson__goal"><Target size={22} weight="fill" /><p><Rich text={lesson.goal} /></p>{isExercise(step) && <p className="small mute">Nu trebuie să știi încă. Ghicește, apoi vezi de ce.</p>}</div>}
       {step && isExercise(step)
         ? <Exercise key={i} first={!i} step={step as ExerciseStep} onNext={next} nextLabel={i + 1 >= n ? 'Termină lecția' : 'Continuă'} onResult={ok => { setScore(s => (i in s ? s : { ...s, [i]: ok })); answer(`${id}#${i}`, ok) }} />
-        : step ? <><Show key={i} step={step} /><Foot label={i + 1 >= n ? 'Termină lecția' : 'Continuă'} onClick={next}>{step.type === 'lab' ? <span><b>Misiune.</b> {step.mission}</span> : null}</Foot></>
+        : step ? <><Show key={i} step={step} /><Foot label={i + 1 >= n ? 'Termină lecția' : 'Continuă'} onClick={next}>{step.type === 'lab' ? <span><b>Misiune.</b> <Rich text={step.mission} /></span> : null}</Foot></>
           : <End lesson={lesson} score={score} total={Object.keys(done).length} params={params} />}
     </main>
-  </div>
+  </div></TermsCtx.Provider>
 }
 
 function Show({ step }: { step: Step }) {
@@ -46,13 +53,13 @@ function Show({ step }: { step: Step }) {
     const view = viewFor(step.layer), p = step.layer === 'ventilatie' ? { ...params, ventilation: true } : params
     return <>
       <div className="lesson__scene"><HouseScene params={p} upTo={step.layer} view={view} focus={step.layer} level={0} fitPins inset={LESSON_INSET} /></div>
-      <section className="lesson__aside panel glass"><h1>{step.title}</h1>{step.body.map((t, i) => <p key={i}><Rich text={t} /></p>)}<p className="small mute">Trage ca să rotești. Apasă pe punctele portocalii.</p></section>
+      <section className="lesson__aside panel glass"><h1><Rich text={step.title} /></h1>{step.body.map((t, i) => <p key={i}><Rich text={t} /></p>)}<p className="small mute">Trage ca să rotești. Apasă pe punctele portocalii.</p></section>
     </>
   }
-  if (step.type === 'lab') return <section className="lesson__lab"><h1>{step.title}</h1><Lab id={step.lab} compact /></section>
-  if (step.type === 'facts') return <section className="lesson__facts"><h1>{step.title}</h1><dl>{step.rows.map(r => <div key={r.label}><dt>{r.label}</dt><dd><b className="num">{r.value}</b>{r.note && <span className="small mute"><Rich text={r.note} /></span>}</dd></div>)}</dl></section>
+  if (step.type === 'lab') return <section className="lesson__lab"><h1><Rich text={step.title} /></h1><Lab id={step.lab} compact /></section>
+  if (step.type === 'facts') return <section className="lesson__facts"><h1><Rich text={step.title} /></h1><dl>{step.rows.map(r => <div key={r.label}><dt><Rich text={r.label} /></dt><dd><b className="num"><Rich text={r.value} /></b>{r.note && <span className="small mute"><Rich text={r.note} /></span>}</dd></div>)}</dl></section>
   if (step.type !== 'text') return null
-  const body = <div className="lesson__text"><h1>{step.title}</h1>{step.body.map((t, i) => <p key={i}><Rich text={t} /></p>)}</div>
+  const body = <div className="lesson__text"><h1><Rich text={step.title} /></h1>{step.body.map((t, i) => <p key={i}><Rich text={t} /></p>)}</div>
   return step.figure ? <section className="lesson__two">{body}<div className="lesson__fig"><Figure fig={step.figure} /></div></section> : <section className="lesson__one">{body}</section>
 }
 
