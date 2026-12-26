@@ -145,7 +145,7 @@ const m: Module = {
         { type: 'facts', title: 'Înălțimi de pornire, de la pardoseala finită', rows: [
           { label: 'Prize obișnuite', value: 'cam 30 cm', note: 'Mai sus dacă vrei să nu te apleci sau dacă folosește casa cineva în vârstă.' },
           { label: 'Întrerupătoare', value: '90-110 cm', note: 'Aici e obicei, nu o cifră fixă din lege. Alege o singură înălțime în toată casa.' },
-          { label: 'Prize peste blat', value: '110-115 cm', note: 'Blatul e pe la 90 cm, iar priza trebuie să rămână peste plintă.' },
+          { label: 'Prize peste blat', value: '105-110 cm', note: 'Blatul e pe la 90 cm, iar priza trebuie să rămână peste plintă.' },
           { label: 'Prize lângă pat', value: '60-70 cm', note: 'Puțin deasupra noptierei, cu întrerupător cap-scară.' },
           { label: 'Televizor pe perete', value: '100-130 cm', note: 'Ascunse în spatele ecranului: 3-4 prize și 2 rețele.' } ] },
         { type: 'choice', question: 'Vrei o priză pentru uscătorul de păr în baie. Unde o pui?', options: [
