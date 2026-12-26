@@ -26,7 +26,7 @@ function shuffle<T>(a: T[], seed: string): T[] {
   return o.map(i => a[i])
 }
 
-export interface ExerciseProps<S extends ExerciseStep = ExerciseStep> { step: S; onResult: (ok: boolean) => void; onNext: () => void; nextLabel?: string }
+export interface ExerciseProps<S extends ExerciseStep = ExerciseStep> { step: S; onResult: (ok: boolean) => void; onNext: () => void; nextLabel?: string; /** primul pas al lecției: îndemnul de a ghici e deja scris deasupra */ first?: boolean }
 export function Exercise(p: ExerciseProps) {
   switch (p.step.type) {
     case 'choice': return <Choice {...p} step={p.step} />
@@ -112,7 +112,7 @@ function Match({ step, onResult, onNext, nextLabel = 'Continuă' }: ExerciseProp
   </section>
 }
 
-function Estimate({ step, onResult, onNext, nextLabel = 'Continuă' }: ExerciseProps<Ex<'estimate'>>) {
+function Estimate({ step, onResult, onNext, nextLabel = 'Continuă', first }: ExerciseProps<Ex<'estimate'>>) {
   const { min, max } = step, dec = step.step % 1 ? String(step.step).split('.')[1].length : 0
   const mid = min + Math.round((max - min) / 2 / step.step) * step.step, [v, setV] = useState(+mid.toFixed(dec)), [shown, setShown] = useState(false)
   const ok = Math.abs(v - step.answer) <= step.tolerance + 1e-9, pc = (x: number) => Math.min(100, Math.max(0, ((x - min) / (max - min)) * 100))
@@ -127,6 +127,6 @@ function Estimate({ step, onResult, onNext, nextLabel = 'Continuă' }: ExerciseP
       <div className="est__ends small mute num"><span>{num(min, dec)}</span><span>{num(max, dec)} {step.unit}</span></div>
     </div>
     <Foot label={shown ? nextLabel : 'Verifică'} verdict={shown ? (ok ? 'bun' : 'gresit') : undefined} onClick={() => { if (shown) return onNext(); setShown(true); onResult(ok) }}>
-      {shown ? <><b>{ok ? 'Aproape la fix.' : v < step.answer ? 'E mai mult.' : 'E mai puțin.'}</b> <Rich text={step.why} /></> : <span className="mute">Nu trebuie să știi. Ghicește, apoi vezi de ce.</span>}</Foot>
+      {shown ? <><b>{ok ? 'Aproape la fix.' : v < step.answer ? 'E mai mult.' : 'E mai puțin.'}</b> <Rich text={step.why} /></> : !first && <span className="mute">Nu trebuie să știi. Ghicește, apoi vezi de ce.</span>}</Foot>
   </section>
 }

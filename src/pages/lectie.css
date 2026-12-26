@@ -9,6 +9,9 @@
 .lesson__ruler .is-now button { background: repeating-linear-gradient(90deg, var(--ember) 0 2px, transparent 2px calc((100% - 2px) / 5)) 0 100% / 100% 26px no-repeat; }
 .lesson__body { flex: 1; min-height: 0; overflow: auto; display: flex; padding: 10px 28px 124px; } .lesson__body--scene { position: static; overflow: visible; padding: 0; }
 .lesson__body > section:not(.ex, .panel, .lesson__end) { margin: auto; }
+/* primul pas: scopul lecției stă deasupra lui */
+.lesson__body--first { flex-direction: column; } .lesson__body--first::before, .lesson__body--first::after { content: ''; flex: 1 0 0; } .lesson__body--first > section:not(.panel, .lesson__end) { margin: 0 auto; } .lesson__body--first > * { flex-shrink: 0; }
+.lesson__goal { width: min(100%, 860px); margin: 0 auto; display: grid; grid-template-columns: 22px 1fr; gap: 2px 12px; font-size: 18px; line-height: 1.45; } .lesson__goal svg { color: var(--ember); margin-top: 2px; } .lesson__goal p { grid-column: 2; } .lesson__goal:has(+ .lesson__two) { width: min(100%, 1240px); margin-bottom: 24px; }
 .lesson h1 { font-size: 42px; letter-spacing: -.03em; }
 .lesson__text { display: grid; gap: 18px; font-size: 19px; line-height: 1.6; } .lesson__text h1 { margin-bottom: 6px; } .lesson__text p { max-width: 62ch; }
 .lesson__one { width: min(100%, 760px); } .lesson__one .lesson__text { font-size: 21px; } .lesson__one h1 { font-size: 52px; }
@@ -22,4 +25,4 @@
 .lesson__end .card li { font-size: 18px; line-height: 1.5; } .lesson__end .card li + li { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
 .lesson__acts { display: flex; gap: 8px; } .lesson__acts .btn { overflow: hidden; } .lesson__acts .btn:first-child { max-width: 440px; white-space: normal; padding-block: 11px; line-height: 1.3; }
 .lesson summary { cursor: pointer; color: var(--mute); } .lesson details ul { margin-top: 8px; display: grid; gap: 5px; }
-@media (max-height: 840px) { .lesson__fig { padding: 22px; } .lesson__text { font-size: 17.5px; gap: 14px; } .lesson h1 { font-size: 36px; } .lesson__one .lesson__text { font-size: 19px; } .lesson .layers__list li { padding: 7px 0; font-size: 14.5px; } .lesson .layers--h .layers__cut { height: 170px; } .lesson .seq li { padding-bottom: 13px; } .lesson .seq p { font-size: 15px; } .ex h1 { font-size: 30px; margin-bottom: 22px; } }
+@media (max-height: 840px) { .lesson__goal:has(+ .lesson__two) { margin-bottom: 10px; } .lesson__fig { padding: 22px; } .lesson__text { font-size: 17.5px; gap: 14px; } .lesson h1 { font-size: 36px; } .lesson__one .lesson__text { font-size: 19px; } .lesson .layers__list li { padding: 7px 0; font-size: 14.5px; } .lesson .layers--h .layers__cut { height: 170px; } .lesson .seq li { padding-bottom: 13px; } .lesson .seq p { font-size: 15px; } .ex h1 { font-size: 30px; margin-bottom: 22px; } }

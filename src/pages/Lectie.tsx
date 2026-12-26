@@ -1,7 +1,8 @@
-import { ArrowLeft, BookmarkSimple, X } from '@phosphor-icons/react'
+import { ArrowLeft, BookmarkSimple, Target, X } from '@phosphor-icons/react'
 import { useEffect, useRef, useState } from 'react'
 import { isExercise, lessonById, LESSONS } from '../content/index.ts'
 import type { Step } from '../content/types.ts'
+import { LESSON_INSET } from '../house/frame.ts'
 import HouseScene from '../house/HouseScene.tsx'
 import { stage, viewFor } from '../house/view.ts'
 import { Lab } from '../labs/index.tsx'
@@ -29,9 +30,10 @@ export default function Lectie({ id }: { id: string }) {
       <span className="small num lesson__count">{end ? 'Gata' : `${i + 1} din ${n}`}</span>
       <button className="icon" aria-label="Pasul anterior" title="Pasul anterior" disabled={!i} onClick={() => setI(i - 1)}><ArrowLeft size={19} /></button>
     </header>
-    <main ref={main} className={`lesson__body ${house || end ? 'lesson__body--scene' : ''}`}>
+    <main ref={main} className={`lesson__body ${house || end ? 'lesson__body--scene' : ''} ${i ? '' : 'lesson__body--first'}`}>
+      {!i && step && <div className="lesson__goal"><Target size={22} weight="fill" /><p>{lesson.goal}</p>{isExercise(step) && <p className="small mute">Nu trebuie să știi încă. Ghicește, apoi vezi de ce.</p>}</div>}
       {step && isExercise(step)
-        ? <Exercise key={i} step={step as ExerciseStep} onNext={next} nextLabel={i + 1 >= n ? 'Termină lecția' : 'Continuă'} onResult={ok => { setScore(s => (i in s ? s : { ...s, [i]: ok })); answer(`${id}#${i}`, ok) }} />
+        ? <Exercise key={i} first={!i} step={step as ExerciseStep} onNext={next} nextLabel={i + 1 >= n ? 'Termină lecția' : 'Continuă'} onResult={ok => { setScore(s => (i in s ? s : { ...s, [i]: ok })); answer(`${id}#${i}`, ok) }} />
         : step ? <><Show key={i} step={step} /><Foot label={i + 1 >= n ? 'Termină lecția' : 'Continuă'} onClick={next}>{step.type === 'lab' ? <span><b>Misiune.</b> {step.mission}</span> : null}</Foot></>
           : <End lesson={lesson} score={score} total={Object.keys(done).length} params={params} />}
     </main>
@@ -43,7 +45,7 @@ function Show({ step }: { step: Step }) {
   if (step.type === 'house') {
     const view = viewFor(step.layer), p = step.layer === 'ventilatie' ? { ...params, ventilation: true } : params
     return <>
-      <div className="lesson__scene"><HouseScene params={p} upTo={step.layer} view={view} focus={step.layer} level={0} inset={{ left: 480, right: 20, top: 80, bottom: 100 }} /></div>
+      <div className="lesson__scene"><HouseScene params={p} upTo={step.layer} view={view} focus={step.layer} level={0} fitPins inset={LESSON_INSET} /></div>
       <section className="lesson__aside panel glass"><h1>{step.title}</h1>{step.body.map((t, i) => <p key={i}><Rich text={t} /></p>)}<p className="small mute">Trage ca să rotești. Apasă pe punctele portocalii.</p></section>
     </>
   }

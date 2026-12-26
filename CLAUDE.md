@@ -10,7 +10,7 @@ Răspunde în limba utilizatorului; textele platformei rămân în română. Ter
 
 ## Cum lucrezi
 Fără Linear, spune-mi și oprește-te.
-1. Orice muncă are un issue, cu priority și dificultate (0-7, în Estimate). Dacă lipsește, creează-l. Ce urmează se alege după amândouă.
+1. Nu crea issue-uri fără aprobarea utilizatorului. Dacă munca nu are issue sau găsești altceva de făcut, spune în chat și întreabă. Orice issue are priority și dificultate (0-7, în Estimate); ce urmează se alege după amândouă.
 2. Pune-l In Progress. Lucrează pe ramura ta, doar în aria ta. Fișierele comune (`types.ts`, `package.json`, `src/ui/kit.tsx`) se schimbă doar la nevoie, în commituri mici.
 3. Înainte de commit: `npx tsc --noEmit`, `npm test`, `npm run check:content`, `npm run build`.
 4. Pe `main` se intră doar prin pull request, cu `Ref DEN-12` (numărul tău) în descriere. Fără număr în titlu sau în ramură și fără `Fixes`: Linear ar pune Done prea devreme.
