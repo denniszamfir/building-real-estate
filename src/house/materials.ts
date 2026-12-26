@@ -65,6 +65,7 @@ export function solid(mat: Mat, p: HouseParams): THREE.Material {
     roughness: l.rough ?? 0.9, metalness: l.metal ?? 0,
   })
 }
-export const cut = (mat: Mat) => new THREE.MeshBasicMaterial({ color: CUT[mat] ?? '#8d9194', side: THREE.BackSide, toneMapped: false, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -2 })
+/** Fața tăiată trebuie să câștige în fața stratului lipit de ea. Sub 8 unități, pe adâncime float, cele două încă pâlpâie. */
+export const cut = (mat: Mat) => new THREE.MeshBasicMaterial({ color: CUT[mat] ?? '#8d9194', side: THREE.BackSide, toneMapped: false, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -8 })
 export const ghost = () => new THREE.MeshBasicMaterial({ color: '#9fc3d8', transparent: true, opacity: 0.045, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })
 export const glow = (mat: Mat, on: boolean) => new THREE.MeshBasicMaterial({ color: GLOW[mat] ?? '#cfd8dc', transparent: !on, opacity: on ? 1 : 0.16, toneMapped: false })
