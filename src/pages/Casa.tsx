@@ -1,7 +1,7 @@
 import { ArrowCounterClockwise, BookOpen, Cube, DiceFive, House, Lightning, Pause, Play, Ruler, SquareSplitVertical } from '@phosphor-icons/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import energie from '../content/energie.json'
-import { MODULES } from '../content/index.ts'
+import { LESSONS, MODULES } from '../content/index.ts'
 import { estimate, LAMBDA, WALL_T } from '../engine/estimate.ts'
 import { LABELS, LIMITS, type Annex, type FacadeType, type HeatingType, type InsulationType, type InteriorStyle, type RoofType, type WallType } from '../engine/params.ts'
 import { phasesFor } from '../engine/phases.ts'
@@ -27,7 +27,7 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const SYSTEM_ID: Record<HeatingType, RegExp> = { pompa: /aer-apa/, gaz: /gaz/, peleti: /peleti/, electric: /electric/ }
 
 export default function Casa({ onDark }: { onDark: (d: boolean) => void }) {
-  const { params: p, set, generate, back, past } = useStore()
+  const { params: p, set, generate, back, past, done, at: saved } = useStore()
   const phases = useMemo(() => phasesFor(p), [p.wall, p.ventilation]), last = phases.length - 1
   const intro = useRef(!reduced() && !sessionStorage.getItem('intro')).current
   const [step, setStep] = useState(intro ? 0 : last), [playing, setPlaying] = useState(intro), [explain, setExplain] = useState(false)
@@ -51,6 +51,8 @@ export default function Casa({ onDark }: { onDark: (d: boolean) => void }) {
   const lossSum = e.losses.reduce((s, l) => s + l.wPerK, 0), worst = [...e.losses].sort((a, b) => b.wPerK - a.wPerK)[0]
   const order = phases.map(f => f.layer as string), spent = e.costs.filter(c => order.indexOf(c.layer) <= at).reduce((s, c) => s + c.lei, 0)
   const module = MODULES.find(m => m.id === phase.module), weeks = phases.slice(0, at + 1).reduce((s, f) => s + f.weeks, 0)
+  // până termină prima lecție, omul află aici ce e Prispa și de unde începe
+  const start = Object.keys(done).length ? null : LESSONS.find(l => saved[l.id]) ?? LESSONS[0]
   const [lo, hi] = LIMITS.width(p.floors), [pl, ph] = LIMITS.pitch(p.roof)
 
   return (
@@ -58,8 +60,13 @@ export default function Casa({ onDark }: { onDark: (d: boolean) => void }) {
       <div className="casa__scene">
         {mode === 'plan'
           ? <div className="casa__plan"><Plan2D params={p} level={lv} /></div>
-          : <HouseScene params={p} upTo={phase.layer} view={mode} focus={explain ? phase.layer : null} cutAt={cutAt} level={lv} inset={{ left: 348, right: 316, top: 84, bottom: 206 }} />}
+          : <HouseScene params={p} upTo={phase.layer} view={mode} focus={explain ? phase.layer : null} cutAt={cutAt} level={lv} inset={{ left: 348, right: 316, top: start ? 156 : 84, bottom: 206 }} />}
       </div>
+
+      {start && mode !== 'plan' && <section className="casa__start" aria-label="De unde începi">
+        <p>Prispa te învață cum se construiește o casă, de la teren la mobilă.</p>
+        <LinkButton kind="sun" href={href('lectie', start.id)}><BookOpen size={18} />{saved[start.id] ? 'Continuă lecția' : 'Începe prima lecție'}</LinkButton>
+      </section>}
 
       <section className="casa__left" aria-label="Setările casei">
         <div className="casa__title">
@@ -136,7 +143,7 @@ export default function Casa({ onDark }: { onDark: (d: boolean) => void }) {
         </div>
         <div className="casa__track">
           <div className="casa__trackhead">
-            <Button kind={playing && explain ? 'line' : 'sun'} onClick={play}>{playing && explain ? <Pause size={17} weight="fill" /> : <Play size={17} weight="fill" />}{playing && explain ? 'Oprește' : 'Construiește'}</Button>
+            <Button kind={playing && explain ? 'line' : start ? 'soft' : 'sun'} onClick={play}>{playing && explain ? <Pause size={17} weight="fill" /> : <Play size={17} weight="fill" />}{playing && explain ? 'Oprește' : 'Construiește'}</Button>
             {explain && module && <LinkButton kind="line" href={module.lessons[0] ? href('lectie', module.lessons[0].id) : href('lectii')}><BookOpen size={18} />Învață: {module.title.toLowerCase()}</LinkButton>}
             <span className="small mute num casa__week">Săptămâna {weeks} din {phases.reduce((s, f) => s + f.weeks, 0)}</span>
           </div>
