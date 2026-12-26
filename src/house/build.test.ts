@@ -1,5 +1,6 @@
+import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_PARAMS, normalize, type HouseParams } from '../engine/params.ts'
+import { DEFAULT_PARAMS, LIMITS, normalize, type HouseParams, type RoofType } from '../engine/params.ts'
 import { phasesFor } from '../engine/phases.ts'
 import { buildHouse } from './build.ts'
 
@@ -76,6 +77,7 @@ function fights(h: HouseParams): string[] {
 
 const CASES: Record<string, Partial<HouseParams>> = {
   'cărămidă, două ape, pergolă': {},
+  'cărămidă, patru ape, parter, pergolă': { roof: 'patru-ape', floors: 1, width: 14 },
   'lemn, terasă, garaj': { wall: 'lemn', roof: 'terasa', annex: 'garaj', insulation: 'fibra', heating: 'gaz', width: 15 },
   'BCA, patru ape, parter, radiatoare': { wall: 'bca', roof: 'patru-ape', floors: 1, floorHeating: false, annex: 'garaj', insulation: 'eps', heating: 'peleti' },
   'lemn, o apă, parter, lată': { wall: 'lemn', roof: 'o-apa', floors: 1, width: 18, depth: 11, facade: 'lemn', annex: 'fara' },
@@ -83,4 +85,34 @@ const CASES: Record<string, Partial<HouseParams>> = {
 }
 describe('casa 3D', () => {
   for (const [name, p] of Object.entries(CASES)) it(`nu are materiale suprapuse în același plan: ${name}`, () => expect(fights(normalize({ ...DEFAULT_PARAMS, ...p }))).toEqual([]), 30000)
+})
+
+/** Piesele pergolei (stâlpi, grinzi, lamele, podea) prin care trece acoperișul. */
+function pergolaHits(h: HouseParams): number {
+  const { parts } = buildHouse(h), boxes: THREE.Box3[] = [], tri = new THREE.Triangle()
+  for (const q of parts) if ((q.layer === 'structura' && q.mat === 'frame') || (q.layer === 'finisaje' && q.mat === 'deck')) {
+    const a = q.geometry.attributes.position.array as Float32Array
+    // fiecare piesă e o cutie de 12 triunghiuri; atingerea de 1 mm nu se pune
+    for (let i = 0; i < a.length; i += 108) boxes.push(new THREE.Box3().setFromArray(a.slice(i, i + 108)).expandByScalar(-0.001))
+  }
+  expect(boxes.length).toBeGreaterThan(10)
+  const hit = new Set<THREE.Box3>()
+  for (const q of parts) if (q.layer === 'acoperis') {
+    const a = q.geometry.attributes.position.array
+    for (let i = 0; i < a.length; i += 9) {
+      tri.a.fromArray(a, i); tri.b.fromArray(a, i + 3); tri.c.fromArray(a, i + 6)
+      for (const b of boxes) if (!hit.has(b) && b.intersectsTriangle(tri)) hit.add(b)
+    }
+  }
+  return hit.size
+}
+describe('pergola', () => {
+  for (const floors of [1, 2] as const) for (const roof of ['doua-ape', 'patru-ape', 'o-apa', 'terasa'] as RoofType[]) it(`nu e tăiată de acoperiș: ${roof}, ${floors === 1 ? 'parter' : 'cu etaj'}`, () => {
+    const [lo, hi] = LIMITS.pitch(roof), bad: string[] = []
+    for (const pitch of new Set([lo, Math.round((lo + hi) / 2), hi])) for (const insulationCm of [5, 30]) for (const [width, depth] of [[9, 8], [18, 11]]) {
+      const n = pergolaHits(normalize({ ...DEFAULT_PARAMS, annex: 'pergola', floors, roof, pitch, insulationCm, width, depth }))
+      if (n) bad.push(`${pitch}°, izolație ${insulationCm} cm, ${width} × ${depth} m: ${n} piese`)
+    }
+    expect(bad).toEqual([])
+  }, 30000)
 })

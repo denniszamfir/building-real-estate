@@ -267,7 +267,7 @@ export function buildHouse(p: HouseParams, plan: Plan = makePlan(p)): Built {
 
   systems(k, p, plan, X, Z)
   for (const r of plan.rooms) furnish(k, r, plan, X, Z)
-  annex(k, p, { ox, oz, hx, hz, T })
+  annex(k, p, { ox, oz, hx, hz, T, over })
   garden(k, p, gx, gz, ox, oz)
 
   const topY = p.roof === 'terasa' ? base + 0.9 : p.roof === 'o-apa' ? roofY(0, oz) + 0.4 : p.roof === 'doua-ape' ? roofY(0, 0) + 0.4 : roofY(0, 0) + 0.4
@@ -477,7 +477,7 @@ function garden(k: Kit, p: HouseParams, gx: number, gz: number, ox: number, oz: 
   for (let i = 0; i < 4; i++) k.put(L, 'stone', ox * 0.62, GROUND, oz + 1.2 + i * 0.75, 1.1, 0.035, 0.5)
 }
 
-function annex(k: Kit, p: HouseParams, g: { ox: number; oz: number; hx: number; hz: number; T: number }) {
+function annex(k: Kit, p: HouseParams, g: { ox: number; oz: number; hx: number; hz: number; T: number; over: number }) {
   const { ox, oz } = g
   if (p.annex === 'garaj') {
     const x0 = ox, x1 = ox + 3.9, z0 = -oz + 0.6, z1 = z0 + 6.2, h = 2.55
@@ -490,10 +490,12 @@ function annex(k: Kit, p: HouseParams, g: { ox: number; oz: number; hx: number; 
   }
   if (p.annex === 'pergola') {
     const w = Math.min(g.hx * 1.25, 7.6), x0 = -g.hx + 0.2, x1 = x0 + w, z0 = oz, z1 = oz + 3.1, h = 2.62
+    // la parter, streașina coboară până în dreptul pergolei: atunci ea stă separat, dincolo de jgheab, pe stâlpii ei
+    const free = p.floors === 1 && (p.roof === 'doua-ape' || p.roof === 'patru-ape'), zb = free ? oz + g.over + 0.3 : z0, zs = zb + (free ? 0.12 : 0.08)
     k.box('finisaje', 'deck', [x0 - 0.1, GROUND, z0], [x1 + 0.1, -0.03, z1 + 0.2])
-    for (const x of [x0 + 0.08, (x0 + x1) / 2, x1 - 0.08]) k.put('structura', 'frame', x, -0.03, z1 - 0.08, 0.1, h, 0.1)
-    k.box('structura', 'frame', [x0, h - 0.03, z1 - 0.14], [x1, h + 0.13, z1 - 0.02]); k.box('structura', 'frame', [x0, h - 0.03, z0 + 0.0], [x1, h + 0.13, z0 + 0.08]); for (const x of [x0, x1 - 0.1]) k.box('structura', 'frame', [x, h - 0.03, z0 + 0.08], [x + 0.1, h + 0.13, z1 - 0.14])
-    for (let x = x0 + 0.25; x < x1 - 0.15; x += 0.24) k.box('finisaje', 'deck', [x, h, z0 + 0.08], [x + 0.045, h + 0.12, z1 - 0.14])
+    for (const x of [x0 + 0.08, (x0 + x1) / 2, x1 - 0.08]) { k.put('structura', 'frame', x, -0.03, z1 - 0.08, 0.1, h, 0.1); if (free) k.put('structura', 'frame', x, -0.03, zb + 0.06, 0.1, h, 0.1) }
+    k.box('structura', 'frame', [x0, h - 0.03, z1 - 0.14], [x1, h + 0.13, z1 - 0.02]); k.box('structura', 'frame', [x0, h - 0.03, zb], [x1, h + 0.13, zs]); for (const x of [x0, x1 - 0.1]) k.box('structura', 'frame', [x, h - 0.03, zs], [x + 0.1, h + 0.13, z1 - 0.14])
+    for (let x = x0 + 0.25; x < x1 - 0.15; x += 0.24) k.box('finisaje', 'deck', [x, h, zs], [x + 0.045, h + 0.12, z1 - 0.14])
     k.put('mobilier', 'fabric', x0 + 1.4, 0.1, z0 + 1.7, 1.9, 0.3, 0.75); k.put('mobilier', 'fabric', x0 + 1.4, 0.35, z0 + 1.4, 1.9, 0.35, 0.16); k.put('mobilier', 'joinery', x0 + 1.5, 0.2, z0 + 2.55, 0.9, 0.04, 0.5); k.put('mobilier', 'joinery', x0 + 1.5, -0.03, z0 + 2.55, 0.6, 0.23, 0.3)
   }
 }
