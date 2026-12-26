@@ -1,0 +1,86 @@
+import { describe, expect, it } from 'vitest'
+import { DEFAULT_PARAMS, normalize, type HouseParams } from '../engine/params.ts'
+import { phasesFor } from '../engine/phases.ts'
+import { buildHouse } from './build.ts'
+
+/** Două materiale cu fețe în același plan, privite din aceeași parte, pâlpâie pe ecran (z-fighting). */
+const GAP = 0.0015, MIN_AREA = 0.002
+const SYSTEMS = ['electric', 'sanitare', 'incalzire', 'ventilatie']
+interface Tri { p: number[]; n: number[]; d: number; part: number; lo: number[]; hi: number[] }
+type P2 = [number, number]
+
+/** aria comună a două triunghiuri și centrul ei */
+function overlap(A: P2[], B: P2[]): { area: number; c: P2 } {
+  const side = (a: P2, b: P2, q: P2) => (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]), s = Math.sign(side(B[0], B[1], B[2]))
+  let o = A
+  for (let i = 0; i < 3; i++) {
+    const r: P2[] = []
+    o.forEach((q, j) => {
+      const w = o[(j + 1) % o.length], x = s * side(B[i], B[(i + 1) % 3], q), y = s * side(B[i], B[(i + 1) % 3], w), t = x / (x - y)
+      if (x >= 0) r.push(q)
+      if (x * y < 0) r.push([q[0] + t * (w[0] - q[0]), q[1] + t * (w[1] - q[1])])
+    })
+    o = r
+  }
+  const area = Math.abs(o.reduce((v, q, i) => { const w = o[(i + 1) % o.length]; return v + q[0] * w[1] - w[0] * q[1] }, 0)) / 2
+  return { area, c: [o.reduce((v, q) => v + q[0], 0) / o.length, o.reduce((v, q) => v + q[1], 0) / o.length] }
+}
+
+/** Perechile de materiale care se bat pentru același loc, în orice etapă a construcției. */
+function fights(h: HouseParams): string[] {
+  const { parts } = buildHouse(h), order = phasesFor(h).map(p => p.layer as string), tris: Tri[] = [], planes = new Map<string, Tri[]>(), sum = new Map<string, { area: number; at: string }>()
+  parts.forEach((q, part) => {
+    const a = q.geometry.attributes.position.array
+    for (let i = 0; i < a.length; i += 9) {
+      const p = [...a.slice(i, i + 9)], u = [0, 1, 2].map(k => p[k + 3] - p[k]), v = [0, 1, 2].map(k => p[k + 6] - p[k])
+      const c = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...c)
+      if (l < 1e-5) continue
+      const n = c.map(x => x / l), t = { p, n, d: n[0] * p[0] + n[1] * p[1] + n[2] * p[2], part, lo: [0, 1, 2].map(k => Math.min(p[k], p[k + 3], p[k + 6])), hi: [0, 1, 2].map(k => Math.max(p[k], p[k + 3], p[k + 6])) }
+      const key = n.map(x => Math.round(x * 50)).join(); tris.push(t); planes.set(key, [...(planes.get(key) ?? []), t])
+    }
+  })
+  // un punct e ascuns dacă o rază care pleacă din el iese din mai multe volume decât intră
+  const hiddenBy = (o: number[]) => {
+    const w = new Map<string, number>(), [dx, dy, dz] = [0.3217, 0.8431, 0.4306]
+    for (const { p, part } of tris) {
+      const ax = p[3] - p[0], ay = p[4] - p[1], az = p[5] - p[2], bx = p[6] - p[0], by = p[7] - p[1], bz = p[8] - p[2], sx = o[0] - p[0], sy = o[1] - p[1], sz = o[2] - p[2]
+      const hx = dy * bz - dz * by, hy = dz * bx - dx * bz, hz = dx * by - dy * bx, det = ax * hx + ay * hy + az * hz
+      if (Math.abs(det) < 1e-12) continue
+      const u = (sx * hx + sy * hy + sz * hz) / det; if (u < 0 || u > 1) continue
+      const qx = sy * az - sz * ay, qy = sz * ax - sx * az, qz = sx * ay - sy * ax, v = (dx * qx + dy * qy + dz * qz) / det; if (v < 0 || u + v > 1) continue
+      if ((bx * qx + by * qy + bz * qz) / det > 0) { const l = parts[part].layer; w.set(l, (w.get(l) ?? 0) + (det < 0 ? 1 : -1)) }
+    }
+    return [...w].filter(([, n]) => n > 0).map(([l]) => l)
+  }
+  for (const list of planes.values()) {
+    list.sort((a, b) => a.d - b.d)
+    list.forEach((a, i) => {
+      for (let j = i + 1; j < list.length && list[j].d - a.d < GAP; j++) {
+        const b = list[j], A = parts[a.part], B = parts[b.part]
+        if (A.mat === B.mat || a.n[0] * b.n[0] + a.n[1] * b.n[1] + a.n[2] * b.n[2] < 0.99999 || [0, 1, 2].some(k => a.lo[k] > b.hi[k] + GAP || b.lo[k] > a.hi[k] + GAP)) continue
+        const ax = [0, 1, 2].reduce((m, k) => (Math.abs(a.n[k]) > Math.abs(a.n[m]) ? k : m)), [u, v] = [0, 1, 2].filter(k => k !== ax), flat = (t: Tri) => [0, 3, 6].map(o => [t.p[o + u], t.p[o + v]] as P2)
+        const { area, c } = overlap(flat(a), flat(b)); if (!(area > 2e-5)) continue
+        const at = [0, 0, 0]; at[u] = c[0]; at[v] = c[1]; at[ax] = (b.d - a.n[u] * c[0] - a.n[v] * c[1]) / a.n[ax]
+        const la = A.layer as string, lb = B.layer as string, hide = hiddenBy(at.map((x, k) => x + a.n[k] * 0.004))
+        // în raze X instalațiile se văd prin restul casei
+        const xray = SYSTEMS.includes(la) && SYSTEMS.includes(lb) && !hide.some(l => SYSTEMS.includes(l))
+        const first = Math.max(order.indexOf(la), order.indexOf(lb)), known = order.includes(la) && order.includes(lb)
+        if (!xray && (!known || hide.some(l => order.includes(l) && order.indexOf(l) <= first))) continue
+        const key = [A.key, B.key].sort().join(' | '), r = sum.get(key) ?? { area: 0, at: '' }
+        r.area += area / Math.abs(a.n[ax]); r.at ||= at.map(x => x.toFixed(2)).join(' '); sum.set(key, r)
+      }
+    })
+  }
+  return [...sum].filter(([, r]) => r.area > MIN_AREA).map(([k, r]) => `${k}: ${r.area.toFixed(3)} m² la ${r.at}`)
+}
+
+const CASES: Record<string, Partial<HouseParams>> = {
+  'cărămidă, două ape, pergolă': {},
+  'lemn, terasă, garaj': { wall: 'lemn', roof: 'terasa', annex: 'garaj', insulation: 'fibra', heating: 'gaz', width: 15 },
+  'BCA, patru ape, parter, radiatoare': { wall: 'bca', roof: 'patru-ape', floors: 1, floorHeating: false, annex: 'garaj', insulation: 'eps', heating: 'peleti' },
+  'lemn, o apă, parter, lată': { wall: 'lemn', roof: 'o-apa', floors: 1, width: 18, depth: 11, facade: 'lemn', annex: 'fara' },
+  'BCA, două ape, îngustă, radiatoare': { wall: 'bca', width: 9, depth: 8, floorHeating: false, insulationCm: 10 },
+}
+describe('casa 3D', () => {
+  for (const [name, p] of Object.entries(CASES)) it(`nu are materiale suprapuse în același plan: ${name}`, () => expect(fights(normalize({ ...DEFAULT_PARAMS, ...p }))).toEqual([]), 30000)
+})

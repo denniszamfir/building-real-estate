@@ -18,6 +18,10 @@
 - De verificat la sursă: lățimile ușilor (ghid Hornbach) și cursurile UPT și UTCN au fost găsite prin căutare, paginile nu s-au putut deschide de aici.
 - „Case din Pinterest” schimbă și ea `src/house/`: pornește de la `main` la zi.
 
+### Suprafețe care pâlpâiau în casa 3D (gata)
+- Două materiale nu au voie să aibă fețe în același plan: în `build.ts` unul iese cu `LIP` peste celălalt. `build.test.ts` le caută pe 5 case, în fiecare etapă.
+- Rămas: la casele cu parter și pergolă, căpriorii pot intra în lamelele pergolei.
+
 ## Idei pentru mai târziu
 Niciuna nu e începută. Câte un chat și o ramură pentru fiecare.
 
