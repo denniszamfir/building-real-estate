@@ -5,8 +5,9 @@ Platformă web în română, doar pentru desktop, care generează case 3D și î
 Statusul, sarcinile și deciziile sunt în Linear, proiectul Prispa.
 Înainte să începi, citește proiectul, «Context și decizii» și issue-ul.
 Dacă munca nu are issue, creează-l. La început: In Progress.
-La final: deschide pull request, iar după ce trec verificările fă tu merge (squash), fără să aștepți utilizatorul. Dacă pică, repară întâi. Apoi comentariu cu ce ai schimbat și In Review. Niciodată Done.
-În descrierea pull request-ului scrie `Ref DEN-12`, cu numărul issue-ului. Nu pune numărul în titlu sau în numele ramurii și nu scrie `Fixes`: Linear ar pune singur Done la merge.
+La final: deschide pull request, iar după ce trec verificările fă tu merge (squash), fără să aștepți utilizatorul. Dacă pică, repară întâi. Apoi comentariu cu ce ai schimbat și Done, pus tot de tine. Dacă a rămas ceva din issue, rămâne In Progress.
+În descrierea pull request-ului scrie `Ref DEN-12`, cu numărul issue-ului. Nu pune numărul în titlu sau în numele ramurii și nu scrie `Fixes`: Linear ar pune Done la merge chiar dacă mai e de lucru.
+Fiecare issue are priority și dificultate, de la 0 la 7, în câmpul Estimate. Când creezi un issue, pune-le pe amândouă. Ce urmează se alege după amândouă.
 Dacă Linear nu e disponibil, spune-mi și oprește-te.
 
 ## Comenzi
