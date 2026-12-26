@@ -5,7 +5,7 @@ Platformă web în română, doar pentru desktop, care generează case 3D și î
 Statusul, sarcinile și deciziile sunt în Linear, proiectul Temelie.
 Înainte să începi, citește proiectul, «Context și decizii» și issue-ul.
 Dacă munca nu are issue, creează-l. La început: In Progress.
-La final: comentariu cu ce ai schimbat, apoi In Review. Niciodată Done.
+La final: deschide pull request, iar după ce trec verificările fă tu merge (squash), fără să aștepți utilizatorul. Dacă pică, repară întâi. Apoi comentariu cu ce ai schimbat și In Review. Niciodată Done.
 În descrierea pull request-ului scrie `Ref DEN-12`, cu numărul issue-ului. Nu pune numărul în titlu sau în numele ramurii și nu scrie `Fixes`: Linear ar pune singur Done la merge.
 Dacă Linear nu e disponibil, spune-mi și oprește-te.
 
