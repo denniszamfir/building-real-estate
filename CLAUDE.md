@@ -1,6 +1,6 @@
 # Temelie
 
-Platformă web în română, doar pentru desktop, care generează case 3D și învață un începător cum se construiește o casă. Răspunde în limba în care e scris mesajul utilizatorului. Textele platformei rămân în română.
+Platformă web în română, doar pentru desktop, care generează case 3D și învață un începător cum se construiește o casă. Răspunde în limba în care e scris mesajul utilizatorului. Textele platformei rămân în română. Când menționezi un issue, spune și ce este, nu doar numărul.
 
 Statusul, sarcinile și deciziile sunt în Linear, proiectul Temelie.
 Înainte să începi, citește proiectul, «Context și decizii» și issue-ul.
