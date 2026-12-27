@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { DEFAULT_PARAMS, LIMITS, normalize, type HouseParams, type RoofType } from '../engine/params.ts'
 import { phasesFor } from '../engine/phases.ts'
 import { makePlan, openingArea } from '../engine/plan.ts'
+import { stoneOf } from '../engine/stone.ts'
 import { buildHouse } from './build.ts'
 import { frame } from './frame.ts'
 
@@ -94,6 +95,11 @@ const CASES: Record<string, Partial<HouseParams>> = {
   'cărămidă, fronton din sticlă': { gableGlass: true },
   'lemn, fronton din sticlă, parter, garaj': { gableGlass: true, wall: 'lemn', floors: 1, width: 14, pitch: 22, annex: 'garaj' },
   'BCA, fronton din sticlă, îngustă, tablă până jos': { gableGlass: true, wall: 'bca', width: 9, depth: 11, pitch: 46, cover: 'tabla', coverDown: true, insulationCm: 5 },
+  'cărămidă, piatră, cu etaj, pergolă': { stone: true },
+  'BCA, piatră, parter, fronton din sticlă': { stone: true, gableGlass: true, wall: 'bca', floors: 1, width: 14, annex: 'fara' },
+  'lemn, piatră, terasă, parter': { stone: true, wall: 'lemn', roof: 'terasa', floors: 1, annex: 'fara' },
+  'lemn, piatră, tablă și pe pereți': { stone: true, cover: 'tabla', coverDown: true, wall: 'lemn', annex: 'fara' },
+  'cărămidă, piatră, patru ape, garaj': { stone: true, roof: 'patru-ape', floors: 1, width: 15, annex: 'garaj' },
 }
 describe('casa 3D', () => {
   for (const [name, p] of Object.entries(CASES)) it(`nu are materiale suprapuse în același plan: ${name}`, () => expect(fights(normalize({ ...DEFAULT_PARAMS, ...p }))).toEqual([]), 30000)
@@ -228,4 +234,28 @@ describe('frontonul din sticlă', () => {
     }
   })
   it('apare doar la două ape', () => { for (const roof of ['patru-ape', 'o-apa', 'terasa'] as RoofType[]) expect(sheet({ roof, gableGlass: true }, 'ferestre', 'mullion').pts).toEqual([]) })
+})
+
+describe('piatra', () => {
+  it('apare doar când e aleasă: coș, plus garajul sau capătul de est al parterului', () => {
+    for (const mat of ['fieldstone', 'chimney']) for (const layer of ['pereti', 'izolatie']) expect(sheet({}, layer, mat).pts).toEqual([])
+    for (const roof of [...PITCHED, 'terasa'] as RoofType[]) for (const floors of [1, 2] as const) {
+      expect(sheet({ stone: true, roof, floors }, 'pereti', 'chimney').pts.length).toBeGreaterThan(0)
+      const { pts, outer } = sheet({ stone: true, roof, floors, annex: 'fara' }, 'izolatie', 'fieldstone')
+      expect(Math.max(...pts.map(p => p[0]))).toBeCloseTo(outer.x + 0.05, 3)
+      if (floors === 2) expect(Math.max(...pts.map(p => p[1]))).toBeCloseTo(2.95, 3) // doar parterul
+      expect(sheet({ stone: true, roof, floors, annex: 'garaj' }, 'pereti', 'fieldstone').pts.length).toBeGreaterThan(0)
+    }
+  })
+  it('coșul iese peste învelitoare și nu acoperă ferestre', () => {
+    for (const roof of [...PITCHED, 'terasa'] as RoofType[]) for (const pitch of LIMITS.pitch(roof)) for (const floors of [1, 2] as const) for (const [w, d] of [[9, 8], [12.4, 9], [18, 11], [9, 11]]) for (const gableGlass of [false, true]) {
+      const h = normalize({ ...DEFAULT_PARAMS, stone: true, roof, pitch, floors, width: w, depth: d, gableGlass, glazing: 1 }), plan = makePlan(h), { chimney: c } = stoneOf(h, plan)!, name = `${roof} ${pitch}° ${floors} ${h.width}x${h.depth}`
+      expect(c.width, name).toBeGreaterThan(0.5)
+      for (const o of plan.outer.filter(o => o.side === c.side).flatMap(o => o.openings)) expect(o.at > c.at + c.width / 2 || o.at + o.width < c.at - c.width / 2, name).toBe(true)
+      const near = sheet(h, 'acoperis', roof === 'terasa' ? 'facade' : 'roofing').pts, b = buildHouse(h)
+      const x = c.side === 'vest' ? -b.outer.x : c.at - h.width / 2, z = c.side === 'vest' ? c.at - h.depth / 2 : -b.outer.z
+      const local = Math.max(0, ...near.filter(p => Math.hypot(p[0] - x, p[2] - z) < 0.6).map(p => p[1]))
+      expect(c.top, name).toBeGreaterThan(local + 0.4)
+    }
+  }, 30000)
 })

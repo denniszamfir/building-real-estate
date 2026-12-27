@@ -105,6 +105,7 @@ export default function Casa({ onDark }: { onDark: (d: boolean) => void }) {
               <Pills small label="Izolația" value={p.insulation} options={opts<InsulationType>(LABELS.insulation)} onChange={insulation => set({ insulation })} />
               <Slider label="Grosimea izolației" unit="cm" value={p.insulationCm} min={5} max={30} step={1} onChange={insulationCm => set({ insulationCm })} />
               <Pills small label="Fațada" value={p.facade} options={opts<FacadeType>(LABELS.facade)} onChange={facade => set({ facade })} />
+              <Switch label="Volum și coș din piatră" on={p.stone} onChange={stone => { set({ stone }); if (stone) setMode('exterior') }} />
             </>}
             {tab === 'Energie' && <>
               <Slider label="Cât de multă sticlă" value={p.glazing} min={0.2} max={1} step={0.05} format={() => `${num(e.windowArea)} m²`} onChange={glazing => set({ glazing })} />

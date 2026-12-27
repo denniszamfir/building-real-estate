@@ -147,7 +147,7 @@ function World(props: Omit<SceneProps, 'nav'> & { nav: Ref<Nav>; built: Built; s
   const visible = (l: HouseLayer) => (l as string) === 'capac' ? at === 0 : (l as string) === 'trasare' ? at < 2 : SYSTEMS.includes(l) ? order.indexOf(l) <= at && order.includes(l) && (xray || (view !== 'exterior' && !vault) || ['incalzire', 'sanitare'].includes(l)) : order.indexOf(l) <= at
   const sun = built.outer.x + 8
   return <>
-    <Rig nav={props.nav} built={built} view={view} level={level} vault={vault} west={glassGable(params) && !props.fitPins} inset={inset} zoom={zoom} fit={props.fitPins ? shown : undefined} />
+    <Rig nav={props.nav} built={built} view={view} level={level} vault={vault} west={(glassGable(params) || (params.stone && params.annex !== 'garaj')) && !props.fitPins} inset={inset} zoom={zoom} fit={props.fitPins ? shown : undefined} />
     <ambientLight intensity={0.12} />
     <directionalLight position={[-sun * 0.75, 17, sun]} intensity={1.75} color="#fff1dd" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.03} shadow-radius={5}>
       <orthographicCamera attach="shadow-camera" args={[-17, 17, 17, -17, 1, 60]} />

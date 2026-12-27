@@ -82,5 +82,12 @@ describe('estimarea', () => {
     expect(area(46)).toBeGreaterThan(area(34)); expect(area(34)).toBeGreaterThan(area(22))
     for (const roof of ['o-apa', 'terasa', 'patru-ape'] as const) { const p = normalize({ ...DEFAULT_PARAMS, roof }); expect(estimate({ ...p, gableGlass: true })).toEqual(estimate(p)) }
   })
-  it('casa-model din lecții rămâne cu țiglă', () => { expect(MODEL_HOUSE.cover).toBe('tigla'); expect(MODEL_HOUSE.coverDown).toBe(false); expect(MODEL_HOUSE.gableGlass).toBe(false) })
+  it('piatra intră în cost, la pereți și la fațadă, fără să schimbe restul', () => {
+    for (const annex of ['fara', 'garaj', 'pergola'] as const) for (const facade of ['alb', 'lemn', 'caramida', 'grafit'] as const) for (const floors of [1, 2] as const) {
+      const p = normalize({ ...DEFAULT_PARAMS, annex, facade, floors }), a = estimate(p), b = estimate({ ...p, stone: true })
+      for (const c of a.costs) { const d = b.costs.find(x => x.layer === c.layer)!.lei - c.lei; if (c.layer === 'pereti' || c.layer === 'izolatie') expect(d, c.layer).toBeGreaterThan(0); else expect(d, c.layer).toBe(0) }
+      expect(b.total - a.total).toBeGreaterThan(30000); expect(b.total - a.total).toBeLessThan(150000)
+    }
+  })
+  it('casa-model din lecții rămâne cu țiglă', () => { expect(MODEL_HOUSE.cover).toBe('tigla'); expect(MODEL_HOUSE.coverDown).toBe(false); expect(MODEL_HOUSE.gableGlass).toBe(false); expect(MODEL_HOUSE.stone).toBe(false) })
 })

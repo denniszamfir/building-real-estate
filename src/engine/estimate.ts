@@ -1,5 +1,6 @@
 import { metalRoof, metalWalls, type HouseParams } from './params.ts'
 import { area, makePlan, openingArea, STOREY, type Plan } from './plan.ts'
+import { stoneOf } from './stone.ts'
 
 export const LAMBDA = { caramida: 0.2, bca: 0.105, lemn: 0.05, eps: 0.038, vata: 0.036, fibra: 0.038 }
 export const WALL_T = { caramida: 0.25, bca: 0.25, lemn: 0.16 }
@@ -47,16 +48,20 @@ export function estimate(p: HouseParams, plan: Plan = makePlan(p)): Estimate {
   // Tabla fălțuită montată e o estimare din cifrele lecțiilor: montajul și accesoriile țiglei metalice (circa 150 lei/mp) plus foile (85-120).
   // Ies circa 250 lei/mp, față de 225 la țigla ceramică. Fără regie și TVA: 165 lei pe perete, cu 20 mai mult pe acoperiș.
   const sheet = metalWalls(p) ? 2 * W * STOREY * p.floors - plan.outer.filter(o => o.side === 'sud' || o.side === 'nord').flatMap(o => o.openings).reduce((s, o) => s + o.width * o.height, 0) : 0
+  // Piatra montată e o estimare: mijlocul plajei din fișa „Piatră naturală” (190-410 lei/mp, circa 250 fără TVA),
+  // manopera 160 (120-200 lei/mp la lucrări cu colțuri) și adezivul 30 (10-50 lei/mp), după prolist.ro/care-este-pretul-placarii-cu-piatra-decorativa.
+  // Coșul, tot estimare: circa 840 lei/m canalul ceramic montat, 750 lei fundația, iar în jurul lui zid și piatră.
+  const stone = stoneOf(p, plan), cladding = 440, chimney = stone ? (stone.chimney.top + 0.35) * 840 + 750 + stone.mantle * (270 + cladding) : 0
   const facade = { alb: 0, grafit: 10, lemn: 260, caramida: 220 }[p.facade]
   const c: CostRow[] = [
     { layer: 'teren', label: 'Proiect, avize, organizare', lei: 45000 + usable * 90 },
     { layer: 'fundatie', label: 'Fundație și placă pe sol', lei: footprint * 760 },
-    { layer: 'pereti', label: 'Pereți', lei: gross * { caramida: 270, bca: 235, lemn: 430 }[p.wall] + plan.inner.reduce((s, w) => s + (w.to - w.from), 0) * 2.7 * 150 },
+    { layer: 'pereti', label: 'Pereți', lei: gross * { caramida: 270, bca: 235, lemn: 430 }[p.wall] + plan.inner.reduce((s, w) => s + (w.to - w.from), 0) * 2.7 * 150 + chimney },
     { layer: 'structura', label: 'Stâlpișori, centuri, scară', lei: footprint * p.floors * (p.wall === 'lemn' ? 190 : 270) },
     { layer: 'plansee', label: 'Planșee', lei: footprint * (p.floors === 2 ? 1 : 0.55) * 430 },
     { layer: 'acoperis', label: 'Acoperiș', lei: roofArea * { 'doua-ape': 480, 'patru-ape': 560, 'o-apa': 440, terasa: 620 }[p.roof] + (metalRoof(p) ? roofArea * 20 : 0) },
     { layer: 'ferestre', label: 'Ferestre și uși exterioare', lei: windowArea * 1100 + 5000 },
-    { layer: 'izolatie', label: 'Termoizolație și fațadă', lei: wallArea * (170 + p.insulationCm * { eps: 5, vata: 8, fibra: 12 }[p.insulation] + facade) + sheet * (165 - facade) },
+    { layer: 'izolatie', label: 'Termoizolație și fațadă', lei: wallArea * (170 + p.insulationCm * { eps: 5, vata: 8, fibra: 12 }[p.insulation] + facade) + sheet * (165 - facade) + (stone ? stone.wallArea * (cladding - facade) + stone.garageArea * cladding : 0) },
     { layer: 'electric', label: 'Instalație electrică', lei: usable * 290 },
     { layer: 'sanitare', label: 'Instalații sanitare', lei: 9000 + usable * 190 },
     { layer: 'incalzire', label: 'Încălzire', lei: { pompa: 26000, gaz: 11000, peleti: 16500, electric: 6000 }[p.heating] + usable * (p.floorHeating ? 170 : 120) },
