@@ -17,6 +17,7 @@ const LIST = {
   bitum: ph('bitumen', 'Bitumen', 'Rob Tuytel'), sapa: ph('brushed_concrete', 'Brushed Concrete', 'Dario Barresi, Dimitrios Savva'),
   'tencuiala-ciment': ph('white_plaster_02', 'White Plaster 02', 'Rob Tuytel'), 'tencuiala-ipsos': acg('PaintedPlaster017'), 'tencuiala-var': ph('painted_plaster_wall', 'Painted Plaster Wall', 'Amal Kumar'), 'tencuiala-lut': ph('patterned_clay_plaster', 'Patterned Clay Plaster', 'Amal Kumar'),
   microciment: ph('plastered_wall_04', 'Plastered Wall 04', 'Rob Tuytel'), 'parchet-masiv': ph('herringbone_parquet', 'Herringbone Parquet', 'Jenelle van Heerden, Sergej Majboroda'), 'parchet-triplu': ph('wood_floor', 'Wood Floor', 'Dimitrios Savva'), furnir: ph('walnut_veneer', 'Walnut Veneer', 'Jenelle van Heerden'),
+  'piatra-stivuita': ph('stacked_stone_wall', 'Stacked Stone Wall', 'Dimitrios Savva', 'luminată, trecută spre gri'), 'piatra-rustica': ph('rustic_stone_wall', 'Rustic Stone Wall', 'Dimitrios Savva', 'luminată, trecută spre gri'),
   epdm: acg('Rubber004'), fotovoltaic: acg('SolarPanel003'),
   'teava-cupru': { file: '', ai: true },
 } satisfies Record<string, Credit | Generated>

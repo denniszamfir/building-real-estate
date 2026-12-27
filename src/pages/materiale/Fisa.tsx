@@ -5,7 +5,7 @@ import type { Material } from '../../content/types.ts'
 import { go, href } from '../../lib/router.ts'
 import { Big, Cons, Dots, LinkButton, num, Pros, Rich } from '../../ui/kit.tsx'
 import { comparisonsFor, lessonsFor } from './links.ts'
-import { lookCredit, lookScale } from './looks.ts'
+import { houseCredits, lookCredit, lookScale } from './looks.ts'
 import { CompareBar, isGear, KEYS, PickButton, range, scoreLabel, scoreWord, Tex, unitRest, unitShort, useMat, type ScoreKey } from './parts.tsx'
 import { count } from './text.ts'
 
@@ -89,7 +89,9 @@ export default function Fisa({ id }: { id: string }) {
       <div><h2>Surse</h2><ul className="mat-sources">{m.sources.map(s => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.title}<ArrowSquareOut size={15} aria-label="se deschide în filă nouă" /></a></li>)}
         {foto && 'ai' in foto && <li className="mat-gen small mute">Imagine generată cu AI, orientativă</li>}
         {foto && !('ai' in foto) && <li><a href={foto.source} target="_blank" rel="noreferrer">Fotografia: {foto.title}, {foto.author}<ArrowSquareOut size={15} aria-label="se deschide în filă nouă" /></a>
-          <span className="mat-credit xs mute">Licență <a href={foto.licenseUrl} target="_blank" rel="noreferrer">{foto.license}</a>{foto.changed && `, ${foto.changed}`}</span></li>}</ul></div>
+          <span className="mat-credit xs mute">Licență <a href={foto.licenseUrl} target="_blank" rel="noreferrer">{foto.license}</a>{foto.changed && `, ${foto.changed}`}</span></li>}
+        {houseCredits(m.id).map(c => <li key={c.file}><a href={c.source} target="_blank" rel="noreferrer">La casa 3D: {c.title}, {c.author}<ArrowSquareOut size={15} aria-label="se deschide în filă nouă" /></a>
+          <span className="mat-credit xs mute">Licență <a href={c.licenseUrl} target="_blank" rel="noreferrer">{c.license}</a>{c.changed && `, ${c.changed}`}</span></li>)}</ul></div>
     </section>
     <CompareBar />
   </div></main>

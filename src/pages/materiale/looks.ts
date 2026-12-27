@@ -177,6 +177,9 @@ const known = (id: string | undefined, t: Texture) => (id && LOOKS[id] ? id : `t
 /** Fotografia mostrei, dacă are; altfel mostra e desenată. */
 const photoOf = (id: string | undefined, t: Texture): Photo | undefined => { const l = id ? LOOKS[id] : undefined; return l ? l.photo : PHOTO[t] }
 export const lookCredit = (id: string | undefined, t: Texture): Credit | Generated | undefined => { const p = photoOf(id, t); return p && CREDITS[p] }
+/** Fotografii folosite doar la casa 3D, care nu sunt mostra niciunui material: autorul lor apare în fișa materialului pe care îl arată. */
+const ON_HOUSE: Record<string, Photo[]> = { 'piatra-naturala': ['piatra-stivuita', 'piatra-rustica'] }
+export const houseCredits = (id: string) => (ON_HOUSE[id] ?? []).map(p => CREDITS[p]).filter((c): c is Credit => !('ai' in c))
 export const lookKey = known
 export const lookTint = (t: Texture) => TINT[t] ?? '#d9d9d4'
 export function lookScale(id: string | undefined, t: Texture): number | undefined { const l = id ? LOOKS[id] : undefined; return l ? l.m : (['brick', 'hollowbrick', 'bca', 'tile', 'parquet', 'wood', 'osb', 'stone'] as Texture[]).includes(t) ? TILE_M[t] : undefined }
