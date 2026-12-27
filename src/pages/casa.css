@@ -6,9 +6,14 @@
 .casa__title h1 { font-size: 46px; font-weight: 250; letter-spacing: -.04em; } .casa__title p { margin-top: 5px; color: var(--ink-2); }
 .casa__gen { display: flex; gap: 8px; margin-top: 14px; }
 .casa__config { padding: 8px; overflow: hidden auto; scrollbar-width: none; min-height: 0; border-radius: 28px; }
-.casa__tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; position: sticky; top: 0; z-index: 2; }
+/* marginea de jos se estompează cât timp mai sunt setări dedesubt */
+.casa__config::after { content: ''; display: block; position: sticky; bottom: -8px; height: 44px; margin: -44px -8px -8px; pointer-events: none; opacity: 0; background: linear-gradient(transparent, var(--studio-hi)); animation: casa-more linear both; animation-timeline: scroll(nearest); }
+@keyframes casa-more { 0%, 80% { opacity: 1; } to { opacity: 0; } }
+.casa__tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; position: sticky; top: -8px; z-index: 2; margin: -8px -8px 0; padding: 8px; animation: casa-tabs linear both; animation-timeline: scroll(nearest); }
+/* setările derulate trec pe sub file, nu prin ele */
+@keyframes casa-tabs { from { background: transparent; } 20%, to { background: var(--studio-hi); } }
 .casa__tabs button { height: 40px; border-radius: 99px; text-align: center; font-size: 14.5px; transition: background .18s; } .casa__tabs button:hover { background: var(--hover); } .casa__tabs button[aria-selected=true] { background: var(--card); font-weight: 500; }
-.casa__fields { display: grid; gap: 14px; padding: 14px 12px 14px; }
+.casa__fields { display: grid; gap: 14px; padding: 6px 12px 14px; }
 .casa__wall { display: flex; height: 74px; border-radius: 14px; overflow: hidden; } .casa__wall > * { border-radius: 0; transition: flex-grow .4s var(--ease); }
 .casa__u { display: flex; justify-content: space-between; gap: 10px; margin-top: -6px; }
 .casa__palette { display: flex; height: 58px; border-radius: 14px; overflow: hidden; } .casa__palette i { flex: 1 1 0; }

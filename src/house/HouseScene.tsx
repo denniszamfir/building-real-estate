@@ -56,7 +56,7 @@ const LayerGroup = memo(function LayerGroup({ layer, parts, params, on, xray, li
     const c = !xray && planes && p.mat !== 'pane' ? cut(p.mat) : null
     if (planes) { m.clippingPlanes = planes; if (c) c.clippingPlanes = planes }
     return { m, c }
-  }), [parts, params.facade, params.interior, params.roof, xray, lit, planes, system])
+  }), [parts, params.facade, params.interior, params.roof, params.cover, xray, lit, planes, system])
   useEffect(() => () => mats.forEach(x => { x.m.dispose(); x.c?.dispose() }), [mats])
   const edges = useMemo(() => (xray && ['pereti', 'acoperis', 'ferestre', 'fundatie', 'plansee'].includes(layer) ? parts.filter(p => !['rooftile', 'membrane', 'wood', 'gravel', 'xps', 'steel'].includes(p.mat)).map(p => new THREE.EdgesGeometry(p.geometry, 30)) : []), [xray, parts, layer])
   useEffect(() => () => edges.forEach(e => e.dispose()), [edges])

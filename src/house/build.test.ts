@@ -82,6 +82,10 @@ const CASES: Record<string, Partial<HouseParams>> = {
   'BCA, patru ape, parter, radiatoare': { wall: 'bca', roof: 'patru-ape', floors: 1, floorHeating: false, annex: 'garaj', insulation: 'eps', heating: 'peleti' },
   'lemn, o apă, parter, lată': { wall: 'lemn', roof: 'o-apa', floors: 1, width: 18, depth: 11, facade: 'lemn', annex: 'fara' },
   'BCA, două ape, îngustă, radiatoare': { wall: 'bca', width: 9, depth: 8, floorHeating: false, insulationCm: 10 },
+  'cărămidă, tablă neagră, pergolă': { cover: 'tabla' },
+  'BCA, patru ape, tablă neagră, garaj': { cover: 'tabla', wall: 'bca', roof: 'patru-ape', annex: 'garaj' },
+  'cărămidă, tablă până jos, pergolă': { cover: 'tabla', coverDown: true },
+  'lemn, tablă până jos, parter, abruptă': { cover: 'tabla', coverDown: true, wall: 'lemn', floors: 1, width: 14, pitch: 46, insulationCm: 30, facade: 'lemn', annex: 'garaj' },
 }
 describe('casa 3D', () => {
   for (const [name, p] of Object.entries(CASES)) it(`nu are materiale suprapuse în același plan: ${name}`, () => expect(fights(normalize({ ...DEFAULT_PARAMS, ...p }))).toEqual([]), 30000)
@@ -115,4 +119,37 @@ describe('pergola', () => {
     }
     expect(bad).toEqual([])
   }, 30000)
+  for (const floors of [1, 2] as const) it(`nu e tăiată de tabla care coboară pe pereți: ${floors === 1 ? 'parter' : 'cu etaj'}`, () => {
+    for (const pitch of [22, 34, 46]) for (const insulationCm of [5, 30]) expect(pergolaHits(normalize({ ...DEFAULT_PARAMS, annex: 'pergola', floors, pitch, insulationCm, cover: 'tabla', coverDown: true })), `${pitch}°`).toBe(0)
+  }, 30000)
+})
+
+/** Punctele învelitorii dintr-un strat al casei. */
+function sheet(h: Partial<HouseParams>, layer: string, mat = 'roofing') {
+  const b = buildHouse(normalize({ ...DEFAULT_PARAMS, ...h })), out: [number, number, number][] = []
+  for (const q of b.parts) if (q.layer === layer && q.mat === mat) { const a = q.geometry.attributes.position.array; for (let i = 0; i < a.length; i += 3) out.push([a[i], a[i + 1], a[i + 2]]) }
+  return { pts: out, outer: b.outer }
+}
+describe('tabla fălțuită', () => {
+  it('are falțuri pe ambele fețe, doar când e aleasă', () => {
+    const metal = sheet({ cover: 'tabla' }, 'acoperis', 'seam').pts
+    expect(sheet({}, 'acoperis', 'seam').pts).toEqual([])
+    // casa are peste 13 m: cel puțin 20 de falțuri pe fiecare față, 36 de vârfuri fiecare
+    for (const s of [-1, 1]) expect(metal.filter(p => p[2] * s > 0).length).toBeGreaterThanOrEqual(20 * 36)
+  })
+  it('coboară pe pereții lungi doar la acoperișul în două ape, din tablă', () => {
+    for (const h of [{}, { cover: 'tabla' }, { coverDown: true }, { cover: 'tabla', coverDown: true, roof: 'patru-ape' }, { cover: 'tabla', coverDown: true, roof: 'terasa' }] as Partial<HouseParams>[]) expect(sheet(h, 'izolatie').pts).toEqual([])
+    expect(sheet({ cover: 'tabla', coverDown: true }, 'izolatie').pts.length).toBeGreaterThan(0)
+  })
+  it('trece de pe acoperiș pe perete fără treaptă, la orice pantă', () => {
+    for (const pitch of [22, 30, 38, 46]) for (const floors of [1, 2] as const) {
+      const h: Partial<HouseParams> = { cover: 'tabla', coverDown: true, pitch, floors, annex: 'fara' }, wall = sheet(h, 'izolatie'), roof = sheet(h, 'acoperis')
+      for (const s of [-1, 1]) {
+        // fața tablei, fără falțuri, e la 7 cm de perete
+        const face = wall.outer.z + 0.07, top = Math.max(...wall.pts.filter(p => Math.abs(p[2] * s - face) < 1e-3).map(p => p[1])), edge = roof.pts.filter(p => Math.abs(p[2] * s - face) < 1e-3).map(p => p[1])
+        expect(Math.min(...edge.map(y => Math.abs(y - top))), `${pitch}°`).toBeLessThan(0.002)
+        expect(Math.min(...wall.pts.filter(p => p[2] * s > 0).map(p => p[1]))).toBeCloseTo(0, 2)
+      }
+    }
+  })
 })

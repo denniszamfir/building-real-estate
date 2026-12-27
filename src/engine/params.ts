@@ -1,4 +1,6 @@
 export type RoofType = 'doua-ape' | 'patru-ape' | 'o-apa' | 'terasa'
+/** Învelitoarea contează la două și patru ape. La o apă panta mică cere mereu tablă, iar terasa nu are învelitoare. */
+export type CoverType = 'tigla' | 'tabla'
 export type WallType = 'caramida' | 'bca' | 'lemn'
 export type InsulationType = 'eps' | 'vata' | 'fibra'
 export type FacadeType = 'alb' | 'lemn' | 'caramida' | 'grafit'
@@ -14,6 +16,9 @@ export interface HouseParams {
   floors: 1 | 2
   roof: RoofType
   pitch: number
+  cover: CoverType
+  /** tabla de pe acoperiș continuă pe pereții lungi (vezi metalWalls) */
+  coverDown: boolean
   wall: WallType
   insulation: InsulationType
   insulationCm: number
@@ -27,12 +32,17 @@ export interface HouseParams {
 }
 
 export const DEFAULT_PARAMS: HouseParams = {
-  seed: 7, width: 12.4, depth: 9, floors: 2, roof: 'doua-ape', pitch: 36, wall: 'caramida', insulation: 'vata',
+  seed: 7, width: 12.4, depth: 9, floors: 2, roof: 'doua-ape', pitch: 36, cover: 'tigla', coverDown: false, wall: 'caramida', insulation: 'vata',
   insulationCm: 15, glazing: 0.65, facade: 'alb', heating: 'pompa', floorHeating: true, ventilation: true, annex: 'pergola', interior: 'japandi',
 }
 
 /** Casa-model din lecțiile despre plan: 10,80 × 8,80 m la exterior. Cifrele ei sunt scrise în lecții, nu le schimba. */
 export const MODEL_HOUSE: HouseParams = { ...DEFAULT_PARAMS, width: 10, depth: 8 }
+
+/** Casa are acoperiș negru din tablă fălțuită. */
+export const metalRoof = (p: HouseParams) => p.cover === 'tabla' && (p.roof === 'doua-ape' || p.roof === 'patru-ape')
+/** Tabla coboară și pe pereții lungi, cei de sub streșini. */
+export const metalWalls = (p: HouseParams) => metalRoof(p) && p.coverDown && p.roof === 'doua-ape'
 
 export const LIMITS = {
   width: (floors: 1 | 2): [number, number] => (floors === 1 ? [11, 18] : [9, 16]),
@@ -42,6 +52,7 @@ export const LIMITS = {
 
 export const LABELS = {
   roof: { 'doua-ape': 'Două ape', 'patru-ape': 'Patru ape', 'o-apa': 'O apă', terasa: 'Terasă' } as Record<RoofType, string>,
+  cover: { tigla: 'Țiglă', tabla: 'Tablă fălțuită' } as Record<CoverType, string>,
   wall: { caramida: 'Cărămidă', bca: 'BCA', lemn: 'Lemn' } as Record<WallType, string>,
   insulation: { eps: 'Polistiren', vata: 'Vată bazaltică', fibra: 'Fibră de lemn' } as Record<InsulationType, string>,
   facade: { alb: 'Tencuială albă', lemn: 'Lemn', caramida: 'Cărămidă', grafit: 'Grafit' } as Record<FacadeType, string>,
@@ -78,7 +89,7 @@ export function randomHouse(seed: number): HouseParams {
   return normalize({
     seed, floors, roof,
     width: a + r() * (b - a), depth: LIMITS.depth[0] + r() * (LIMITS.depth[1] - LIMITS.depth[0]),
-    pitch: roof === 'o-apa' ? 8 + r() * 6 : 26 + r() * 18,
+    pitch: roof === 'o-apa' ? 8 + r() * 6 : 26 + r() * 18, cover: 'tigla', coverDown: false,
     wall: pick(['caramida', 'bca', 'lemn'] as const), insulation: pick(['eps', 'vata', 'fibra'] as const),
     insulationCm: pick([10, 15, 20] as const), glazing: r1(0.35 + r() * 0.6), facade: pick(['alb', 'alb', 'lemn', 'caramida', 'grafit'] as const),
     heating: pick(['pompa', 'pompa', 'gaz', 'peleti'] as const), floorHeating: r() > 0.3, ventilation: r() > 0.4,
