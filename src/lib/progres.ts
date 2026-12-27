@@ -23,12 +23,12 @@ const every = (v: unknown, ok: (x: unknown) => boolean): v is Obj => isObj(v) &&
 
 function house(raw: unknown): HouseParams | null {
   if (!isObj(raw)) return null
-  // fișierele mai vechi nu știu de învelitoare
-  const p: Obj = { cover: DEFAULT_PARAMS.cover, coverDown: DEFAULT_PARAMS.coverDown, ...raw }
+  // fișierele mai vechi nu știu de învelitoare și de frontonul din sticlă
+  const p: Obj = { cover: DEFAULT_PARAMS.cover, coverDown: DEFAULT_PARAMS.coverDown, gableGlass: DEFAULT_PARAMS.gableGlass, ...raw }
   const named = Object.entries(LABELS).every(([k, l]) => typeof p[k] === 'string' && Object.hasOwn(l, p[k]))
-  if (!named || !isInt(p.seed) || (p.floors !== 1 && p.floors !== 2) || ![p.width, p.depth, p.pitch].every(v => isNum(v)) || !isNum(p.insulationCm, 5, 30) || !isNum(p.glazing, 0.2, 1) || typeof p.floorHeating !== 'boolean' || typeof p.ventilation !== 'boolean' || typeof p.coverDown !== 'boolean') return null
-  const { seed, width, depth, floors, roof, pitch, cover, coverDown, wall, insulation, insulationCm, glazing, facade, heating, floorHeating, ventilation, annex, interior } = p as unknown as HouseParams
-  return normalize({ seed, width, depth, floors, roof, pitch, cover, coverDown, wall, insulation, insulationCm, glazing, facade, heating, floorHeating, ventilation, annex, interior })
+  if (!named || !isInt(p.seed) || (p.floors !== 1 && p.floors !== 2) || ![p.width, p.depth, p.pitch].every(v => isNum(v)) || !isNum(p.insulationCm, 5, 30) || !isNum(p.glazing, 0.2, 1) || typeof p.floorHeating !== 'boolean' || typeof p.ventilation !== 'boolean' || typeof p.coverDown !== 'boolean' || typeof p.gableGlass !== 'boolean') return null
+  const { seed, width, depth, floors, roof, pitch, cover, coverDown, gableGlass, wall, insulation, insulationCm, glazing, facade, heating, floorHeating, ventilation, annex, interior } = p as unknown as HouseParams
+  return normalize({ seed, width, depth, floors, roof, pitch, cover, coverDown, gableGlass, wall, insulation, insulationCm, glazing, facade, heating, floorHeating, ventilation, annex, interior })
 }
 
 /** Citește un fișier de progres. Ori e bun cu totul, ori nu se încarcă nimic din el. */

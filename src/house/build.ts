@@ -2,13 +2,13 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type { HouseLayer, Texture } from '../content/types.ts'
 import { metalRoof, metalWalls, mulberry, type HouseParams } from '../engine/params.ts'
-import { CLEAR, makePlan, STOREY, type Opening, type Plan, type Room, type Side } from '../engine/plan.ts'
+import { CLEAR, GABLE, LINED, makePlan, STOREY, type Opening, type Plan, type Room, type Side } from '../engine/plan.ts'
 import { TILE_M } from '../lib/textures.ts'
 
 /** Materialele scenei. Cheia spune atât textura, cât și felul de material (vezi materials.ts). */
 export type Mat =
   | Texture | 'steel' | 'frame' | 'pane' | 'facade' | 'plinth' | 'wire' | 'cold' | 'hot' | 'drain' | 'heat' | 'air-in' | 'air-out' | 'device'
-  | 'floor' | 'wallpaint' | 'joinery' | 'fabric' | 'fabric2' | 'accent' | 'ceramic' | 'door' | 'deck' | 'grass' | 'string' | 'worktop' | 'leaf' | 'roofing' | 'seam' | 'wetfloor' | 'lining'
+  | 'floor' | 'wallpaint' | 'joinery' | 'fabric' | 'fabric2' | 'accent' | 'ceramic' | 'door' | 'deck' | 'grass' | 'string' | 'worktop' | 'leaf' | 'roofing' | 'seam' | 'wetfloor' | 'lining' | 'mullion'
 
 export interface Part { layer: HouseLayer; mat: Mat; geometry: THREE.BufferGeometry; key: string }
 export interface Built {
@@ -19,6 +19,8 @@ export interface Built {
 export interface Pin { layer: HouseLayer; at: [number, number, number]; title: string; text: string }
 
 type V3 = [number, number, number]
+/** Un gol în perete; `top` e marginea de sus, dacă nu e dreaptă. */
+interface Hole { u: number; y: number; w: number; h: number; top?: [number, number][] }
 export const GROUND = -0.35
 /** Cât iese un material peste altul cu care s-ar suprapune. Două fețe în același plan pâlpâie; build.test.ts le caută. */
 const LIP = 0.005
@@ -26,8 +28,8 @@ const LIP = 0.005
 const SEAM = 0.5, SEAM_W = 0.025, SEAM_H = 0.03
 /** Căpriorul, apoi fața de sus a învelitorii, măsurate perpendicular pe pantă. */
 const RAFTER = 0.18, COVER = RAFTER + 0.11
-/** Lemnul de sub acoperiș: grosimea scândurii, apoi fața de jos a tavanului, sub 10 cm de vată prinsă sub căpriori. */
-const BOARD = 0.02, LINED = 0.1 + BOARD
+/** Scândura de sub acoperiș. Deasupra ei, în interior, stă vata prinsă sub căpriori (vezi LINED). */
+const BOARD = 0.02
 /** Tabla de pe pereții lungi: șipci cu aer în spate, apoi foaia. */
 const AIR = 0.03, CLAD = AIR + 0.04
 /** Falțurile de pe acoperiș continuă pe perete, deci stau la aceleași distanțe, simetric față de mijloc. */
@@ -90,10 +92,10 @@ class Kit {
     this.add(layer, mat, g, true)
   }
   /** perete cu goluri; `outline` în planul (u, y), pornind cu latura de jos; `place` îl duce în scenă */
-  wall(layer: HouseLayer, mat: Mat, outline: [number, number][], holes: { u: number; y: number; w: number; h: number }[], t: number, place: (g: THREE.BufferGeometry) => THREE.BufferGeometry) {
+  wall(layer: HouseLayer, mat: Mat, outline: [number, number][], holes: Hole[], t: number, place: (g: THREE.BufferGeometry) => THREE.BufferGeometry) {
     // o ușă pornește de la podea, deci taie conturul; ca gaură ar lăsa o peliculă pe prag
     const doors = holes.filter(o => o.y < 1e-6).sort((a, b) => a.u - b.u), [first, ...rest] = outline
-    const line = [first, ...doors.flatMap((o): [number, number][] => [[o.u, first[1]], [o.u, o.y + o.h], [o.u + o.w, o.y + o.h], [o.u + o.w, first[1]]]), ...rest]
+    const line = [first, ...doors.flatMap((o): [number, number][] => [[o.u, first[1]], ...(o.top ?? [[o.u, o.y + o.h], [o.u + o.w, o.y + o.h]] as [number, number][]), [o.u + o.w, first[1]]]), ...rest]
     const sh = new THREE.Shape(line.map(([x, y]) => new THREE.Vector2(x, y)))
     for (const o of holes) if (!doors.includes(o)) sh.holes.push(new THREE.Path([new THREE.Vector2(o.u, o.y), new THREE.Vector2(o.u, o.y + o.h), new THREE.Vector2(o.u + o.w, o.y + o.h), new THREE.Vector2(o.u + o.w, o.y)]))
     this.add(layer, mat, place(new THREE.ExtrudeGeometry(sh, { depth: t, bevelEnabled: false })))
@@ -184,8 +186,12 @@ export function buildHouse(p: HouseParams, plan: Plan = makePlan(p)): Built {
   k.box('fundatie', 'concrete', [-hx - tm, -0.28, -hz - tm], [hx + tm, -0.12, hz + tm])
 
   // ---------- pereți exteriori ----------
-  const holesOf = (level: number, side: Side, flip: boolean, L: number, grow = 0) =>
-    plan.outer.find(o => o.level === level && o.side === side)!.openings.map(o => ({ u: (flip ? L - o.at - o.width : o.at) - L / 2 - grow, y: o.sill - (o.sill ? grow : 0), w: o.width + 2 * grow, h: o.height + grow + (o.sill ? grow : 0) }))
+  const holesOf = (level: number, side: Side, flip: boolean, L: number, grow = 0): Hole[] => {
+    const all = plan.outer.find(o => o.level === level && o.side === side)!.openings
+    // frontonul din sticlă e un singur gol, chiar dacă dă în două camere
+    if (all[0]?.top) { const a = all[0].at - L / 2, w = L - 2 * GABLE.corner; return [{ u: a, y: 0, w, h: Math.max(...all.map(o => o.height)), top: [a, 0, a + w].map((u): [number, number] => [u, ceiling(level, -hx, u) - level * STOREY]) }] }
+    return all.map(o => ({ u: (flip ? L - o.at - o.width : o.at) - L / 2 - grow, y: o.sill - (o.sill ? grow : 0), w: o.width + 2 * grow, h: o.height + grow + (o.sill ? grow : 0) }))
+  }
   /** duce un contur (u,y) pe latura dorită; `out` e distanța de la fața interioară */
   const onSide = (side: Side, out: number, y: number) => (g: THREE.BufferGeometry) => {
     if (side === 'sud') return g.translate(0, y, hz + out)
@@ -212,15 +218,25 @@ export function buildHouse(p: HouseParams, plan: Plan = makePlan(p)): Built {
     const half = (out: number) => L / 2 + (long ? out : 0)
     const put = (layer: HouseLayer, mat: Mat, out: number, t: number, grow: number) =>
       k.wall(layer, mat, outline(side, l, half(out + t) - (long ? 0 : -out), out + t / 2), holesOf(l, side, f, L, grow), t, onSide(side, out, y))
-    put('pereti', wallMat, 0, tm, 0)
+    const glass = holesOf(l, side, f, L)[0]?.top
+    // sub un perete din sticlă, zidul și centura de la nivelul de jos rămân descoperite: se opresc puțin sub podea, ca să nu pâlpâie cu ea
+    const bare = l + 1 < p.floors && holesOf(l + 1, side, f, L)[0]?.top ? LIP : 0
+    // lângă sticlă rămâne zid doar la colțuri; deasupra ei, o grindă pe pantă
+    if (glass) {
+      const top = (u: number) => roofY(0, u) - y - 0.01, g = L / 2 - GABLE.corner
+      for (const [a, b] of [[-L / 2, -g], [g, L / 2]]) k.wall('pereti', wallMat, [[a, 0], [b, 0], [b, top(b)], [a, top(a)]], [], tm, onSide(side, 0, y))
+      k.wall('structura', p.wall === 'lemn' ? 'wood' : 'concrete', [...glass, [g, top(g)], [0, top(0)], [-g, top(-g)]], [], tm, onSide(side, 0, y))
+      glassWall(k, glass, plan.outer.find(o => o.level === l && o.side === side)!.openings.slice(1).map(o => o.at - GABLE.post - L / 2), tm, l, T, out => onSide(side, out, y))
+    } else if (bare) k.wall('pereti', wallMat, [[-L / 2, 0], [L / 2, 0], [L / 2, STOREY - 2 * bare], [-L / 2, STOREY - 2 * bare]], holesOf(l, side, f, L), tm, onSide(side, 0, y))
+    else put('pereti', wallMat, 0, tm, 0)
     put('izolatie', insMat, tm, ti, 0)
     put('izolatie', down && long ? 'membrane' : 'facade', tm + ti, 0.02, 0)
     if (down && long) cladding(k, holesOf(l, side, f, L), { half: ox, ex: ox + overX, y1: l === p.floors - 1 ? base - (CLAD * tan) + COVER / Math.cos(slope) - y : STOREY, last: l === p.floors - 1 }, onSide(side, T, y))
     const inner = plan.rooms.some(r => r.level === l && r.kind === 'garaj') ? null : 0.015
     const s = side === 'sud' || side === 'est' ? 1 : -1, edge = sloped && l === p.floors - 1 ? under(long ? 'x' : 'z', s * (long ? hz : hx), -L / 2, L / 2).map(([u, h]): [number, number] => [f ? -u : u, h - y]).sort((a, b) => b[0] - a[0]) : [[L / 2, CLEAR - LIP], [-L / 2, CLEAR - LIP]] as [number, number][]
-    if (inner) k.wall('finisaje', 'wallpaint', [[-L / 2, 0], [L / 2, 0], ...edge], holesOf(l, side, f, L), inner, onSide(side, -inner, y))
+    if (inner) k.wall('finisaje', 'wallpaint', [[-L / 2, 0], [L / 2, 0], ...edge], holesOf(l, side, f, L).map(h => (h.top ? { ...h, top: h.top.map(([u, v]): [number, number] => [u, v + LIP]) } : h)), inner, onSide(side, -inner, y))
     // ferestre și uși
-    for (const h of holesOf(l, side, f, L)) {
+    if (!glass) for (const h of holesOf(l, side, f, L)) {
       const o = plan.outer.find(o => o.level === l && o.side === side)!.openings.find(o => Math.abs((f ? L - o.at - o.width : o.at) - L / 2 - h.u) < 1e-6)!
       joinery(k, o, h, onSide(side, tm - 0.06, y), onSide(side, tm + ti - 0.01 + (long ? clad : 0), y), onSide(side, -0.02, y), tm + ti)
       if (!o.sill) k.add('ferestre', 'stone', onSide(side, 0, y)(new THREE.BoxGeometry(h.w, 0.12, tm).translate(h.u + h.w / 2, -0.06, tm / 2)))
@@ -228,16 +244,18 @@ export function buildHouse(p: HouseParams, plan: Plan = makePlan(p)): Built {
     // stâlpișori + centuri (zidărie) sau montanți (lemn)
     if (p.wall === 'lemn') {
       for (let u = -L / 2; u <= L / 2 + 0.01; u += 0.6) if (!holesOf(l, side, f, L).some(h => u > h.u - 0.03 && u < h.u + h.w + 0.03)) k.add('structura', 'wood', onSide(side, tm - 0.15 - LIP, y)(new THREE.BoxGeometry(0.05, CLEAR - LIP, 0.15).translate(Math.min(u, L / 2 - 0.03), (CLEAR + LIP) / 2, 0.075)))
-      for (const yy of [LIP, CLEAR]) k.add('structura', 'wood', onSide(side, tm - 0.15 - LIP, y)(new THREE.BoxGeometry(L + 0.3, 0.05, 0.15).translate(0, yy + 0.025, 0.075)))
+      for (const yy of glass ? [] : [LIP, CLEAR]) k.add('structura', 'wood', onSide(side, tm - 0.15 - LIP, y)(new THREE.BoxGeometry(L + 0.3, 0.05, 0.15).translate(0, yy + 0.025, 0.075)))
+    } else if (glass) {
+      for (const s of [-1, 1]) k.add('structura', 'concrete', onSide(side, -0.004, y)(new THREE.BoxGeometry(GABLE.corner + LIP, 0.25, tm + 0.012).translate(s * (L - GABLE.corner - LIP) / 2, CLEAR + 0.125, tm / 2 + 0.002)))
     } else {
-      k.add('structura', 'concrete', onSide(side, -0.004, y)(new THREE.BoxGeometry(L + (long ? 2 * tm + 0.012 : 0), 0.25, tm + 0.012).translate(0, CLEAR + 0.125, tm / 2 + 0.002)))
+      k.add('structura', 'concrete', onSide(side, -0.004, y)(new THREE.BoxGeometry(L + (long ? 2 * tm + 0.012 : 0), 0.25 - bare, tm + 0.012).translate(0, CLEAR + (0.25 - bare) / 2, tm / 2 + 0.002)))
       for (const h of holesOf(l, side, f, L)) k.add('structura', 'concrete', onSide(side, -0.004, y)(new THREE.BoxGeometry(h.w + 0.5, 0.2 + LIP, tm + 0.012).translate(h.u + h.w / 2, h.y + h.h + (0.2 - LIP) / 2, tm / 2 + 0.002)))
     }
   }
   if (p.wall !== 'lemn') for (let l = 0; l < p.floors; l++) {
     const y = l * STOREY, c = 0.262
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.put('structura', 'concrete', sx * (hx + tm / 2), y - LIP, sz * (hz + tm / 2), c, CLEAR + LIP, c)
-    for (const w of plan.inner.filter(w => w.level === l && w.axis === 'x' && w.to - w.from > 1)) for (const [x, s] of [[w.from, -1], [w.to, 1]]) if (x < 0.01 || x > W - 0.01) k.put('structura', 'concrete', X(x) + s * tm / 2, y - LIP, Z(w.pos), c, CLEAR + LIP, c)
+    for (const w of plan.inner.filter(w => w.level === l && w.axis === 'x' && w.to - w.from > 1)) for (const [x, s] of [[w.from, -1], [w.to, 1]]) if ((x < 0.01 && !holesOf(l, 'vest', false, D)[0]?.top) || x > W - 0.01) k.put('structura', 'concrete', X(x) + s * tm / 2, y - LIP, Z(w.pos), c, CLEAR + LIP, c)
   }
   const plinthH = 0.35
   for (const s of [-1, 1]) { k.box('izolatie', 'plinth', [-ox + 0.03, GROUND - 0.3, s * (hz + tm)], [ox - 0.03, GROUND + plinthH, s * (oz - 0.03)]); k.box('izolatie', 'plinth', [s * (hx + tm), GROUND - 0.3, -hz - tm], [s * (ox - 0.03), GROUND + plinthH, hz + tm]) }
@@ -321,6 +339,36 @@ export function buildHouse(p: HouseParams, plan: Plan = makePlan(p)): Built {
   // camerele din nord nu mai au alt perete în față până la tavan, deci de aici se vede cel mai mult din el
   const north = Math.min(...plan.inner.filter(w => w.level === p.floors - 1 && w.axis === 'x').map(w => Z(w.pos)))
   return { parts: k.parts(), plan, topY, vault: sloped ? { z: north - 0.09, slope } : null, outer: { x: ox, z: oz }, pins: makePins(p, plan, { ox, oz, clad, hx, hz, fy, topY, tm, ti, X, Z, H }) }
+}
+
+/** Frontonul din sticlă: o singură ramă neagră, tăiată pe pantă, cu ochiuri de sticlă. `posts` sunt pereții despărțitori care ajung la ea. */
+function glassWall(k: Kit, top: [number, number][], posts: number[], tm: number, level: number, T: number, at: (out: number) => (g: THREE.BufferGeometry) => THREE.BufferGeometry) {
+  const F = 0.07, half = 0.035, rail = 2.35, [[a, ya], [, yr], [b]] = top, k1 = (yr - ya) / -a, cos = 1 / Math.hypot(1, k1), y = (u: number) => yr - Math.abs(u) * k1
+  // barele groase: marginile, coama și montanții pereților; cele care aproape se ating devin una
+  const bars = [[a, a + F], [b - F, b], [-half, half], ...posts.map(u => [u - GABLE.post, u + GABLE.post])].sort((m, n) => m[0] - n[0])
+    .reduce<number[][]>((o, [m, n]) => { const p = o.at(-1); if (p && m - p[1] < 0.3) p[1] = Math.max(p[1], n); else o.push([m, n]); return o }, [])
+  const shape = new THREE.Shape([[a, 0], [b, 0], ...[...top].reverse()].map(([u, v]) => new THREE.Vector2(u, v)))
+  const cell = (q: [number, number][]) => shape.holes.push(new THREE.Path(q.map(([u, v]) => new THREE.Vector2(u, v))))
+  bars.slice(1).forEach(([end], i) => {
+    const start = bars[i][1], n = Math.ceil((end - start) / 1.2), w = (end - start - (n - 1) * 2 * half) / n
+    for (let j = 0; j < n; j++) {
+      const l = start + j * (w + 2 * half), r = l + w
+      cell([[l, F], [r, F], [r, rail - half], [l, rail - half]]); cell([[l, rail + half], [r, rail + half], [r, y(r) - F / cos], [l, y(l) - F / cos]])
+    }
+  })
+  const L: HouseLayer = 'ferestre', w = b - a
+  k.add(L, 'mullion', at(tm - 0.06)(new THREE.ExtrudeGeometry(shape, { depth: 0.08, bevelEnabled: false })))
+  k.wall(L, 'pane', [[a + 0.03, 0.03], [b - 0.03, 0.03], [b - 0.03, y(b) - 0.03 / cos], [0, yr - 0.03 / cos], [a + 0.03, y(a) - 0.03 / cos]], [], 0.03, at(tm - 0.035))
+  // montantul e adânc cât zidul, ca peretele despărțitor să se închidă în el
+  for (const u of posts) { const m = u - GABLE.post, n = u + GABLE.post; k.wall(L, 'mullion', [[m, 0], [n, 0], [n, y(n)], ...(m < 0 && n > 0 ? [[0, yr]] as [number, number][] : []), [m, y(m)]], [], tm - 0.06, at(0)) }
+  // marginile golului, zugrăvite până la ramă
+  const e = 0.012, d = tm - 0.06
+  for (const s of [-1, 1]) k.wall('finisaje', 'wallpaint', [[s * b, 0.015], [s * (b - e), 0.015], [s * (b - e), y(b - e)], [s * b, y(b)]], [], d, at(0))
+  k.wall('finisaje', 'wallpaint', [[a + e, y(b - e) - e], [0, yr - e], [b - e, y(b - e) - e], [b - e, y(b - e)], [0, yr], [a + e, y(b - e)]], [], d, at(0))
+  // pragul: piatră înăuntru, tablă afară
+  const low = level ? -LIP : -0.12
+  k.add(L, 'stone', at(0)(new THREE.BoxGeometry(w, 0.015 - low, tm - 0.06).translate(0, (0.015 + low) / 2, (tm - 0.06) / 2)))
+  k.add(L, 'steel', at(tm + 0.02)(new THREE.BoxGeometry(w, 0.015, T - tm + 0.02).translate(0, 0.0075, (T - tm + 0.02) / 2)))
 }
 
 function joinery(k: Kit, o: Opening, h: { u: number; y: number; w: number; h: number }, place: (g: THREE.BufferGeometry) => THREE.BufferGeometry, sillOut: (g: THREE.BufferGeometry) => THREE.BufferGeometry, sillIn: (g: THREE.BufferGeometry) => THREE.BufferGeometry, reveal: number) {
@@ -466,6 +514,9 @@ function roof(k: Kit, p: HouseParams, g: { ox: number; oz: number; over: number;
   for (const s of p.roof === 'o-apa' ? [-1] : [-1, 1]) { k.run('acoperis', gutter, [[-ex, eave + 0.1, s * (ez + 0.07)], [ex, eave + 0.1, s * (ez + 0.07)]], 0.065); for (const sx of [-1, 1]) k.run('acoperis', gutter, [[sx * (ox - 0.25), eave + 0.06, s * (ez + 0.07)], [sx * (ox - 0.25), eave - 0.1, s * (ez + 0.07)], [sx * (ox - 0.25), eave - 0.15 - 0.3 * over, s * (oz + 0.09)], [sx * (ox - 0.25), GROUND + 0.1, s * (oz + 0.09)]], 0.045) }
 }
 
+/** Camera are peretele de vest din sticlă. */
+const glazed = (plan: Plan, r: Room) => plan.outer.some(o => o.openings.some(g => g.kind === 'gable' && g.room === r.id))
+
 type Ceiling = (level: number, x: number, z: number) => number
 function systems(k: Kit, p: HouseParams, plan: Plan, X: (n: number) => number, Z: (n: number) => number, ceiling: Ceiling) {
   const tech = plan.rooms.find(r => r.kind === 'tehnic' && r.level === 0)!, y = (r: Room) => r.level * STOREY
@@ -480,6 +531,8 @@ function systems(k: Kit, p: HouseParams, plan: Plan, X: (n: number) => number, Z
     k.cyl('electric', 'accent', mx, cy - 0.16, mz, 0.09, 0.05)
     const drops: V3[] = [[x0, 0.35, mz], [x1, 0.35, mz], [x0 + 0.4, 1.1, z1]]
     if (r.kind === 'living') drops.push([x0, 0.35, z0 + 0.5], [mx, 0.35, z0]); if (r.kind === 'bucatarie') drops.push([x1, 1.1, z0 + 0.6], [x1, 1.1, z1 - 0.8]); if (r.kind === 'dormitor') drops.push([x0, 0.6, z0 + 0.5])
+    // pe sticlă nu se pun prize: trec pe peretele de alături
+    if (glazed(plan, r)) drops.splice(0, Infinity, ...drops.filter(d => d[0] !== x0), [x0 + 0.4, 0.35, z1])
     for (const d of drops) { k.run('electric', 'wire', [[mx, cy, z1], [d[0], cy, z1], [d[0], cy, d[2]], [d[0], y(r) + d[1], d[2]]], r0); k.put('electric', 'device', d[0], y(r) + d[1] - 0.045, d[2], 0.09, 0.09, 0.09) }
   }
   // --- sanitare: un distribuitor în camera tehnică ---
@@ -561,12 +614,12 @@ function furnish(k: Kit, r: Room, plan: Plan, X: (n: number) => number, Z: (n: n
     for (const a of tl > 1.3 ? [-0.45, 0.45] : [0]) for (const b of [-1, 1]) { k.put(L, 'fabric', tx + a, y + 0.43, tz + b * 0.62, 0.42, 0.05, 0.42); k.put(L, 'fabric', tx + a, y + 0.48, tz + b * 0.82, 0.42, 0.36, 0.04); for (const q of [-1, 1]) for (const e of [-1, 1]) k.put(L, 'steel', tx + a + q * 0.18, y, tz + b * 0.62 + e * 0.18, 0.02, 0.43, 0.02) }
     for (const a of [-0.35, 0.35]) { k.run(L, 'steel', [[tx + a, y + 1.75, tz], [tx + a, ceiling(r.level, tx + a, tz), tz]], 0.005); k.cyl(L, 'accent', tx + a, y + 1.55, tz, 0.16, 0.2, 0.05) }
   } else if (r.kind === 'dormitor') {
-    const big = w * d > 12, bw = big ? 1.65 : 1.25, south = r.z1 >= plan.depth - 1e-6, east = r.x1 >= plan.width - 1e-6, dir = east ? 1 : -1
-    const hx = dir > 0 ? x1 : x0, bz = z0 + d * (south ? 0.56 : 0.5), bx = hx - dir * 1.1
+    const big = w * d > 12, bw = big ? 1.65 : 1.25, south = r.z1 >= plan.depth - 1e-6, glass = glazed(plan, r), dir = r.x1 >= plan.width - 1e-6 || glass ? 1 : -1 // patul nu stă cu tăblia în sticlă
+    const hx = dir > 0 ? x1 : x0, bz = z0 + d * (south ? 0.56 : glass ? 0.42 : 0.5), bx = hx - dir * 1.1
     k.put(L, 'joinery', bx, y + 0.08, bz, 2.1, 0.2, bw + 0.1); k.put(L, 'joinery', hx - dir * 0.05, y + 0.08, bz, 0.07, 0.95, bw + 0.5); k.put(L, 'ceramic', bx, y + 0.28, bz, 2, 0.2, bw)
     k.put(L, 'fabric', bx - dir * 0.35, y + 0.47, bz, 1.35, 0.05, bw + 0.08); k.put(L, 'accent', bx - dir * 0.75, y + 0.52, bz, 0.5, 0.02, bw + 0.09)
     for (const s of big ? [-0.4, 0.4] : [0]) k.put(L, 'ceramic', hx - dir * 0.38, y + 0.48, bz + s, 0.4, 0.12, 0.62)
-    for (const s of [-1, 1]) if (bz + s * (bw / 2 + 0.3) > z0 + 0.2 && bz + s * (bw / 2 + 0.3) < z1 - 0.2) { k.put(L, 'joinery', hx - dir * 0.25, y + 0.15, bz + s * (bw / 2 + 0.3), 0.4, 0.3, 0.4); k.cyl(L, 'accent', hx - dir * 0.25, y + 0.45, bz + s * (bw / 2 + 0.3), 0.07, 0.22, 0.1) }
+    for (const s of glass && !south ? [1] : [-1, 1]) if (bz + s * (bw / 2 + 0.3) > z0 + 0.2 && bz + s * (bw / 2 + 0.3) < z1 - 0.2) { k.put(L, 'joinery', hx - dir * 0.25, y + 0.15, bz + s * (bw / 2 + 0.3), 0.4, 0.3, 0.4); k.cyl(L, 'accent', hx - dir * 0.25, y + 0.45, bz + s * (bw / 2 + 0.3), 0.07, 0.22, 0.1) }
     k.put(L, 'fabric2', bx - dir * 0.6, y, bz, 1.9, 0.015, bw + 1)
     const wl = Math.min(1.8, w * 0.42), dx = door?.axis === 'x' && door.opening && door.opening.at + door.opening.width / 2 > (r.x0 + r.x1) / 2 ? x0 + wl / 2 + 0.05 : x1 - wl / 2 - 0.05
     k.put(L, 'joinery', dx, y, z0 + 0.32, wl, 2.35, 0.6)
@@ -582,7 +635,7 @@ function furnish(k: Kit, r: Room, plan: Plan, X: (n: number) => number, Z: (n: n
     if (along) { k.put(L, 'ceramic', x0 + 0.45, y, z0 + 1.75, 0.88, 0.05, 1.2); k.put(L, 'pane', x0 + 0.9, y + 0.05, z0 + 1.65, 0.012, 1.95, 1); k.run(L, 'steel', [[x0 + 0.03, y + 0.9, z0 + 1.75], [x0 + 0.03, y + 2.1, z0 + 1.75], [x0 + 0.4, y + 2.1, z0 + 1.75]], 0.012); k.cyl(L, 'steel', x0 + 0.4, y + 2.07, z0 + 1.75, 0.12, 0.015) }
   } else if (r.kind === 'tehnic' && r.level === 0) { k.put(L, 'ceramic', x0 + 0.35, y, z1 - 0.4 - (d > 3 ? 1 : 0.82), 0.6, 0.85, 0.6) }
   else if (r.kind === 'hol' && r.level === 0 && w < 6) { if (!plan.stair) k.put(L, 'joinery', x0 + 0.2, y, z0 + d * 0.5, 0.32, 1.9, Math.min(1.2, d - 1)) }
-  else if (r.name === 'Dressing') k.put(L, 'joinery', x0 + 0.32, y, z0 + d * 0.4, 0.6, 2.3, d * 0.7)
+  else if (r.name === 'Dressing') { const g = glazed(plan, r); k.put(L, 'joinery', g ? x1 - 0.32 : x0 + 0.32, y, z0 + d * (g ? 0.36 : 0.4), 0.6, 2.3, d * (g ? 0.62 : 0.7)) }
 }
 
 function garden(k: Kit, p: HouseParams, gx: number, gz: number, ox: number, oz: number) {

@@ -1,9 +1,13 @@
-import type { HouseParams } from './params.ts'
+import { glassGable, type HouseParams } from './params.ts'
 
 export type RoomKind = 'living' | 'bucatarie' | 'dormitor' | 'baie' | 'hol' | 'birou' | 'tehnic' | 'garaj'
 /** x: vest→est, z: nord→sud, în metri, din colțul interior nord-vest. */
 export interface Room { id: string; name: string; kind: RoomKind; level: number; x0: number; z0: number; x1: number; z1: number }
-export interface Opening { kind: 'window' | 'door' | 'slide' | 'gap'; at: number; width: number; sill: number; height: number; room: string }
+export interface Opening { 
+  kind: 'window' | 'door' | 'slide' | 'gap' | 'gable'; at: number; width: number; sill: number; height: number; room: string
+  /** la frontonul din sticlă, marginea de sus: puncte (de-a lungul peretelui, înălțime de la podea) */
+  top?: [number, number][]
+}
 /** Perete interior: `axis` spune pe ce direcție merge. `pos` e coordonata fixă. */
 export interface InnerWall { level: number; axis: 'x' | 'z'; pos: number; from: number; to: number; rooms: [string, string]; opening?: Opening }
 export type Side = 'nord' | 'sud' | 'est' | 'vest'
@@ -15,6 +19,24 @@ export const STOREY = 2.95
 export const CLEAR = 2.7
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 export const area = (r: Room) => (r.x1 - r.x0) * (r.z1 - r.z0)
+/** Aria unui gol, în mp. Cu `cap` numără doar ce e sub înălțimea aceea. */
+export const openingArea = (o: Opening, cap = Infinity) => !o.top ? o.width * o.height : o.top.slice(1).reduce((s, [b, h2], i) => {
+  const [a, h1] = o.top![i], lo = Math.min(h1, h2), hi = Math.max(h1, h2), w = b - a
+  if (hi <= cap) return s + (w * (lo + hi)) / 2
+  if (lo >= cap) return s + w * cap
+  const under = (w * (cap - lo)) / (hi - lo)
+  return s + (under * (lo + cap)) / 2 + (w - under) * cap
+}, 0)
+
+/** Lemnul și vata de sub căpriori, măsurate perpendicular pe pantă. */
+export const LINED = 0.12
+/** Frontonul din sticlă: cât zid rămâne la colțuri și jumătate din montantul care primește peretele despărțitor. */
+export const GABLE = { corner: 0.4, post: 0.08 }
+/** Fața de jos a tavanului înclinat la două ape, de la podeaua ultimului nivel; `z` pornește din colțul interior de nord. */
+export function gableTop(p: HouseParams, z: number) {
+  const slope = (p.pitch * Math.PI) / 180, wall = (p.wall === 'lemn' ? 0.16 : 0.25) + p.insulationCm / 100 + 0.02
+  return CLEAR + 0.02 + (p.depth / 2 + wall - Math.abs(z - p.depth / 2)) * Math.tan(slope) - LINED / Math.cos(slope)
+}
 
 function rooms(p: HouseParams): { rooms: Room[]; stair?: Stair } {
   const W = p.width, D = p.depth, out: Room[] = []
@@ -118,6 +140,12 @@ function outerWalls(p: HouseParams, rs: Room[], stair?: Stair): OuterWall[] {
       }
     }
     if (p.annex === 'garaj' && level === 0 && side === 'est') openings.length = 0
+    // sticla ține tot frontonul de vest: câte un gol pentru fiecare cameră, cu un montant în dreptul peretelui dintre ele
+    if (glassGable(p) && level === p.floors - 1 && side === 'vest') openings.splice(0, Infinity, ...rs.filter(r => r.level === level && r.x0 <= 1e-6).map((r): Opening => {
+      const a = r.z0 <= 1e-6 ? GABLE.corner : r.z0 + GABLE.post, b = r.z1 >= D - 1e-6 ? D - GABLE.corner : r.z1 - GABLE.post
+      const top = [a, ...(a < D / 2 && b > D / 2 ? [D / 2] : []), b].map((z): [number, number] => [z, gableTop(p, z)])
+      return { kind: 'gable', at: a, width: b - a, sill: 0, height: Math.max(...top.map(t => t[1])), room: r.id, top }
+    }))
     out.push({ level, side, length: along ? W : D, openings: openings.sort((a, b) => a.at - b.at) })
   }
   return out

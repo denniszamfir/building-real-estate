@@ -5,6 +5,7 @@ import { estimate, uValue } from './estimate.ts'
 
 const many: HouseParams[] = Array.from({ length: 400 }, (_, i) => randomHouse(i + 1))
 for (const floors of [1, 2] as const) for (const w of LIMITS.width(floors)) for (const depth of LIMITS.depth) many.push(normalize({ ...many[0], floors, width: w, depth }))
+many.push(...many.slice(0, 120).map(p => normalize({ ...p, roof: 'doua-ape', gableGlass: true })))
 
 describe('planul generat', () => {
   it('camerele acoperă exact fiecare nivel, fără suprapuneri', () => {
@@ -67,5 +68,19 @@ describe('estimarea', () => {
     for (const roof of ['o-apa', 'terasa', 'patru-ape'] as const) expect(lei({ roof, cover: 'tabla', coverDown: true }, 'izolatie')).toBe(lei({ roof }, 'izolatie'))
     for (const roof of ['o-apa', 'terasa'] as const) expect(lei({ roof, cover: 'tabla' }, 'acoperis')).toBe(lei({ roof }, 'acoperis'))
   })
-  it('casa-model din lecții rămâne cu țiglă', () => { expect(MODEL_HOUSE.cover).toBe('tigla'); expect(MODEL_HOUSE.coverDown).toBe(false) })
+  it('frontonul din sticlă mărește aria ferestrelor, pierderea și costul', () => {
+    for (const floors of [1, 2] as const) for (const pitch of LIMITS.pitch('doua-ape')) {
+      const p = normalize({ ...DEFAULT_PARAMS, floors, pitch }), a = estimate(p), b = estimate({ ...p, gableGlass: true }), more = b.windowArea - a.windowArea
+      const w = (e: typeof a, id: string) => e.losses.find(l => l.id === id)!.wPerK, lei = (e: typeof a, l: string) => e.costs.find(c => c.layer === l)!.lei
+      expect(more).toBeGreaterThan(10)
+      expect(w(b, 'ferestre')).toBeGreaterThan(w(a, 'ferestre')); expect(w(b, 'pereti')).toBeLessThan(w(a, 'pereti')); expect(b.peakKw).toBeGreaterThan(a.peakKw)
+      // același preț pe metru pătrat de fereastră ca până acum, plus regie și TVA
+      expect(lei(b, 'ferestre') - lei(a, 'ferestre')).toBeCloseTo(more * 1100 * 1.25 * 1.21, 0); expect(b.total).toBeGreaterThan(a.total)
+    }
+    // sticla mai înaltă la pantă mai mare
+    const area = (pitch: number) => estimate({ ...DEFAULT_PARAMS, gableGlass: true, pitch }).windowArea
+    expect(area(46)).toBeGreaterThan(area(34)); expect(area(34)).toBeGreaterThan(area(22))
+    for (const roof of ['o-apa', 'terasa', 'patru-ape'] as const) { const p = normalize({ ...DEFAULT_PARAMS, roof }); expect(estimate({ ...p, gableGlass: true })).toEqual(estimate(p)) }
+  })
+  it('casa-model din lecții rămâne cu țiglă', () => { expect(MODEL_HOUSE.cover).toBe('tigla'); expect(MODEL_HOUSE.coverDown).toBe(false); expect(MODEL_HOUSE.gableGlass).toBe(false) })
 })

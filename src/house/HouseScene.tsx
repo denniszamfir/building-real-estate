@@ -5,7 +5,7 @@ import { EffectComposer, N8AO, SMAA } from '@react-three/postprocessing'
 import { memo, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref, type RefObject } from 'react'
 import * as THREE from 'three'
 import type { HouseLayer } from '../content/types.ts'
-import type { HouseParams } from '../engine/params.ts'
+import { glassGable, type HouseParams } from '../engine/params.ts'
 import { phasesFor } from '../engine/phases.ts'
 import { STOREY } from '../engine/plan.ts'
 import { calm } from '../lib/motion.ts'
@@ -91,10 +91,10 @@ const LayerGroup = memo(function LayerGroup({ layer, parts, params, on, xray, li
 /** Ce pot face butoanele cu camera. `by` sub 1 apropie, peste 1 depărtează; `turn` e în radiani. */
 interface Nav { zoom: (by: number) => void; turn: (by: number) => void; top: () => void; home: () => void }
 
-function Rig({ built, view, level, vault, inset, zoom, fit, nav }: { nav: Ref<Nav>; built: Built; view: View; level: number; vault: boolean; inset: NonNullable<SceneProps['inset']>; zoom: number; fit?: Pin[] }) {
+function Rig({ built, view, level, vault, west, inset, zoom, fit, nav }: { nav: Ref<Nav>; built: Built; view: View; level: number; vault: boolean; west: boolean; inset: NonNullable<SceneProps['inset']>; zoom: number; fit?: Pin[] }) {
   const ref = useRef<CameraControls>(null), size = useThree(s => s.size), camera = useThree(s => s.camera) as THREE.PerspectiveCamera, invalidate = useThree(s => s.invalidate), first = useRef(true)
   const { left, right, top, bottom } = inset, { width, height } = size
-  const { eye: [x, y, z], ty, shift: [sx, sy] } = useMemo(() => frame({ built, view, level, vault, size: { width, height }, inset: { left, right, top, bottom }, zoom, fit }), [built, view, level, vault, width, height, left, right, top, bottom, zoom, fit])
+  const { eye: [x, y, z], ty, shift: [sx, sy] } = useMemo(() => frame({ built, view, level, vault, west, size: { width, height }, inset: { left, right, top, bottom }, zoom, fit }), [built, view, level, vault, west, width, height, left, right, top, bottom, zoom, fit])
   useLayoutEffect(() => { camera.setViewOffset(width, height, sx, sy, width, height); camera.updateProjectionMatrix() }, [camera, width, height, sx, sy])
   // după setLookAt, normalizeRotations alege drumul scurt: altfel casa ar desface toate rotirile făcute
   const home = (smooth: boolean) => { const c = ref.current; if (!c) return; void c.setLookAt(x, y, z, 0, ty, 0, smooth); c.normalizeRotations(); invalidate() }
@@ -147,7 +147,7 @@ function World(props: Omit<SceneProps, 'nav'> & { nav: Ref<Nav>; built: Built; s
   const visible = (l: HouseLayer) => (l as string) === 'capac' ? at === 0 : (l as string) === 'trasare' ? at < 2 : SYSTEMS.includes(l) ? order.indexOf(l) <= at && order.includes(l) && (xray || (view !== 'exterior' && !vault) || ['incalzire', 'sanitare'].includes(l)) : order.indexOf(l) <= at
   const sun = built.outer.x + 8
   return <>
-    <Rig nav={props.nav} built={built} view={view} level={level} vault={vault} inset={inset} zoom={zoom} fit={props.fitPins ? shown : undefined} />
+    <Rig nav={props.nav} built={built} view={view} level={level} vault={vault} west={glassGable(params) && !props.fitPins} inset={inset} zoom={zoom} fit={props.fitPins ? shown : undefined} />
     <ambientLight intensity={0.12} />
     <directionalLight position={[-sun * 0.75, 17, sun]} intensity={1.75} color="#fff1dd" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.03} shadow-radius={5}>
       <orthographicCamera attach="shadow-camera" args={[-17, 17, 17, -17, 1, 60]} />

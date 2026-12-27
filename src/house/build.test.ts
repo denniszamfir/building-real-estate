@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_PARAMS, LIMITS, normalize, type HouseParams, type RoofType } from '../engine/params.ts'
 import { phasesFor } from '../engine/phases.ts'
+import { makePlan, openingArea } from '../engine/plan.ts'
 import { buildHouse } from './build.ts'
 import { frame } from './frame.ts'
 
@@ -90,6 +91,9 @@ const CASES: Record<string, Partial<HouseParams>> = {
   'cărămidă, patru ape, mai lată decât lungă': { roof: 'patru-ape', width: 9, depth: 11, pitch: 30 },
   'lemn, o apă, cu etaj, abruptă, garaj': { wall: 'lemn', roof: 'o-apa', pitch: 16, annex: 'garaj' },
   'cărămidă, două ape, parter, pantă mică, garaj': { floors: 1, width: 12, pitch: 22, annex: 'garaj' },
+  'cărămidă, fronton din sticlă': { gableGlass: true },
+  'lemn, fronton din sticlă, parter, garaj': { gableGlass: true, wall: 'lemn', floors: 1, width: 14, pitch: 22, annex: 'garaj' },
+  'BCA, fronton din sticlă, îngustă, tablă până jos': { gableGlass: true, wall: 'bca', width: 9, depth: 11, pitch: 46, cover: 'tabla', coverDown: true, insulationCm: 5 },
 }
 describe('casa 3D', () => {
   for (const [name, p] of Object.entries(CASES)) it(`nu are materiale suprapuse în același plan: ${name}`, () => expect(fights(normalize({ ...DEFAULT_PARAMS, ...p }))).toEqual([]), 30000)
@@ -200,4 +204,28 @@ describe('lemnul de sub acoperiș', () => {
     }
     expect(buildHouse({ ...DEFAULT_PARAMS, roof: 'terasa' }).vault).toBeNull()
   })
+})
+
+describe('frontonul din sticlă', () => {
+  it('urmează panta la orice înclinare și ajunge la tavan', () => {
+    for (let pitch = LIMITS.pitch('doua-ape')[0]; pitch <= LIMITS.pitch('doua-ape')[1]; pitch += 4) for (const h of [{ floors: 1 }, { floors: 2, depth: 11, wall: 'lemn', insulationCm: 5 }, { floors: 2, depth: 8, width: 9, insulationCm: 30 }] as Partial<HouseParams>[]) {
+      const q: Partial<HouseParams> = { ...h, pitch, gableGlass: true }, { pts, outer } = sheet(q, 'ferestre', 'mullion'), slope = (pitch * Math.PI) / 180, floor = ((h.floors ?? 2) - 1) * 2.95
+      const under = (z: number) => floor + 2.72 + (outer.z - Math.abs(z)) * Math.tan(slope) - 0.12 / Math.cos(slope)
+      expect(Math.max(...pts.map(p => p[0]))).toBeLessThan(0) // doar la vest
+      expect(Math.max(...pts.map(p => p[1] - under(p[2]))), `${pitch}°`).toBeLessThan(1e-3)
+      // coama și ambele capete ating tavanul
+      const ends = Math.max(...pts.map(p => p[2]))
+      for (const z of [0, ends, -ends]) expect(Math.min(...pts.filter(p => Math.abs(p[2] - z) < 1e-3).map(p => under(z) - p[1])), `${pitch}° la ${z}`).toBeLessThan(1e-3)
+    }
+  })
+  it('aria din calcule e aria golului desenat', () => {
+    for (const pitch of [22, 36, 46]) for (const floors of [1, 2] as const) {
+      const h = normalize({ ...DEFAULT_PARAMS, gableGlass: true, pitch, floors }), wall = makePlan(h).outer.find(o => o.openings[0]?.kind === 'gable')!, pane = sheet(h, 'ferestre', 'mullion').pts, floor = (floors - 1) * 2.95
+      const ends = Math.max(...pane.map(p => p[2])), at = (z: number) => Math.max(...pane.filter(p => Math.abs(p[2] - z) < 1e-3).map(p => p[1])) - floor
+      const drawn = ends * (at(ends) + at(0)), counted = wall.openings.reduce((s, o) => s + openingArea(o), 0)
+      // montantul din dreptul peretelui despărțitor, de 16 cm, nu e numărat ca sticlă
+      expect(drawn - counted).toBeGreaterThan(0); expect(drawn - counted).toBeLessThan(0.16 * at(0) + 0.01)
+    }
+  })
+  it('apare doar la două ape', () => { for (const roof of ['patru-ape', 'o-apa', 'terasa'] as RoofType[]) expect(sheet({ roof, gableGlass: true }, 'ferestre', 'mullion').pts).toEqual([]) })
 })
