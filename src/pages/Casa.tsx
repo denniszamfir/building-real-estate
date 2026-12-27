@@ -31,8 +31,10 @@ export default function Casa({ onDark }: { onDark: (d: boolean) => void }) {
   const phases = useMemo(() => phasesFor(p), [p.wall, p.ventilation]), last = phases.length - 1
   const intro = useRef(!calm() && !sessionStorage.getItem('intro')).current
   const [step, setStep] = useState(intro ? 0 : last), [playing, setPlaying] = useState(intro), [explain, setExplain] = useState(false), [hold, setHold] = useState(false)
-  const [mode, setMode] = useState<Mode>('exterior'), [cutAt, setCut] = useState(0.5), [level, setLevel] = useState(0), [tab, setTab] = useState<(typeof TABS)[number]>('Formă')
+  const [mode, setMode] = useState<Mode>('exterior'), [cutAt, setCut] = useState(0.5), [level, setLevel] = useState(0), [ceiling, setCeiling] = useState(false), [tab, setTab] = useState<(typeof TABS)[number]>('Formă')
   const at = Math.min(step, last), phase = phases[at], lv = Math.min(level, p.floors - 1), dark = mode === 'raze'
+  // terasa are tavan drept, deci nu are ce arăta
+  const vault = mode === 'interior' && ceiling && p.roof !== 'terasa', levels = [...(p.floors === 2 ? [{ value: 0, label: 'Parter' }, { value: 1, label: 'Etaj' }] : [{ value: 0, label: 'Parter' }]), ...(mode === 'interior' && p.roof !== 'terasa' ? [{ value: 2, label: 'Tavan' }] : [])]
   const plan = useMemo(() => makePlan(p), [p]), e = useMemo(() => estimate(p, plan), [p, plan])
 
   useEffect(() => { onDark(dark) }, [dark, onDark])
@@ -63,7 +65,7 @@ export default function Casa({ onDark }: { onDark: (d: boolean) => void }) {
       <div className="casa__scene">
         {mode === 'plan'
           ? <div className="casa__plan"><Plan2D params={p} level={lv} /></div>
-          : <HouseScene params={p} upTo={phase.layer} view={mode} focus={explain ? phase.layer : null} cutAt={cutAt} level={lv} nav inset={{ left: 348, right: 376, top: start ? 156 : 84, bottom: 206 }} />}
+          : <HouseScene params={p} upTo={phase.layer} view={mode} focus={explain ? phase.layer : null} cutAt={cutAt} level={vault ? p.floors - 1 : lv} vault={vault} nav inset={{ left: 348, right: 376, top: start ? 156 : 84, bottom: 206 }} />}
       </div>
 
       {start && mode !== 'plan' && <section className="casa__start" aria-label="De unde începi">
@@ -137,7 +139,7 @@ export default function Casa({ onDark }: { onDark: (d: boolean) => void }) {
 
       <div className="casa__views">
         {mode === 'sectiune' && <div className="glass casa__extra"><Slider label="Mută tăietura" value={cutAt} min={0.06} max={0.98} step={0.01} format={() => ''} onChange={setCut} /></div>}
-        {(mode === 'interior' || mode === 'plan') && p.floors === 2 && <Pills small label="Nivel" value={lv} options={[{ value: 0, label: 'Parter' }, { value: 1, label: 'Etaj' }]} onChange={setLevel} />}
+        {(mode === 'interior' || mode === 'plan') && levels.length > 1 && <Pills small label="Nivel" value={vault ? 2 : lv} options={levels} onChange={v => { setCeiling(v === 2); if (v < 2) setLevel(v) }} />}
         <div className="pills pills--bar glass" role="radiogroup" aria-label="Vedere">{VIEWS.map(v => <button key={v.value} role="radio" aria-checked={mode === v.value} className="pill" onClick={() => { setMode(v.value); setPlaying(false) }}><v.icon size={18} />{v.label}</button>)}</div>
       </div>
 

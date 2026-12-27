@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { DEFAULT_PARAMS, LIMITS, normalize, type HouseParams, type RoofType } from '../engine/params.ts'
 import { phasesFor } from '../engine/phases.ts'
 import { buildHouse } from './build.ts'
+import { frame } from './frame.ts'
 
 /** Două materiale cu fețe în același plan, privite din aceeași parte, pâlpâie pe ecran (z-fighting). */
 const GAP = 0.0015, MIN_AREA = 0.002
@@ -86,6 +87,9 @@ const CASES: Record<string, Partial<HouseParams>> = {
   'BCA, patru ape, tablă neagră, garaj': { cover: 'tabla', wall: 'bca', roof: 'patru-ape', annex: 'garaj' },
   'cărămidă, tablă până jos, pergolă': { cover: 'tabla', coverDown: true },
   'lemn, tablă până jos, parter, abruptă': { cover: 'tabla', coverDown: true, wall: 'lemn', floors: 1, width: 14, pitch: 46, insulationCm: 30, facade: 'lemn', annex: 'garaj' },
+  'cărămidă, patru ape, mai lată decât lungă': { roof: 'patru-ape', width: 9, depth: 11, pitch: 30 },
+  'lemn, o apă, cu etaj, abruptă, garaj': { wall: 'lemn', roof: 'o-apa', pitch: 16, annex: 'garaj' },
+  'cărămidă, două ape, parter, pantă mică, garaj': { floors: 1, width: 12, pitch: 22, annex: 'garaj' },
 }
 describe('casa 3D', () => {
   for (const [name, p] of Object.entries(CASES)) it(`nu are materiale suprapuse în același plan: ${name}`, () => expect(fights(normalize({ ...DEFAULT_PARAMS, ...p }))).toEqual([]), 30000)
@@ -151,5 +155,49 @@ describe('tabla fălțuită', () => {
         expect(Math.min(...wall.pts.filter(p => p[2] * s > 0).map(p => p[1]))).toBeCloseTo(0, 2)
       }
     }
+  })
+})
+
+const PITCHED: RoofType[] = ['doua-ape', 'patru-ape', 'o-apa']
+describe('lemnul de sub acoperiș', () => {
+  for (const roof of PITCHED) it(`îmbracă streașina pe toate laturile: ${roof}`, () => {
+    for (const floors of [1, 2] as const) {
+      const { pts, outer } = sheet({ roof, floors, annex: 'fara', pitch: LIMITS.pitch(roof)[0] }, 'acoperis', 'lining')
+      for (const s of [-1, 1]) { expect(Math.max(...pts.map(p => p[0] * s)) - outer.x).toBeGreaterThan(0.6); expect(Math.max(...pts.map(p => p[2] * s)) - outer.z).toBeGreaterThan(0.85) }
+      // doar afară: înăuntru e tavanul
+      expect(pts.filter(p => Math.abs(p[0]) < outer.x - 0.02 && Math.abs(p[2]) < outer.z - 0.02)).toEqual([])
+    }
+  })
+  it('streașina lasă loc de trecut la parter, la orice pantă', () => {
+    for (const roof of PITCHED) for (const pitch of [22, 36, 46]) expect(Math.min(...sheet({ roof, floors: 1, pitch, annex: 'fara' }, 'acoperis', 'lining').pts.map(p => p[1])), `${roof} ${pitch}°`).toBeGreaterThan(2.09)
+  })
+  it('terasa și tabla care coboară pe pereți nu au streașină din lemn', () => {
+    for (const h of [{ roof: 'terasa' }, { cover: 'tabla', coverDown: true }] as Partial<HouseParams>[]) expect(sheet(h, 'acoperis', 'lining').pts).toEqual([])
+    expect(sheet({ roof: 'terasa' }, 'finisaje', 'lining').pts).toEqual([])
+  })
+  it('tavanul urmează panta, sub căpriori', () => {
+    for (const roof of PITCHED) for (const [width, depth] of [[9, 11], [16, 8]]) for (const pitch of LIMITS.pitch(roof)) {
+      const h: Partial<HouseParams> = { roof, width, depth, pitch }, { pts, outer } = sheet(h, 'finisaje', 'lining'), tan = Math.tan((pitch * Math.PI) / 180), base = 2.95 + 2.72
+      // cât e fața de jos a căpriorilor deasupra unui punct
+      const y = ([x, , z]: [number, number, number]) => base + tan * (roof === 'o-apa' ? z + outer.z : roof === 'doua-ape' ? outer.z - Math.abs(z) : Math.min(outer.z - Math.abs(z), outer.x - Math.abs(x)))
+      const gaps = pts.map(p => y(p) - p[1])
+      expect(Math.min(...gaps)).toBeGreaterThan(0.05); expect(Math.max(...gaps)).toBeLessThan(0.2)
+      expect(Math.max(...pts.map(p => p[1])) - Math.min(...pts.map(p => p[1]))).toBeGreaterThan(tan * Math.min(width, depth) * 0.45)
+    }
+  })
+  it('căpriorii rămân sub învelitoare și când casa e mai lată decât lungă', () => {
+    for (const [width, depth] of [[9, 11], [16, 8]]) {
+      const h: Partial<HouseParams> = { roof: 'patru-ape', width, depth, annex: 'fara' }
+      expect(Math.max(...sheet(h, 'acoperis', 'wood').pts.map(p => p[1]))).toBeLessThan(Math.max(...sheet(h, 'acoperis').pts.map(p => p[1])))
+    }
+  })
+  it('vederea spre tavan privește de mai jos decât panta', () => {
+    for (const roof of PITCHED) for (const pitch of LIMITS.pitch(roof)) for (const floors of [1, 2] as const) {
+      const built = buildHouse(normalize({ ...DEFAULT_PARAMS, roof, pitch, floors })), f = frame({ built, view: 'interior', level: floors - 1, vault: true, size: { width: 1440, height: 900 }, inset: {}, zoom: 1 })
+      const s = built.vault!.slope
+      // fața de jos a tavanului din nord are normala (0, -cos, sin): camera trebuie să stea în fața ei
+      expect(-Math.cos(s) * (f.eye[1] - f.ty) + Math.sin(s) * f.eye[2], `${roof} ${pitch}°`).toBeGreaterThan(0)
+    }
+    expect(buildHouse({ ...DEFAULT_PARAMS, roof: 'terasa' }).vault).toBeNull()
   })
 })
