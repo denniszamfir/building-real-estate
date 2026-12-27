@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { LIMITS, normalize, randomHouse, type HouseParams } from './params.ts'
+import { DEFAULT_PARAMS, LIMITS, MODEL_HOUSE, normalize, randomHouse, type HouseParams } from './params.ts'
 import { area, makePlan } from './plan.ts'
 import { estimate, uValue } from './estimate.ts'
 
@@ -56,4 +56,16 @@ describe('estimarea', () => {
     const p = many[0], a = estimate({ ...p, insulationCm: 10 }), b = estimate({ ...p, insulationCm: 20 })
     expect(b.kwhYear).toBeLessThan(a.kwhYear); expect(b.total).toBeGreaterThan(a.total)
   })
+  it('tabla fălțuită schimbă costul acoperișului, iar pe pereți și costul fațadei', () => {
+    const lei = (p: Partial<HouseParams>, layer: string) => estimate(normalize({ ...DEFAULT_PARAMS, ...p })).costs.find(c => c.layer === layer)!.lei
+    // lecția: tabla fălțuită e mai scumpă decât cea metalică, dar rămâne în plaja țiglei ceramice montate (150-300 lei/mp)
+    const more = lei({ cover: 'tabla' }, 'acoperis') / lei({}, 'acoperis')
+    expect(more).toBeGreaterThan(1); expect(more).toBeLessThan(1.1)
+    expect(lei({ cover: 'tabla' }, 'izolatie')).toBe(lei({}, 'izolatie'))
+    expect(lei({ cover: 'tabla', coverDown: true }, 'izolatie')).toBeGreaterThan(lei({}, 'izolatie'))
+    // opțiunile care nu se văd pe casă nu costă nimic
+    for (const roof of ['o-apa', 'terasa', 'patru-ape'] as const) expect(lei({ roof, cover: 'tabla', coverDown: true }, 'izolatie')).toBe(lei({ roof }, 'izolatie'))
+    for (const roof of ['o-apa', 'terasa'] as const) expect(lei({ roof, cover: 'tabla' }, 'acoperis')).toBe(lei({ roof }, 'acoperis'))
+  })
+  it('casa-model din lecții rămâne cu țiglă', () => { expect(MODEL_HOUSE.cover).toBe('tigla'); expect(MODEL_HOUSE.coverDown).toBe(false) })
 })

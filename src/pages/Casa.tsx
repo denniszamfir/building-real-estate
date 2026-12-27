@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import energie from '../content/energie.json'
 import { LESSONS, MODULES } from '../content/index.ts'
 import { estimate, LAMBDA, WALL_T } from '../engine/estimate.ts'
-import { LABELS, LIMITS, type Annex, type FacadeType, type HeatingType, type InsulationType, type InteriorStyle, type RoofType, type WallType } from '../engine/params.ts'
+import { LABELS, LIMITS, metalRoof, type Annex, type CoverType, type FacadeType, type HeatingType, type InsulationType, type InteriorStyle, type RoofType, type WallType } from '../engine/params.ts'
 import { phasesFor } from '../engine/phases.ts'
 import { makePlan } from '../engine/plan.ts'
 import HouseScene, { type View } from '../house/HouseScene.tsx'
@@ -86,6 +86,8 @@ export default function Casa({ onDark }: { onDark: (d: boolean) => void }) {
               <Slider label="Lățime" unit="m" value={p.depth} min={LIMITS.depth[0]} max={LIMITS.depth[1]} step={0.2} onChange={depth => set({ depth })} />
               <Pills small label="Acoperiș" value={p.roof} options={opts<RoofType>(LABELS.roof)} onChange={roof => set({ roof, pitch: roof === 'o-apa' ? 10 : 36 })} />
               {p.roof !== 'terasa' && <Slider label="Panta acoperișului" value={p.pitch} min={pl} max={ph} format={v => `${v}°`} onChange={pitch => set({ pitch })} />}
+              {(p.roof === 'doua-ape' || p.roof === 'patru-ape') && <Pills small label="Învelitoarea" value={p.cover} options={opts<CoverType>(LABELS.cover)} onChange={cover => set({ cover })} />}
+              {metalRoof(p) && p.roof === 'doua-ape' && <Switch label="Tabla coboară pe pereții lungi" on={p.coverDown} onChange={coverDown => set({ coverDown })} />}
               <Pills small label="Anexă" value={p.annex} options={opts<Annex>(LABELS.annex)} onChange={annex => set({ annex })} />
             </>}
             {tab === 'Pereți' && <>
