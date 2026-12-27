@@ -25,9 +25,9 @@ Surse prescurtate:
 | electric | SPD introdus de modificarea din 2023 | scos | ORD959 (D): nu apare în fragmentul citit | propoziția vizează doar AFDD |
 | electric | priza de pământ 4 ohmi, 1 ohm la priza comună | confirmat | D NP 057-02 3.2.(C).1; R I7-2011 de pe legislatie.just.ro | adăugat 1 ohm la priza comună cu paratrăsnetul; surse noi (DEN-15) |
 | electric | declanșare la 30 mA / 300 mA / 16 A | confirmat ca prag nominal | ORD959 (D) + definiție | - |
-| electric / plan pe camere | întrerupătoare 60-150 cm în I7 | confirmat ca recomandare | R I7-2011, legislatie.just.ro 286763 (portalul a dat 520) | 90-110 rămâne obicei, cu intervalul din I7 (DEN-15) |
+| electric / plan pe camere | întrerupătoare 60-150 cm în I7 | orientativ, textul I7 nu s-a putut deschide | R I7-2011, legislatie.just.ro 286763 (portalul a dat 520) | 90-110 rămâne obicei; intervalul din I7 e scris „orientativ, cam” (DEN-15) |
 | electric | volume baie 2,25 m / 60 cm; IPX7, IPX4 | confirmat | Electrical Installation Guide, bau.de (R) | - |
-| electric | duș fără cădiță: 1,20 m | confirmat | R I7-2011 cap. 7.1: 120 cm de la capul de duș fix, fără volum 2 | „1,20 m de la para de duș fixă” (DEN-15) |
+| electric | duș fără cădiță: 1,20 m | orientativ, textul I7 nu s-a putut deschide | R I7-2011 cap. 7.1: 120 cm de la capul de duș fix, fără volum 2 | „orientativ cam 1,20 m de la para de duș fixă”, cu trimitere la electricianul autorizat (DEN-15) |
 | electric | 7,4 kW cere 6 mm²; 11 kW cere trifazat | confirmat | EA stație (D) | - |
 | electric | 10-15 circuite, înălțimi de prize, număr de prize | N | estimări de practică | lăsate ca repere |
 | electric / fotovoltaice | 1.200 kWh/kWp | confirmat ca reper | FE calculator 1.250 (D); raport Cluj 1.088 (R) | adăugat „sub 1.100" în Transilvania |
@@ -124,4 +124,4 @@ EC: https://economisi.ro/energie/... (pret-gaze-naturale, cea-mai-ieftina-incalz
 | electric / protecții, labs/Electric | DDR 30 mA la prize, exterior, iluminat unifamilial | reconfirmat | D Ordinul 959/2023, 4.1.5.2.1 | - |
 | electric / protecții | AFDD la dormitoare și case din lemn, până la 32 A | reconfirmat | D Ordinul 959/2023, 4.2.2.10 (lemn cu nivel de stabilitate III-V) | - |
 | electric / plan pe camere | baie: 2,25 m, 60 cm, fără prize în volume | confirmat | R I7-2011 cap. 7.1; Electrical Installation Guide | - |
-| electric, materials/electrice, labs/calc | circuit separat peste 2 kW | confirmat | R I7-2011: 2 kW pe circuitul monofazat de prize din locuințe | - |
+| electric, materials/electrice, labs/calc | circuit separat peste 2 kW | orientativ, textul I7 nu s-a putut deschide | R I7-2011: 2 kW pe circuitul monofazat de prize din locuințe | „peste circa 2 kW” |

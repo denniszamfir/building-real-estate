@@ -146,7 +146,7 @@ const m: Module = {
           why: 'Ghidurile pentru case dau de obicei 10-15 circuite, uneori până la 20. Mai multe circuite înseamnă fire mai puțin încărcate și defecte ușor de izolat. Lasă și cam un sfert din tablou liber.' },
         { type: 'facts', title: 'Înălțimi de pornire, de la pardoseala finită', rows: [
           { label: 'Prize obișnuite', value: 'cam 30 cm', note: 'Mai sus dacă vrei să nu te apleci sau dacă folosește casa cineva în vârstă.' },
-          { label: 'Întrerupătoare', value: '90-110 cm', note: 'E obicei. Normativul I7 recomandă între 60 și 150 cm. Alege o singură înălțime în toată casa.' },
+          { label: 'Întrerupătoare', value: '90-110 cm', note: 'E obicei. Orientativ, normativul I7 lasă loc cam între 60 și 150 cm. Alege o singură înălțime în toată casa.' },
           { label: 'Prize peste blat', value: '105-110 cm', note: 'Blatul e pe la 90 cm, iar priza trebuie să rămână peste plintă.' },
           { label: 'Prize lângă pat', value: '60-70 cm', note: 'Puțin deasupra noptierei, cu întrerupător cap-scară.' },
           { label: 'Televizor pe perete', value: '100-130 cm', note: 'Ascunse în spatele ecranului: 3-4 prize și 2 rețele.' } ] },
@@ -155,7 +155,7 @@ const m: Module = {
           { text: 'Lângă lavoar, în afara volumelor din jurul dușului, cu diferențial de 30 mA', correct: true, why: 'Înseamnă cel puțin 60 cm de la marginea căzii sau a cădiței și mai mult la dușul fără cădiță. Contează distanța, pentru că pielea udă conduce mult mai bine curentul.' },
           { text: 'Pe hol, în baie nu e voie nicio priză', correct: false, why: 'Prizele sunt permise în baie, dar doar în afara zonelor de protecție. Prelungitorul tras de pe hol ar fi mai periculos.' } ] },
         { type: 'text', title: 'Zonele din baie', body: [
-          'Baia se împarte în volume. **Volumul 0** e în cadă sau în cădiță. **Volumul 1** e deasupra lor, până la 2,25 m. **Volumul 2** e fâșia de 60 cm din jur. La dușul fără cădiță, volumul 1 e mai larg: 1,20 m de la para de duș fixă.',
+          'Baia se împarte în volume. **Volumul 0** e în cadă sau în cădiță. **Volumul 1** e deasupra lor, până la 2,25 m. **Volumul 2** e fâșia de 60 cm din jur. La dușul fără cădiță, volumul 1 e mai larg, orientativ cam 1,20 m de la para de duș fixă. Limitele exacte le stabilește electricianul autorizat.',
           'În ele intră doar aparate făcute pentru asta, cu etanșeitate IPX7 în cadă și cel puțin IPX4 în rest. Prizele normale și mașina de spălat stau dincolo de ele. Părțile metalice le leagă la împământare electricianul, unde cere proiectul.' ],
           figure: { kind: 'sequence', steps: [ { title: 'Volumul 0', detail: 'În cadă sau în cădiță. Doar aparate IPX7, la tensiune foarte joasă.' }, { title: 'Volumul 1', detail: 'Deasupra căzii sau a dușului, până la 2,25 m.' }, { title: 'Volumul 2', detail: 'Încă 60 cm în jur. Corpuri IPX4, fără prize normale.' }, { title: 'În afara volumelor', detail: 'Aici stau prizele și mașina de spălat, cu diferențial de 30 mA.' } ] } },
         { type: 'match', question: 'Câte puncte merită lăsate de la început?', pairs: [
