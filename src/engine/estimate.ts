@@ -1,5 +1,5 @@
 import { metalRoof, metalWalls, type HouseParams } from './params.ts'
-import { area, makePlan, STOREY, type Plan } from './plan.ts'
+import { area, makePlan, openingArea, STOREY, type Plan } from './plan.ts'
 
 export const LAMBDA = { caramida: 0.2, bca: 0.105, lemn: 0.05, eps: 0.038, vata: 0.036, fibra: 0.038 }
 export const WALL_T = { caramida: 0.25, bca: 0.25, lemn: 0.16 }
@@ -25,8 +25,9 @@ export function estimate(p: HouseParams, plan: Plan = makePlan(p)): Estimate {
   const t = WALL_T[p.wall] + p.insulationCm / 100, W = p.width + 2 * t, D = p.depth + 2 * t
   const footprint = W * D, built = footprint * p.floors + (p.annex === 'garaj' ? 24 : 0), usable = plan.rooms.reduce((s, r) => s + area(r), 0) * 0.95
   const slope = p.roof === 'terasa' ? 1 : 1 / Math.cos((p.pitch * Math.PI) / 180), eaves = metalWalls(p) ? 0.1 : 0.8, roofArea = (W + eaves) * (D + eaves) * slope
-  const gross = 2 * (W + D) * STOREY * p.floors, windowArea = plan.outer.flatMap(o => o.openings).reduce((s, o) => s + o.width * o.height, 0)
-  const wallArea = gross - windowArea, volume = usable * 2.7
+  const gross = 2 * (W + D) * STOREY * p.floors, windowArea = plan.outer.flatMap(o => o.openings).reduce((s, o) => s + openingArea(o), 0)
+  // `gross` se oprește la înălțimea nivelului, deci din perete se scade doar sticla de sub ea
+  const wallArea = gross - plan.outer.flatMap(o => o.openings).reduce((s, o) => s + openingArea(o, STOREY), 0), volume = usable * 2.7
   const uWall = uValue([{ m: WALL_T[p.wall], lambda: LAMBDA[p.wall] }, { m: p.insulationCm / 100, lambda: LAMBDA[p.insulation] }, { m: 0.02, lambda: 0.7 }])
   const uRoof = 0.14, uFloor = 0.25, uWin = 0.95, air = p.ventilation ? 0.17 : 0.6
   const losses: Loss[] = [

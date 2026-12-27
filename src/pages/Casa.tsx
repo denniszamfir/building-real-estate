@@ -90,6 +90,7 @@ export default function Casa({ onDark }: { onDark: (d: boolean) => void }) {
               {p.roof !== 'terasa' && <Slider label="Panta acoperișului" value={p.pitch} min={pl} max={ph} format={v => `${v}°`} onChange={pitch => set({ pitch })} />}
               {(p.roof === 'doua-ape' || p.roof === 'patru-ape') && <Pills small label="Învelitoarea" value={p.cover} options={opts<CoverType>(LABELS.cover)} onChange={cover => set({ cover })} />}
               {metalRoof(p) && p.roof === 'doua-ape' && <Switch label="Tabla coboară pe pereții lungi" on={p.coverDown} onChange={coverDown => set({ coverDown })} />}
+              {p.roof === 'doua-ape' && <Switch label="Fronton din sticlă" on={p.gableGlass} onChange={gableGlass => { set({ gableGlass }); if (gableGlass) setMode('exterior') }} />}
               <Pills small label="Anexă" value={p.annex} options={opts<Annex>(LABELS.annex)} onChange={annex => set({ annex })} />
             </>}
             {tab === 'Pereți' && <>
