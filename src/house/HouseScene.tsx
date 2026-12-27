@@ -26,6 +26,8 @@ export interface SceneProps {
   /** 0..1, poziția tăieturii verticale */
   cutAt?: number
   level?: number
+  /** în interior, la ultimul nivel: jumătatea din spate rămâne întreagă, ca să se vadă tavanul înclinat */
+  vault?: boolean
   pins?: boolean
   /** pixeli ocupați de panouri, ca să rămână casa în centrul zonei libere */
   inset?: { left?: number; right?: number; bottom?: number; top?: number }
@@ -48,17 +50,17 @@ function backdrop(dark: boolean) {
   return t
 }
 
-const LayerGroup = memo(function LayerGroup({ layer, parts, params, on, xray, lit, planes }: { layer: HouseLayer; parts: Part[]; params: HouseParams; on: boolean; xray: boolean; lit: boolean; planes: THREE.Plane[] | null }) {
+const LayerGroup = memo(function LayerGroup({ layer, parts, params, on, xray, lit, planes, both }: { layer: HouseLayer; parts: Part[]; params: HouseParams; on: boolean; xray: boolean; lit: boolean; planes: THREE.Plane[] | null; /** dispare doar ce taie ambele plane */ both: boolean }) {
   const ref = useRef<THREE.Group>(null), t = useRef(on ? 1 : 0), invalidate = useThree(s => s.invalidate)
   const system = SYSTEMS.includes(layer)
   const mats = useMemo(() => parts.map(p => {
     const m = xray ? (system ? glow(p.mat, lit) : ghost()) : solid(p.mat, params)
     const c = !xray && planes && p.mat !== 'pane' ? cut(p.mat) : null
-    if (planes) { m.clippingPlanes = planes; if (c) c.clippingPlanes = planes }
+    if (planes) { m.clippingPlanes = planes; m.clipIntersection = both; if (c) { c.clippingPlanes = planes; c.clipIntersection = both } }
     return { m, c }
-  }), [parts, params.facade, params.interior, params.roof, params.cover, xray, lit, planes, system])
+  }), [parts, params.facade, params.interior, params.roof, params.cover, xray, lit, planes, both, system])
   useEffect(() => () => mats.forEach(x => { x.m.dispose(); x.c?.dispose() }), [mats])
-  const edges = useMemo(() => (xray && ['pereti', 'acoperis', 'ferestre', 'fundatie', 'plansee'].includes(layer) ? parts.filter(p => !['rooftile', 'membrane', 'wood', 'gravel', 'xps', 'steel'].includes(p.mat)).map(p => new THREE.EdgesGeometry(p.geometry, 30)) : []), [xray, parts, layer])
+  const edges = useMemo(() => (xray && ['pereti', 'acoperis', 'ferestre', 'fundatie', 'plansee'].includes(layer) ? parts.filter(p => !['rooftile', 'membrane', 'wood', 'gravel', 'xps', 'steel', 'lining'].includes(p.mat)).map(p => new THREE.EdgesGeometry(p.geometry, 30)) : []), [xray, parts, layer])
   useEffect(() => () => edges.forEach(e => e.dispose()), [edges])
   useEffect(() => { invalidate() }, [on, xray, mats, invalidate])
   const grow = layer === 'pereti' || layer === 'structura' || layer === 'fundatie'
@@ -89,10 +91,10 @@ const LayerGroup = memo(function LayerGroup({ layer, parts, params, on, xray, li
 /** Ce pot face butoanele cu camera. `by` sub 1 apropie, peste 1 depărtează; `turn` e în radiani. */
 interface Nav { zoom: (by: number) => void; turn: (by: number) => void; top: () => void; home: () => void }
 
-function Rig({ built, view, level, inset, zoom, fit, nav }: { nav: Ref<Nav>; built: Built; view: View; level: number; inset: NonNullable<SceneProps['inset']>; zoom: number; fit?: Pin[] }) {
+function Rig({ built, view, level, vault, inset, zoom, fit, nav }: { nav: Ref<Nav>; built: Built; view: View; level: number; vault: boolean; inset: NonNullable<SceneProps['inset']>; zoom: number; fit?: Pin[] }) {
   const ref = useRef<CameraControls>(null), size = useThree(s => s.size), camera = useThree(s => s.camera) as THREE.PerspectiveCamera, invalidate = useThree(s => s.invalidate), first = useRef(true)
   const { left, right, top, bottom } = inset, { width, height } = size
-  const { eye: [x, y, z], ty, shift: [sx, sy] } = useMemo(() => frame({ built, view, level, size: { width, height }, inset: { left, right, top, bottom }, zoom, fit }), [built, view, level, width, height, left, right, top, bottom, zoom, fit])
+  const { eye: [x, y, z], ty, shift: [sx, sy] } = useMemo(() => frame({ built, view, level, vault, size: { width, height }, inset: { left, right, top, bottom }, zoom, fit }), [built, view, level, vault, width, height, left, right, top, bottom, zoom, fit])
   useLayoutEffect(() => { camera.setViewOffset(width, height, sx, sy, width, height); camera.updateProjectionMatrix() }, [camera, width, height, sx, sy])
   // după setLookAt, normalizeRotations alege drumul scurt: altfel casa ar desface toate rotirile făcute
   const home = (smooth: boolean) => { const c = ref.current; if (!c) return; void c.setLookAt(x, y, z, 0, ty, 0, smooth); c.normalizeRotations(); invalidate() }
@@ -131,20 +133,21 @@ function PinTracker({ pins, box, right }: { pins: Pin[]; right: number; box: Ref
 function World(props: Omit<SceneProps, 'nav'> & { nav: Ref<Nav>; built: Built; shown: Pin[]; box: RefObject<HTMLDivElement | null> }) {
   const { params, upTo, view, focus = null, cutAt = 0.5, level = 0, inset = {}, zoom = 1, built, shown, box } = props
   const { gl, scene, invalidate } = useThree()
+  const vault = !!props.vault && view === 'interior' && !!built.vault
   const order = useMemo(() => phasesFor(params).map(p => p.layer), [params])
   const at = Math.max(0, order.indexOf(upTo)), xray = view === 'raze'
-  const vertical = useMemo(() => new THREE.Plane(new THREE.Vector3(0, 0, -1), 0), []), horizontal = useMemo(() => new THREE.Plane(new THREE.Vector3(0, -1, 0), 0), [])
-  vertical.constant = (cutAt - 0.5) * 2 * (built.outer.z + 0.4); horizontal.constant = level * STOREY + 1.55
-  const planes = useMemo(() => (view === 'sectiune' ? [vertical] : view === 'interior' ? [horizontal] : null), [view, vertical, horizontal])
+  const vertical = useMemo(() => new THREE.Plane(new THREE.Vector3(0, 0, -1), 0), []), horizontal = useMemo(() => new THREE.Plane(new THREE.Vector3(0, -1, 0), 0), []), back = useMemo(() => new THREE.Plane(new THREE.Vector3(0, 0, -1), 0), [])
+  vertical.constant = (cutAt - 0.5) * 2 * (built.outer.z + 0.4); horizontal.constant = level * STOREY + 1.55; back.constant = built.vault?.z ?? 0
+  const planes = useMemo(() => (view === 'sectiune' ? [vertical] : view === 'interior' ? (vault ? [horizontal, back] : [horizontal]) : null), [view, vault, vertical, horizontal, back])
   useEffect(() => { gl.localClippingEnabled = true }, [gl])
   useEffect(() => { const b = backdrop(xray); scene.background = b; invalidate(); return () => b.dispose() }, [scene, xray, invalidate])
-  useEffect(() => { invalidate() }, [cutAt, level, view, invalidate])
+  useEffect(() => { invalidate() }, [cutAt, level, view, vault, invalidate])
   const groups = useMemo(() => { const m = new Map<HouseLayer, Part[]>(); for (const p of built.parts) m.set(p.layer, [...(m.get(p.layer) ?? []), p]); return [...m] }, [built])
   // în raze X, instalațiile se văd toate; cea explicată luminează
-  const visible = (l: HouseLayer) => (l as string) === 'capac' ? at === 0 : (l as string) === 'trasare' ? at < 2 : SYSTEMS.includes(l) ? order.indexOf(l) <= at && order.includes(l) && (xray || view !== 'exterior' || ['incalzire', 'sanitare'].includes(l)) : order.indexOf(l) <= at
+  const visible = (l: HouseLayer) => (l as string) === 'capac' ? at === 0 : (l as string) === 'trasare' ? at < 2 : SYSTEMS.includes(l) ? order.indexOf(l) <= at && order.includes(l) && (xray || (view !== 'exterior' && !vault) || ['incalzire', 'sanitare'].includes(l)) : order.indexOf(l) <= at
   const sun = built.outer.x + 8
   return <>
-    <Rig nav={props.nav} built={built} view={view} level={level} inset={inset} zoom={zoom} fit={props.fitPins ? shown : undefined} />
+    <Rig nav={props.nav} built={built} view={view} level={level} vault={vault} inset={inset} zoom={zoom} fit={props.fitPins ? shown : undefined} />
     <ambientLight intensity={0.12} />
     <directionalLight position={[-sun * 0.75, 17, sun]} intensity={1.75} color="#fff1dd" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.03} shadow-radius={5}>
       <orthographicCamera attach="shadow-camera" args={[-17, 17, 17, -17, 1, 60]} />
@@ -155,7 +158,7 @@ function World(props: Omit<SceneProps, 'nav'> & { nav: Ref<Nav>; built: Built; s
       <Lightformer form="rect" intensity={1.6} color="#ffe2bd" position={[-10, 3, 6]} rotation-y={Math.PI / 2} scale={[12, 6, 1]} />
       <Lightformer form="rect" intensity={1} color="#cfe3f2" position={[10, 3, -4]} rotation-y={-Math.PI / 2} scale={[12, 6, 1]} />
     </Environment>
-    {groups.map(([l, parts]) => <LayerGroup key={l} layer={l} parts={parts} params={params} on={visible(l)} xray={xray} lit={!focus || !SYSTEMS.includes(focus) || focus === l} planes={planes} />)}
+    {groups.map(([l, parts]) => <LayerGroup key={l} layer={l} parts={parts} params={params} on={visible(l)} xray={xray} lit={!focus || !SYSTEMS.includes(focus) || focus === l} planes={planes} both={vault} />)}
     {!xray && <ContactShadows position={[0, GROUND - 2.12, 0]} scale={60} far={6} blur={2.6} opacity={0.42} resolution={512} frames={1} color="#2c3335" />}
     <PinTracker pins={shown} box={box} right={inset.right ?? 0} />
     {!xray && <EffectComposer multisampling={0}><N8AO aoRadius={0.9} distanceFalloff={1.2} intensity={2.6} halfRes quality="medium" color="#1b2022" /><SMAA /></EffectComposer>}
@@ -168,7 +171,7 @@ export default function HouseScene(props: SceneProps) {
   useEffect(() => () => built.parts.forEach(p => p.geometry.dispose()), [built])
   // ce e tăiat de secțiune nu mai are etichetă
   const zCut = (cutAt - 0.5) * 2 * (built.outer.z + 0.4) + 0.4, yCut = level * STOREY + 1.95
-  const shown = useMemo(() => (pins && focus ? built.pins.filter(p => p.layer === focus && (view !== 'sectiune' || p.at[2] <= zCut) && (view !== 'interior' || p.at[1] <= yCut)) : []), [built, pins, focus, view, view === 'sectiune' && zCut, yCut])
+  const shown = useMemo(() => (pins && focus ? built.pins.filter(p => p.layer === focus && (view !== 'sectiune' || p.at[2] <= zCut) && (view !== 'interior' || p.at[1] <= yCut || (props.vault && built.vault && p.at[2] <= built.vault.z))) : []), [built, pins, focus, view, props.vault, view === 'sectiune' && zCut, yCut])
   useEffect(() => setOpen(null), [focus])
   return <>
     <Canvas className="scene" shadows="soft" frameloop="demand" dpr={[1, 2]} camera={{ fov: FOV, near: 0.5, far: 200, position: [20, 14, 26] }} gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05, preserveDrawingBuffer: false }} style={{ pointerEvents: props.interactive === false ? 'none' : 'auto' }}>
