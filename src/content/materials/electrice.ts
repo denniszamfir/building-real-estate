@@ -35,7 +35,7 @@ export default [
     about: 'Marcajul de pe ea, de exemplu C16, spune curentul nominal și felul în care reacționează la porniri. Curba B declanșează mai repede, curba C suportă pornirea motoarelor. După ce sare, o ridici la loc, dar întâi afli de ce a căzut.',
     pros: ['Se rearmează, nu se înlocuiește', 'Ocupă 1-2 module în tablou', 'Izolează defectul pe un singur circuit'],
     cons: ['Nu protejează omul la electrocutare', 'Nu vede arcul electric dintr-un fir slăbit', 'Versiunile ieftine, fără marcaj, sunt greu de verificat'],
-    useWhen: ['Pe fiecare circuit din tablou', 'Separat pentru aparate de peste 2 kW'],
+    useWhen: ['Pe fiecare circuit din tablou', 'Separat pentru aparate de peste circa 2 kW'],
     avoidWhen: ['Ca singură protecție la prize, fără diferențial', 'Mai mare decât permite secțiunea cablului'],
     mistakes: ['Înlocuiești C16 cu C25 pentru că sare des', 'Pui curba D la prize obișnuite', 'Lași clemele nestrânse, care se încălzesc'],
     specs: [{ label: 'Iluminat', value: 'B10 sau C10' }, { label: 'Prize', value: 'B16 sau C16' }, { label: 'Capacitate de rupere', value: '6 kA uzual' }, { label: 'Lățime', value: '18-36 mm' }],

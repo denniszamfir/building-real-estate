@@ -352,7 +352,7 @@ const m: Module = {
           ],
           figure: { kind: 'sequence', steps: [
             { title: 'Plan de mobilă la scară', detail: 'Pat, canapea, TV, birou, blat, aparate.' },
-            { title: 'Lista de consumatori', detail: 'Ce, unde, câți wați. Cele peste 2 kW primesc de obicei circuit propriu.' },
+            { title: 'Lista de consumatori', detail: 'Ce, unde, câți wați. Cele peste circa 2 kW primesc de obicei circuit propriu.' },
             { title: 'Puncte și cote', detail: 'Prize, întrerupătoare, lumini, date, cu înălțimi scrise.' },
             { title: 'Proiect și execuție', detail: 'Proiectantul și electricianul autorizat ANRE dimensionează circuitele.' },
             { title: 'Poze înainte de tencuială', detail: 'Cu ruleta în cadru, ca să știi unde nu dai cu bormașina.' },
