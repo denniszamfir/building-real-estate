@@ -3,12 +3,12 @@ import type { ReactNode } from 'react'
 import { href, useRoute, type Route } from '../lib/router.ts'
 import { dueCards, useStore } from '../lib/store.ts'
 import { LESSONS } from '../content/index.ts'
+import { Mark } from './Mark.tsx'
 
 const NAV: { page: Route['page']; label: string; also?: Route['page'][] }[] = [
   { page: 'casa', label: 'Casa' }, { page: 'lectii', label: 'Lecții', also: ['lectie', 'recapitulare'] }, { page: 'materiale', label: 'Materiale', also: ['material', 'comparatii', 'comparatie'] },
   { page: 'laborator', label: 'Laborator', also: ['lab'] }, { page: 'dictionar', label: 'Dicționar' },
 ]
-export const Mark = () => <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1 24 9.4V13H2V9.4Z" fill="currentColor" /><path d="M2 15h22v3.4H2z" fill="#ff6a24" /><path d="M0 20.4h26V25H0z" fill="currentColor" /></svg>
 
 export function Shell({ children, dark }: { children: ReactNode; dark?: boolean }) {
   const { page } = useRoute(), cards = useStore(s => s.cards), done = useStore(s => s.done), due = dueCards(cards).length
