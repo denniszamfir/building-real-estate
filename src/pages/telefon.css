@@ -1,0 +1,8 @@
+.tel { display: grid; justify-items: center; align-content: start; gap: 14px; padding: 20px 20px 36px; text-align: center; }
+.tel .brand { justify-self: center; }
+.tel h1 { font-size: var(--t-xl); max-width: 440px; }
+/* marginea pozei se stinge în fundalul paginii */
+.tel img { --stins: transparent, #000 6%, #000 94%, transparent; display: block; width: min(100%, 440px); height: auto; aspect-ratio: 1; margin: -10px 0 -14px; -webkit-mask: linear-gradient(var(--stins)), linear-gradient(90deg, var(--stins)); -webkit-mask-composite: source-in; mask: linear-gradient(var(--stins)) intersect, linear-gradient(90deg, var(--stins)); }
+.tel__what { max-width: 440px; color: var(--ink-2); }
+.tel__go { width: min(100%, 440px); display: grid; gap: 10px; } .tel__go h2 { font-size: var(--t-l); font-weight: 400; } .tel__go p { color: var(--ink-2); }
+.tel__go [role=status]:empty { display: none; } .tel__url { overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
