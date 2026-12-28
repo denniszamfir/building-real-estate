@@ -2,6 +2,7 @@ import { useMemo, type ReactNode } from 'react'
 import { PLAN_LAYERS, type PlanLayer } from '../content/types.ts'
 import type { HouseParams } from '../engine/params.ts'
 import { area, makePlan, type Opening } from '../engine/plan.ts'
+import { stoneOf } from '../engine/stone.ts'
 import { num } from '../ui/kit.tsx'
 import { ModelFurniture } from './ModelFurniture.tsx'
 import './plan2d.css'
@@ -37,11 +38,13 @@ export function Plan2D({ params, level, upTo }: { params: HouseParams; level: nu
   const has = (l: PlanLayer) => !upTo ? l !== 'mobila' : PLAN_LAYERS.indexOf(l) <= PLAN_LAYERS.indexOf(upTo)
   const layer = (l: PlanLayer, children: ReactNode) => has(l) && <g data-layer={l} className={upTo === l ? 'is-new' : undefined}>{children}</g>
   // terasa se vede la parter, balconul la etaj; la parter din balcon rămân stâlpii și conturul de deasupra. Cotele stau dincolo de ele
-  const out = level ? 0 : plan.terrace ?? 0, bal = plan.balcony, side = bal?.depth ?? 0, south = D + T + out, westEdge = -T - side
+  const out = level ? 0 : plan.terrace ?? 0, bal = plan.balcony, side = bal?.depth ?? 0, south = D + T + out
+  // coșul stă pe afară, pe toată înălțimea; la vest împinge cotele, ca să nu cadă peste ele. Balconul îl trimite la nord, deci nu se întâlnesc
+  const cos = useMemo(() => stoneOf(params, plan)?.chimney, [params, plan]), west = cos?.side === 'vest' ? cos.depth : side, westEdge = -T - west
   const pad = 1.9, st = plan.stair
   const place = (name: string, w: number, d: number, x: number, y: number, turn = false) => <g className="pl-name" transform={`translate(${x} ${y})${turn ? ' rotate(-90)' : ''}`}><text style={{ fontSize: 0.34 }}>{name}</text><text className="pl-area" y={0.39} style={{ fontSize: 0.28 }}>{num(w * d, 1)} m²</text></g>
   return (
-    <svg className="plan2d" viewBox={`${westEdge - pad} ${-T - 0.8} ${W + 2 * T + side + pad + 0.8} ${D + 2 * T + out + 0.8 + pad + 0.65}`} role="img" aria-label={`Plan ${level ? 'etaj' : 'parter'}, ${num(W, 1)} pe ${num(D, 1)} metri${out ? ', cu terasă' : ''}${level && bal ? ', cu balcon' : ''}`}>
+    <svg className="plan2d" viewBox={`${westEdge - pad} ${-T - 0.8} ${W + 2 * T + west + pad + 0.8} ${D + 2 * T + out + 0.8 + pad + 0.65}`} role="img" aria-label={`Plan ${level ? 'etaj' : 'parter'}, ${num(W, 1)} pe ${num(D, 1)} metri${out ? ', cu terasă' : ''}${level && bal ? ', cu balcon' : ''}${cos ? ', cu coș din piatră' : ''}`}>
       {upTo && <path className="pl-grid" d={Array.from({ length: Math.floor(W) + 3 }, (_, i) => `M${i - 1} -1V${D + 1}`).join('') + Array.from({ length: Math.floor(D) + 3 }, (_, i) => `M-1 ${i - 1}H${W + 1}`).join('')} />}
       {(out > 0 || bal) && layer('pereti', <>
         {out > 0 && <rect className="pl-out" x={-T} y={D + T} width={W + 2 * T} height={out} />}
@@ -52,6 +55,9 @@ export function Plan2D({ params, level, upTo }: { params: HouseParams; level: nu
       {layer('pereti', <><path className="pl-ins" fillRule="evenodd" d={`M${-T} ${-T}H${W + T}V${D + T}H${-T}ZM${-tm} ${-tm}V${D + tm}H${W + tm}V${-tm}Z`} />
       <path className="pl-wall" fillRule="evenodd" d={`M${-tm} ${-tm}H${W + tm}V${D + tm}H${-tm}ZM0 0V${D}H${W}V0Z`} />
       <rect className="pl-floor" width={W} height={D} /></>)}
+      {cos && layer('pereti', <g className="pl-chimney" transform={cos.side === 'vest' ? `translate(${-T} ${cos.at}) rotate(-90)` : `translate(${cos.at} ${-T})`}><title>Coș din piatră</title>
+        <rect className="pl-wall" x={-cos.width / 2} y={-cos.depth} width={cos.width} height={cos.depth} />{[-0.22, 0.22].map(s => <circle key={s} className="pl-gap" cx={s * cos.width} cy={-cos.depth / 2} r={0.1} />)}
+      </g>)}
       {st && layer('scara', <g className="pl-thin">{Array.from({ length: 8 }, (_, i) => { const d = (st.depth - 0.95) / 7, z = st.z + 0.95 + d * i; return <path key={i} d={`M${st.x} ${z}h${st.width}`} /> })}<path d={`M${st.x + 1} ${st.z + 0.95}V${st.z + st.depth}M${st.x + 0.5} ${st.z + st.depth - 0.1}V${st.z + 0.5}H${st.x + 1.5}V${st.z + st.depth - 0.35}l-.12-.18m.12.18l.12-.18`} /></g>)}
       {layer('pereti', inner.map((w, i) => {
         const o = has('goluri') ? w.opening : undefined, t = 0.115, segs = o ? [[w.from, o.at], [o.at + o.width, w.to]] : [[w.from, w.to]]
