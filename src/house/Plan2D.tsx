@@ -36,10 +36,19 @@ export function Plan2D({ params, level, upTo }: { params: HouseParams; level: nu
   }
   const has = (l: PlanLayer) => !upTo ? l !== 'mobila' : PLAN_LAYERS.indexOf(l) <= PLAN_LAYERS.indexOf(upTo)
   const layer = (l: PlanLayer, children: ReactNode) => has(l) && <g data-layer={l} className={upTo === l ? 'is-new' : undefined}>{children}</g>
+  // terasa se vede la parter, balconul la etaj; la parter din balcon rămân stâlpii și conturul de deasupra. Cotele stau dincolo de ele
+  const out = level ? 0 : plan.terrace ?? 0, bal = plan.balcony, side = bal?.depth ?? 0, south = D + T + out, westEdge = -T - side
   const pad = 1.9, st = plan.stair
+  const place = (name: string, w: number, d: number, x: number, y: number, turn = false) => <g className="pl-name" transform={`translate(${x} ${y})${turn ? ' rotate(-90)' : ''}`}><text style={{ fontSize: 0.34 }}>{name}</text><text className="pl-area" y={0.39} style={{ fontSize: 0.28 }}>{num(w * d, 1)} m²</text></g>
   return (
-    <svg className="plan2d" viewBox={`${-T - pad} ${-T - 0.8} ${W + 2 * T + pad + 0.8} ${D + 2 * T + 0.8 + pad + 0.65}`} role="img" aria-label={`Plan ${level ? 'etaj' : 'parter'}, ${num(W, 1)} pe ${num(D, 1)} metri`}>
+    <svg className="plan2d" viewBox={`${westEdge - pad} ${-T - 0.8} ${W + 2 * T + side + pad + 0.8} ${D + 2 * T + out + 0.8 + pad + 0.65}`} role="img" aria-label={`Plan ${level ? 'etaj' : 'parter'}, ${num(W, 1)} pe ${num(D, 1)} metri${out ? ', cu terasă' : ''}${level && bal ? ', cu balcon' : ''}`}>
       {upTo && <path className="pl-grid" d={Array.from({ length: Math.floor(W) + 3 }, (_, i) => `M${i - 1} -1V${D + 1}`).join('') + Array.from({ length: Math.floor(D) + 3 }, (_, i) => `M-1 ${i - 1}H${W + 1}`).join('')} />}
+      {(out > 0 || bal) && layer('pereti', <>
+        {out > 0 && <rect className="pl-out" x={-T} y={D + T} width={W + 2 * T} height={out} />}
+        {bal && <rect className={level ? 'pl-out' : 'pl-above'} x={westEdge} y={-T} width={side} height={D + 2 * T} />}
+        {bal && level === 1 && <path className="pl-glass" d={`M${-T} ${-T + 0.09}H${westEdge + 0.09}V${D + T - 0.09}H${-T}`} />}
+        {bal && [-1, -1 / 3, 1 / 3, 1].map(s => <rect key={s} className="pl-wall" x={westEdge + 0.03} y={D / 2 + s * (D / 2 + T - 0.09) - 0.06} width={0.12} height={0.12} />)}
+      </>)}
       {layer('pereti', <><path className="pl-ins" fillRule="evenodd" d={`M${-T} ${-T}H${W + T}V${D + T}H${-T}ZM${-tm} ${-tm}V${D + tm}H${W + tm}V${-tm}Z`} />
       <path className="pl-wall" fillRule="evenodd" d={`M${-tm} ${-tm}H${W + tm}V${D + tm}H${-tm}ZM0 0V${D}H${W}V0Z`} />
       <rect className="pl-floor" width={W} height={D} /></>)}
@@ -52,19 +61,22 @@ export function Plan2D({ params, level, upTo }: { params: HouseParams; level: nu
         const o = w.opening; if (o?.kind !== 'door') return null
         const room = rooms.find(r => r.id === o.room)!, into = w.axis === 'z' ? Math.sign((room.x0 + room.x1) / 2 - w.pos) : Math.sign((room.z0 + room.z1) / 2 - w.pos)
         return <path key={i} className="pl-thin" d={w.axis === 'z' ? `M${w.pos} ${o.at}h${into * o.width}A${o.width} ${o.width} 0 0 ${into > 0 ? 1 : 0} ${w.pos} ${o.at + o.width}` : `M${o.at} ${w.pos}v${into * o.width}A${o.width} ${o.width} 0 0 ${into > 0 ? 0 : 1} ${o.at + o.width} ${w.pos}`} />
-      })}{outer.flatMap(o => o.openings.map((g, i) => opening(g, o.side, i)))}</>)}
+      })}{outer.flatMap(o => o.openings.map((g, i) => opening(g, o.side, i)))}
+        {bal && level === 1 && <path className="pl-thin" d={[bal.door.at, bal.door.at + bal.door.width].map(z => `M${-T - 0.12} ${z}H0.12`).join('')} />}</>)}
       {layer('mobila', <ModelFurniture />)}
       {layer('nume', rooms.map(r => {
         const w = r.x1 - r.x0, cx = (r.x0 + r.x1) / 2, onStair = st && r.kind === 'hol' && Math.abs(r.x0 - st.x) < 1e-6
         const x = onStair ? (r.x0 + st.width + r.x1) / 2 : cx, ww = onStair ? w - st.width : w, fs = Math.min(0.34, (ww * 1.5) / r.name.length), y = (r.z0 + r.z1) / 2
         return <g key={r.id} className="pl-name"><text x={x} y={y} style={{ fontSize: fs }}>{r.name}</text><text className="pl-area" x={x} y={y + fs * 1.15} style={{ fontSize: Math.min(0.28, ww * 0.16) }}>{num(area(r), 1)} m²</text></g>
       }))}
+      {out > 0 && layer('nume', place('Terasă', W + 2 * T, out, W / 2, D + T + out / 2 - 0.1))}
+      {bal && level === 1 && layer('nume', place('Balcon', D + 2 * T, side, -T - side / 2 - 0.05, D / 2, true))}
       <g className="pl-dim">{layer('cote', <>
-        {cutsX.slice(1).map((b, i) => dim(cutsX[i], b, D + T + 0.7, 'x', 'x' + i))}{dim(-T, W + T, D + T + 1.35, 'x', 'X')}
-        {cutsZ.slice(1).map((b, i) => dim(cutsZ[i], b, -T - 0.55, 'z', 'z' + i))}{dim(-T, D + T, -T - 1.2, 'z', 'Z')}
+        {cutsX.slice(1).map((b, i) => dim(cutsX[i], b, south + 0.7, 'x', 'x' + i))}{dim(-T, W + T, south + 1.35, 'x', 'X')}{bal && level === 1 && dim(westEdge, -T, south + 1.35, 'x', 'B')}
+        {cutsZ.slice(1).map((b, i) => dim(cutsZ[i], b, westEdge - 0.55, 'z', 'z' + i))}{dim(-T, D + T, westEdge - 1.2, 'z', 'Z')}{out > 0 && dim(D + T, south, westEdge - 1.2, 'z', 'T')}
       </>)}</g>
-      <g className="pl-dim" transform={`translate(${W + T - 5} ${D + T + 2.05})`}><path d="M0 0H5M0-.1V.1M1-.1V.1M2-.1V.1M5-.1V.1" /><text x="0" y=".38">0</text><text x="1" y=".38">1</text><text x="2" y=".38">2</text><text x="5" y=".38">5 m</text></g>
-      <g className="pl-north" transform={`translate(${-T - 0.9} ${D + T + 1.75})`}><circle r=".36" /><path d="M0-.3 .13 .16 0 .07-.13 .16Z" /><text y="-.46">N</text></g>
+      <g className="pl-dim" transform={`translate(${W + T - 5} ${south + 2.05})`}><path d="M0 0H5M0-.1V.1M1-.1V.1M2-.1V.1M5-.1V.1" /><text x="0" y=".38">0</text><text x="1" y=".38">1</text><text x="2" y=".38">2</text><text x="5" y=".38">5 m</text></g>
+      <g className="pl-north" transform={`translate(${westEdge - 0.9} ${south + 1.75})`}><circle r=".36" /><path d="M0-.3 .13 .16 0 .07-.13 .16Z" /><text y="-.46">N</text></g>
     </svg>
   )
 }

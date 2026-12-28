@@ -1,4 +1,4 @@
-import { glassGable, metalWalls, type HouseParams } from './params.ts'
+import { glassGable, hasBalcony, metalWalls, type HouseParams } from './params.ts'
 import { CLEAR, openingArea, STOREY, type Plan, type Side } from './plan.ts'
 
 /** Coșul stă pe afară, lipit de perete. `at` e mijlocul lui, din colțul interior de nord-vest, iar `top` e vârful zidăriei, de la parter. */
@@ -17,8 +17,8 @@ export function stoneOf(p: HouseParams, plan: Plan): Stone | null {
   const slope = (p.pitch * Math.PI) / 180, tan = Math.tan(slope), base = (p.floors - 1) * STOREY + CLEAR + 0.02
   const openings = (side: Side, level?: number) => plan.outer.filter(o => o.side === side && (level === undefined || o.level === level)).flatMap(o => o.openings)
 
-  // ---------- coșul: pe peretele de vest, la living; dacă acolo e sticlă, pe cel de nord ----------
-  const side = glassGable(p) ? 'nord' : 'vest', L = side === 'vest' ? D : W, want = side === 'vest' ? D / 2 : 0, depth = 0.5
+  // ---------- coșul: pe peretele de vest, la living; dacă acolo e sticlă sau balcon, pe cel de nord ----------
+  const side = glassGable(p) || hasBalcony(p) ? 'nord' : 'vest', L = side === 'vest' ? D : W, want = side === 'vest' ? D / 2 : 0, depth = 0.5
   let at = want, width = 0
   for (const w of [1.1, 0.9, 0.7, 0.55]) {
     const free: number[] = []

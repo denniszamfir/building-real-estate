@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type { HouseLayer, Texture } from '../content/types.ts'
 import { metalRoof, metalWalls, mulberry, type HouseParams } from '../engine/params.ts'
-import { CLEAR, GABLE, LINED, makePlan, STOREY, type Opening, type Plan, type Room, type Side } from '../engine/plan.ts'
+import { CLEAR, GABLE, gableGrid, gablePosts, LINED, makePlan, pergolaLength, STOREY, type Opening, type Plan, type Room, type Side } from '../engine/plan.ts'
 import { STONE, stoneOf, type StoneWall } from '../engine/stone.ts'
 import { TILE_M } from '../lib/textures.ts'
 
@@ -34,7 +34,14 @@ const BOARD = 0.02
 /** Tabla de pe pereții lungi: șipci cu aer în spate, apoi foaia. */
 const AIR = 0.03, CLAD = AIR + 0.04
 /** Falțurile de pe acoperiș continuă pe perete, deci stau la aceleași distanțe, simetric față de mijloc. */
-const seams = (half: number) => { const n = Math.round((2 * half) / SEAM); return Array.from({ length: n - 1 }, (_, i) => -half + (2 * half * (i + 1)) / n) }
+const seams = (half: number, west = half) => {
+  const n = Math.round((2 * half) / SEAM), step = (2 * half) / n
+  // peste balcon acoperișul merge mai departe spre vest, cu falțurile la aceleași distanțe
+  const more = Math.max(0, Math.ceil((west - half) / step - 0.2))
+  return Array.from({ length: n - 1 + more }, (_, i) => -half + step * (i + 1 - more)).filter(u => west >= half || u > -west + 0.1)
+}
+/** Fața de jos a copertinei balconului, de la podeaua etajului, și cât trece acoperișul de marginea balconului. */
+const CANOPY = 2.45, PORCH = 0.25
 const scaleOf = (m: Mat) => TILE_M[m as Texture] ?? { facade: 2, floor: 1.6, deck: 1.2, roofing: 1.8, wetfloor: 1.2, joinery: 1.2, plinth: 2, lining: 1.2, fieldstone: 2, chimney: 1.52 }[m as string] ?? 1
 
 class Kit {
@@ -149,6 +156,8 @@ export function buildHouse(p: HouseParams, plan: Plan = makePlan(p)): Built {
   const lowest = p.floors === 1 ? 2.15 : STOREY + 2, deep = hip && p.floors === 1 && p.annex === 'garaj' ? 0.45 /* mai lungă ar intra în garaj */ : Math.min(0.9, (base - lowest) / tan)
   // când tabla coboară pe perete nu mai e streașină: fața acoperișului se termină exact în fața tablei de pe zid
   const over = down ? CLAD - COVER * Math.sin(slope) : deep, overX = down ? 0.05 : hip ? over : 0.7
+  // la două ape și la o apă, acoperișul iese peste balcon; la patru ape streașina ar coborî prea mult, deci se oprește la perete și lasă loc copertinei
+  const west = !plan.balcony ? ox + overX : hip ? ox + 0.05 : ox + plan.balcony.depth + PORCH
   const roofY = (x: number, z: number): number => {
     const a = (oz - Math.abs(z)) * tan
     if (p.roof === 'doua-ape') return base + a
@@ -257,14 +266,14 @@ export function buildHouse(p: HouseParams, plan: Plan = makePlan(p)): Built {
     const put = (layer: HouseLayer, mat: Mat, out: number, t: number, grow: number) =>
       k.wall(layer, mat, outline(side, l, half(out + t) - (long ? 0 : -out), out + t / 2), holesOf(l, side, f, L, grow), t, onSide(side, out, y))
     const glass = holesOf(l, side, f, L)[0]?.top
-    // sub un perete din sticlă, zidul și centura de la nivelul de jos rămân descoperite: se opresc puțin sub podea, ca să nu pâlpâie cu ea
-    const bare = l + 1 < p.floors && holesOf(l + 1, side, f, L)[0]?.top ? LIP : 0
+    // sub un perete din sticlă sau o ușă de balcon, zidul și centura de la nivelul de jos rămân descoperite: se opresc puțin sub podea, ca să nu pâlpâie cu ea
+    const bare = l + 1 < p.floors && holesOf(l + 1, side, f, L).some(h => h.y < 1e-6) ? LIP : 0
     // lângă sticlă rămâne zid doar la colțuri; deasupra ei, o grindă pe pantă
     if (glass) {
       const top = (u: number) => roofY(0, u) - y - 0.01, g = L / 2 - GABLE.corner
       for (const [a, b] of [[-L / 2, -g], [g, L / 2]]) k.wall('pereti', wallMat, [[a, 0], [b, 0], [b, top(b)], [a, top(a)]], [], tm, onSide(side, 0, y))
       k.wall('structura', p.wall === 'lemn' ? 'wood' : 'concrete', [...glass, [g, top(g)], [0, top(0)], [-g, top(-g)]], [], tm, onSide(side, 0, y))
-      glassWall(k, glass, plan.outer.find(o => o.level === l && o.side === side)!.openings.slice(1).map(o => o.at - GABLE.post - L / 2), tm, l, T, out => onSide(side, out, y))
+      glassWall(k, glass, gablePosts(plan.outer.find(o => o.level === l && o.side === side)!), tm, l, T, plan.balcony ? plan.balcony.door.at - L / 2 : null, out => onSide(side, out, y))
     } else if (bare) k.wall('pereti', wallMat, [[-L / 2, 0], [L / 2, 0], [L / 2, STOREY - 2 * bare], [-L / 2, STOREY - 2 * bare]], holesOf(l, side, f, L), tm, onSide(side, 0, y))
     else put('pereti', wallMat, 0, tm, 0)
     put('izolatie', insMat, tm, ti, 0)
@@ -279,7 +288,9 @@ export function buildHouse(p: HouseParams, plan: Plan = makePlan(p)): Built {
     if (!glass) for (const h of holesOf(l, side, f, L)) {
       const o = plan.outer.find(o => o.level === l && o.side === side)!.openings.find(o => Math.abs((f ? L - o.at - o.width : o.at) - L / 2 - h.u) < 1e-6)!
       joinery(k, o, h, onSide(side, tm - 0.06, y), onSide(side, tm + ti - 0.01 + (long ? clad : 0) + (wrap && o.at >= wrap.from - 1e-6 ? STONE : 0), y), onSide(side, -0.02, y), tm + ti)
-      if (!o.sill) k.add('ferestre', 'stone', onSide(side, 0, y)(new THREE.BoxGeometry(h.w, 0.12, tm).translate(h.u + h.w / 2, -0.06, tm / 2)))
+      if (!o.sill) k.add('ferestre', 'stone', onSide(side, 0, y)(new THREE.BoxGeometry(h.w, l ? LIP : 0.12, tm).translate(h.u + h.w / 2, l ? -LIP / 2 : -0.06, tm / 2)))
+      // la etaj, tabla acoperă izolația de sub ușa balconului
+      if (!o.sill && l) k.add('ferestre', 'steel', onSide(side, tm + 0.02, y)(new THREE.BoxGeometry(h.w, 0.015, ti + 0.02).translate(h.u + h.w / 2, 0.0075, (ti + 0.02) / 2)))
     }
     // stâlpișori + centuri (zidărie) sau montanți (lemn)
     if (p.wall === 'lemn') {
@@ -356,7 +367,7 @@ export function buildHouse(p: HouseParams, plan: Plan = makePlan(p)): Built {
     for (const f of panes(p.roof, ox - (hip ? inset : 0.03), oz - inset)) k.slab('izolatie', 'mineralwool', face(f.poly, LIP), RAFTER - 2 * LIP, f.along)
   }
 
-  roof(k, p, { ox, oz, over, overX, base, tan, roofY, face: rock?.walls.length ? STONE : 0 })
+  roof(k, p, { ox, oz, over, overX, west, porch: !!plan.balcony, base, tan, roofY, face: rock?.walls.length ? STONE : 0 })
 
   // ---------- pardoseli ----------
   for (const r of plan.rooms) {
@@ -373,6 +384,8 @@ export function buildHouse(p: HouseParams, plan: Plan = makePlan(p)): Built {
   systems(k, p, plan, X, Z, ceiling)
   for (const r of plan.rooms) furnish(k, r, plan, X, Z, ceiling)
   annex(k, p, { ox, oz, hx, hz, T, over, clad })
+  if (plan.terrace) terrace(k, ox, oz, plan.terrace)
+  if (plan.balcony) balcony(k, p, plan.balcony.depth, { ox, oz, wall: hx + tm, slabMat, roofY })
   garden(k, p, gx, gz, ox, oz)
 
   const ridgeY = p.roof === 'terasa' ? base + 0.9 : p.roof === 'o-apa' ? roofY(0, oz) + 0.4 : p.roof === 'doua-ape' ? roofY(0, 0) + 0.4 : roofY(0, 0) + 0.4
@@ -383,21 +396,20 @@ export function buildHouse(p: HouseParams, plan: Plan = makePlan(p)): Built {
 }
 
 /** Frontonul din sticlă: o singură ramă neagră, tăiată pe pantă, cu ochiuri de sticlă. `posts` sunt pereții despărțitori care ajung la ea. */
-function glassWall(k: Kit, top: [number, number][], posts: number[], tm: number, level: number, T: number, at: (out: number) => (g: THREE.BufferGeometry) => THREE.BufferGeometry) {
+function glassWall(k: Kit, top: [number, number][], posts: number[], tm: number, level: number, T: number, /** marginea din stânga a ochiului care se deschide spre balcon */ door: number | null, at: (out: number) => (g: THREE.BufferGeometry) => THREE.BufferGeometry) {
   const F = 0.07, half = 0.035, rail = 2.35, [[a, ya], [, yr], [b]] = top, k1 = (yr - ya) / -a, cos = 1 / Math.hypot(1, k1), y = (u: number) => yr - Math.abs(u) * k1
-  // barele groase: marginile, coama și montanții pereților; cele care aproape se ating devin una
-  const bars = [[a, a + F], [b - F, b], [-half, half], ...posts.map(u => [u - GABLE.post, u + GABLE.post])].sort((m, n) => m[0] - n[0])
-    .reduce<number[][]>((o, [m, n]) => { const p = o.at(-1); if (p && m - p[1] < 0.3) p[1] = Math.max(p[1], n); else o.push([m, n]); return o }, [])
   const shape = new THREE.Shape([[a, 0], [b, 0], ...[...top].reverse()].map(([u, v]) => new THREE.Vector2(u, v)))
   const cell = (q: [number, number][]) => shape.holes.push(new THREE.Path(q.map(([u, v]) => new THREE.Vector2(u, v))))
-  bars.slice(1).forEach(([end], i) => {
-    const start = bars[i][1], n = Math.ceil((end - start) / 1.2), w = (end - start - (n - 1) * 2 * half) / n
-    for (let j = 0; j < n; j++) {
-      const l = start + j * (w + 2 * half), r = l + w
-      cell([[l, F], [r, F], [r, rail - half], [l, rail - half]]); cell([[l, rail + half], [r, rail + half], [r, y(r) - F / cos], [l, y(l) - F / cos]])
-    }
-  })
   const L: HouseLayer = 'ferestre', w = b - a
+  for (const [l, r] of gableGrid(a, b, posts, F, half)) {
+    cell([[l, F], [r, F], [r, rail - half], [l, rail - half]]); cell([[l, rail + half], [r, rail + half], [r, y(r) - F / cos], [l, y(l) - F / cos]])
+    if (door === null || Math.abs(l - door) > 1e-6) continue
+    // ușa: o cercevea care iese puțin din ramă, cu mâner
+    const bar = (mat: Mat, u0: number, u1: number, y0: number, y1: number, z0: number, z1: number) => k.add(L, mat, at(tm)(new THREE.BoxGeometry(u1 - u0, y1 - y0, z1 - z0).translate((u0 + u1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)))
+    const s = 0.06, top = rail - half + 0.01, low = F - 0.01
+    bar('mullion', l - 0.01, l + s, low, top, 0, 0.035); bar('mullion', r - s, r + 0.01, low, top, 0, 0.035); bar('mullion', l + s, r - s, low, low + s, 0, 0.035); bar('mullion', l + s, r - s, top - s, top, 0, 0.035)
+    bar('steel', l + 0.015, l + 0.04, 0.8, 1.35, 0.03, 0.075)
+  }
   k.add(L, 'mullion', at(tm - 0.06)(new THREE.ExtrudeGeometry(shape, { depth: 0.08, bevelEnabled: false })))
   k.wall(L, 'pane', [[a + 0.03, 0.03], [b - 0.03, 0.03], [b - 0.03, y(b) - 0.03 / cos], [0, yr - 0.03 / cos], [a + 0.03, y(a) - 0.03 / cos]], [], 0.03, at(tm - 0.035))
   // montantul e adânc cât zidul, ca peretele despărțitor să se închidă în el
@@ -463,6 +475,11 @@ function cladding(k: Kit, holes: { u: number; y: number; w: number; h: number }[
 }
 
 type P2 = [number, number]
+/** Ce rămâne dintr-un poligon convex la est de `x0`. */
+const clipWest = (q: P2[], x0: number): P2[] => q.flatMap((a, i) => {
+  const b = q[(i + 1) % q.length], own = a[0] >= x0 - 1e-9 ? [a] : []
+  return (a[0] - x0) * (b[0] - x0) < -1e-12 ? [...own, [x0, a[1] + ((b[1] - a[1]) * (x0 - a[0])) / (b[0] - a[0])] as P2] : own
+})
 /** Fețele acoperișului văzute de sus, ca puncte (x, z), peste un dreptunghi cu jumătățile `ex` și `ez`. */
 function panes(type: HouseParams['roof'], ex: number, ez: number): { poly: P2[]; along: THREE.Vector3 }[] {
   const x = new THREE.Vector3(1, 0, 0), z = new THREE.Vector3(0, 0, 1)
@@ -477,7 +494,7 @@ function panes(type: HouseParams['roof'], ex: number, ez: number): { poly: P2[];
 /** Unde stau grinzile care leagă pereții lungi, la cel mult 2,6 m una de alta. */
 const ties = (hx: number) => { const n = Math.ceil((2 * hx) / 2.6); return Array.from({ length: n - 1 }, (_, i) => -hx + (2 * hx * (i + 1)) / n) }
 
-function roof(k: Kit, p: HouseParams, g: { ox: number; oz: number; over: number; overX: number; base: number; tan: number; roofY: (x: number, z: number) => number; /** cât iese piatra din colțul de est */ face: number }) {
+function roof(k: Kit, p: HouseParams, g: { ox: number; oz: number; over: number; overX: number; /** unde se termină acoperișul spre vest */ west: number; /** acoperă un balcon */ porch: boolean; base: number; tan: number; roofY: (x: number, z: number) => number; /** cât iese piatra din colțul de est */ face: number }) {
   const { ox, oz, over, base, tan, roofY } = g, v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), rh = RAFTER, metal = metalRoof(p), cos = Math.cos(Math.atan(tan))
   if (p.roof === 'terasa') {
     const y = base + 0.18
@@ -488,7 +505,9 @@ function roof(k: Kit, p: HouseParams, g: { ox: number; oz: number; over: number;
     return
   }
   const ex = ox + g.overX, ez = oz + over, xAxis = v(1, 0, 0), eave = base - over * tan
-  const faces = panes(p.roof, ex, ez).map(f => ({ poly: f.poly.map(([x, z]) => v(x, roofY(x, z), z)), along: f.along }))
+  // spre vest: lungit peste balcon sau, la patru ape, tăiat la perete
+  const wx = g.west, trim = (q: P2[]) => (wx < ex ? clipWest(q, -wx) : q.map(([x, z]): P2 => [Math.abs(x + ex) < 1e-6 ? -wx : x, z]))
+  const faces = panes(p.roof, ex, ez).map(f => ({ poly: trim(f.poly).map(([x, z]) => v(x, roofY(x, z), z)), along: f.along }))
   // coama la patru ape merge pe latura lungă a casei
   const rx = Math.max(0, ox - oz), rz = Math.max(0, oz - ox), top = base + (p.roof === 'patru-ape' ? Math.min(ox, oz) : oz) * tan
 
@@ -502,21 +521,21 @@ function roof(k: Kit, p: HouseParams, g: { ox: number; oz: number; over: number;
     // tabla urcă până la coamă, unde cele două fețe se întâlnesc
     if (metal && p.roof === 'doua-ape') for (const q of sheet.slice(2)) q.set(q.x, base + oz * tan + (rh + 0.07) / cos, 0)
     k.slab('acoperis', 'roofing', sheet, COVER - rh - 0.07, f.along)
-    if (metal) ribs(k, lift(f, COVER), f.along)
+    if (metal) ribs(k, lift(f, COVER), f.along, f.along.x ? [ex, wx] : [ez, ez])
   }
   if (metal && p.roof === 'doua-ape') {
     // un punct de pe fața `s`, la `d` peste căpriori și la `z` metri de coamă
     const on = (x: number, s: number, d: number, z: number) => v(x, base + (oz - z) * tan + d / cos, s * z)
     for (const s of [-1, 1]) {
-      k.slab('acoperis', 'roofing', [on(-ex - 0.02, s, COVER, 0.16), on(ex + 0.02, s, COVER, 0.16), on(ex + 0.02, s, COVER, 0), on(-ex - 0.02, s, COVER, 0)], SEAM_H + 0.006, xAxis)
+      k.slab('acoperis', 'roofing', [on(-wx - 0.02, s, COVER, 0.16), on(ex + 0.02, s, COVER, 0.16), on(ex + 0.02, s, COVER, 0), on(-wx - 0.02, s, COVER, 0)], SEAM_H + 0.006, xAxis)
       // marginea dinspre fronton
       const m = 0.23, z = ez + m * Math.sin(Math.atan(tan))
-      for (const sx of [-1, 1]) k.beam('acoperis', 'roofing', on(sx * (ex + 0.01), s, m, z).toArray(), on(sx * (ex + 0.01), s, m, 0).toArray(), 0.02, 0.14)
+      for (const x of [-wx - 0.01, ex + 0.01]) k.beam('acoperis', 'roofing', on(x, s, m, z).toArray(), on(x, s, m, 0).toArray(), 0.02, 0.14)
     }
   }
   if (p.roof === 'patru-ape') {
     const r = top + 0.3, e = eave + 0.3
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.beam('acoperis', metal ? 'roofing' : 'membrane', [sx * ex, e, sz * ez], [sx * rx, r, sz * rz], 0.3, 0.07)
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.beam('acoperis', metal ? 'roofing' : 'membrane', sx < 0 && wx < ex ? [-wx, base - (wx - ox) * tan + 0.3, sz * (oz + wx - ox)] : [sx * ex, e, sz * ez], [sx * rx, r, sz * rz], 0.3, 0.07)
   }
   // căpriori
   const y = (x: number, z: number) => { const s = p.roof === 'o-apa' ? base + (z + oz) * tan : roofY(x, z); return s + rh / 2 / Math.cos(Math.atan(tan)) }
@@ -528,35 +547,44 @@ function roof(k: Kit, p: HouseParams, g: { ox: number; oz: number; over: number;
     const end = p.roof === 'patru-ape' ? Math.max(0, oz - Math.max(0, ox - Math.abs(x))) : 0
     for (const s of [-1, 1]) line([[x, s * (oz + over - 0.05)], [x, s * end]])
   }
-  if (p.roof === 'patru-ape') for (const sx of [-1, 1]) for (let z = -oz + 0.6; z < oz - 0.3; z += 0.85) line([[sx * (ox + over - 0.05), z], [sx * Math.max(0, ox - (oz - Math.abs(z))), z]])
+  if (p.roof === 'patru-ape') for (const sx of [-1, 1]) for (let z = -oz + 0.6; z < oz - 0.3; z += 0.85) line([[sx < 0 ? 0.05 - Math.min(wx, ox + over) : ox + over - 0.05, z], [sx * Math.max(0, ox - (oz - Math.abs(z))), z]])
   if (p.roof !== 'o-apa') {
-    const hip = p.roof === 'patru-ape', along = (d: number, x: number, y: number): [V3, V3] => (hip && rz ? [[0, y, -rz - d], [0, y, rz + d]] : [[-x - d, y, 0], [x + d, y, 0]])
+    const hip = p.roof === 'patru-ape', along = (d: number, x: number, y: number): [V3, V3] => (hip && rz ? [[0, y, -rz - d], [0, y, rz + d]] : [[-x - d - (!hip && x > ox ? wx - ex : 0), y, 0], [x + d, y, 0]])
     k.beam('acoperis', 'wood', ...along(hip && !rx && !rz ? 0.1 : 0, hip ? rx : ox - 0.03, top - 0.02), 0.14, 0.2)
     if (!metal) k.beam('acoperis', 'steel', ...along(hip && !rx && !rz ? 0.1 : 0, hip ? rx : ex + LIP, top + 0.31), 0.26, 0.05)
     // la patru ape, coama acoperă toată deschiderea dintre fețe
     else if (hip) k.beam('acoperis', 'roofing', ...along(hip && !rx && !rz ? 0.1 : 0, rx, top + COVER * cos + 0.01), 2 * COVER * Math.sin(Math.atan(tan)) + 0.12, 0.06)
   }
-  if (metalWalls(p)) return // jgheabul stă ascuns la îndoitura dintre acoperiș și perete
   // sub streașină: scândură de lemn pe fața de jos a căpriorilor, apoi pazia care le închide capetele
-  const soffit = (q: P2[]) => k.slab('acoperis', 'lining', q.map(([x, z]) => v(x, roofY(x, z) - BOARD / cos, z)), BOARD, q[0][1] === q[1][1] ? xAxis : v(0, 0, 1))
+  const soffit = (q: P2[]) => { const w = trim(q); if (w.length > 2) k.slab('acoperis', 'lining', w.map(([x, z]) => v(x, roofY(x, z) - BOARD / cos, z)), BOARD, q[0][1] === q[1][1] ? xAxis : v(0, 0, 1)) }
+  const fascia = (ring: P2[]) => {
+    for (let i = 1; i < ring.length; i++) {
+      const [a, b] = [ring[i - 1], ring[i]], at = ([x, z]: P2, d: number) => v(x, roofY(x, z) + d / cos, z)
+      k.slab('acoperis', 'lining', [at(a, -0.035), at(b, -0.035), at(b, rh - 0.004), at(a, rh - 0.004)], 0.025, v(b[0] - a[0], 0, b[1] - a[1]).normalize())
+    }
+  }
   const ix = ox - 0.01, iz = oz - 0.01, E = 0.02
+  if (metalWalls(p)) {
+    // jgheabul stă ascuns la îndoitura dintre acoperiș și perete, deci lemn se vede doar deasupra balconului
+    const c = ox + CLAD + 0.03
+    if (g.porch) { for (const s of [-1, 1]) soffit([[-ix, 0], [E - wx, 0], [E - wx, s * (ez - E)], [-ix, s * (ez - E)]]); fascia([[-c, ez], [-wx, ez], [-wx, 0], [-wx, -ez], [-c, -ez]]) }
+    return
+  }
   for (const s of [-1, 1]) {
     const x = p.roof === 'patru-ape' ? ix : ex
     soffit([[-ex, s * (ez - E)], [ex, s * (ez - E)], [x, s * iz], [-x, s * iz]])
     if (p.roof === 'patru-ape') soffit([[s * (ex - E), -ez], [s * (ex - E), ez], [s * ix, iz], [s * ix, -iz]])
-    else for (const [a, b] of p.roof === 'o-apa' ? [[-iz, iz]] : [[-iz, 0], [0, iz]]) soffit([[s * ix, a], [s * (ex - E), a], [s * (ex - E), b], [s * ix, b]])
+    else for (const [a, b] of p.roof === 'o-apa' ? [[-iz, iz]] : [[-iz, 0], [0, iz]]) soffit([[s * ix, a], [s < 0 ? E - wx : ex - E, a], [s < 0 ? E - wx : ex - E, b], [s * ix, b]])
   }
-  const ring: P2[] = [[ex, ez], [-ex, ez], ...(p.roof === 'doua-ape' ? [[-ex, 0]] as P2[] : []), [-ex, -ez], [ex, -ez], ...(p.roof === 'doua-ape' ? [[ex, 0]] as P2[] : []), [ex, ez]]
-  for (let i = 1; i < ring.length; i++) {
-    const [a, b] = [ring[i - 1], ring[i]], at = ([x, z]: P2, d: number) => v(x, roofY(x, z) + d / cos, z)
-    k.slab('acoperis', 'lining', [at(a, -0.035), at(b, -0.035), at(b, rh - 0.004), at(a, rh - 0.004)], 0.025, v(b[0] - a[0], 0, b[1] - a[1]).normalize())
-  }
+  // unde streașina de vest e tăiată, marginea urcă până la muchia dintre fețe, apoi merge drept
+  const gable = p.roof === 'doua-ape', kink = oz + wx - ox, turn: P2[] = gable ? [[-wx, 0]] : wx < ex ? [[-wx, kink], [-wx, -kink]] : []
+  fascia([[ex, ez], [-wx, ez], ...turn, [-wx, -ez], [ex, -ez], ...(gable ? [[ex, 0]] as P2[] : []), [ex, ez]])
   const gutter: Mat = metal ? 'roofing' : 'steel'
-  for (const s of p.roof === 'o-apa' ? [-1] : [-1, 1]) { k.run('acoperis', gutter, [[-ex, eave + 0.1, s * (ez + 0.07)], [ex, eave + 0.1, s * (ez + 0.07)]], 0.065); for (const sx of [-1, 1]) k.run('acoperis', gutter, [[sx * (ox - 0.25), eave + 0.06, s * (ez + 0.07)], [sx * (ox - 0.25), eave - 0.1, s * (ez + 0.07)], [sx * (ox - 0.25), eave - 0.15 - 0.3 * over, s * (oz + 0.09 + (sx > 0 ? g.face : 0))], [sx * (ox - 0.25), GROUND + 0.1, s * (oz + 0.09 + (sx > 0 ? g.face : 0))]], 0.045) }
+  for (const s of p.roof === 'o-apa' ? [-1] : [-1, 1]) { k.run('acoperis', gutter, [[-wx, eave + 0.1, s * (ez + 0.07)], [ex, eave + 0.1, s * (ez + 0.07)]], 0.065); for (const sx of [-1, 1]) k.run('acoperis', gutter, [[sx * (ox - 0.25), eave + 0.06, s * (ez + 0.07)], [sx * (ox - 0.25), eave - 0.1, s * (ez + 0.07)], [sx * (ox - 0.25), eave - 0.15 - 0.3 * over, s * (oz + 0.09 + (sx > 0 ? g.face : 0))], [sx * (ox - 0.25), GROUND + 0.1, s * (oz + 0.09 + (sx > 0 ? g.face : 0))]], 0.045) }
 }
 
-/** Camera are peretele de vest din sticlă. */
-const glazed = (plan: Plan, r: Room) => plan.outer.some(o => o.openings.some(g => g.kind === 'gable' && g.room === r.id))
+/** Camera are peretele de vest din sticlă sau o ușă spre balcon, deci lângă el nu stau patul și prizele. */
+const glazed = (plan: Plan, r: Room) => plan.balcony?.room === r.id || plan.outer.some(o => o.openings.some(g => g.kind === 'gable' && g.room === r.id))
 
 type Ceiling = (level: number, x: number, z: number) => number
 function systems(k: Kit, p: HouseParams, plan: Plan, X: (n: number) => number, Z: (n: number) => number, ceiling: Ceiling) {
@@ -687,7 +715,7 @@ function garden(k: Kit, p: HouseParams, gx: number, gz: number, ox: number, oz: 
   }
   tree(-gx + 1.3, -gz + 1.6, 1.5); tree(-gx + 1.5, gz - 1.5, 1.05); if (p.annex !== 'garaj') { tree(gx - 1.4, -gz + 2.4, 1.25); tree(gx - 1.6, gz - 2.2, 0.85) }
   for (let i = 0; i < 9; i++) k.add(L, 'leaf', new THREE.IcosahedronGeometry(0.24 + r() * 0.16, 1).translate(ox * 0.35 + i * 0.42, GROUND + 0.16, oz + 3.9 + r() * 0.2))
-  for (let i = 0; i < 4; i++) k.put(L, 'stone', ox * 0.62, GROUND, oz + 1.2 + i * 0.75, 1.1, 0.035, 0.5)
+  if (!p.terrace) for (let i = 0; i < 4; i++) k.put(L, 'stone', ox * 0.62, GROUND, oz + 1.2 + i * 0.75, 1.1, 0.035, 0.5)
 }
 
 function annex(k: Kit, p: HouseParams, g: { ox: number; oz: number; hx: number; hz: number; T: number; over: number; clad: number }) {
@@ -703,10 +731,10 @@ function annex(k: Kit, p: HouseParams, g: { ox: number; oz: number; hx: number; 
     k.box('finisaje', 'stone', [x0 + 0.2, GROUND, z1], [x1 - 0.4, GROUND + 0.04, oz + 4.6])
   }
   if (p.annex === 'pergola') {
-    const w = Math.min(g.hx * 1.25, 7.6), x0 = -g.hx + 0.2, x1 = x0 + w, z0 = oz, z1 = oz + 3.1, h = 2.62
+    const w = pergolaLength(p), x0 = -g.hx + 0.2, x1 = x0 + w, z0 = oz, z1 = oz + 3.1, h = 2.62
     // la parter, streașina coboară până în dreptul pergolei: atunci ea stă separat, dincolo de jgheab, pe stâlpii ei
     const free = p.floors === 1 && (p.roof === 'doua-ape' || p.roof === 'patru-ape'), zb = free ? oz + Math.max(g.over, g.clad) + 0.3 : z0 + (g.clad ? g.clad + SEAM_H : 0), zs = zb + (free ? 0.12 : 0.08)
-    k.box('finisaje', 'deck', [x0 - 0.1, GROUND, z0], [x1 + 0.1, -0.03, z1 + 0.2])
+    if (!p.terrace) k.box('finisaje', 'deck', [x0 - 0.1, GROUND, z0], [x1 + 0.1, -0.03, z1 + 0.2])
     for (const x of [x0 + 0.08, (x0 + x1) / 2, x1 - 0.08]) { k.put('structura', 'frame', x, -0.03, z1 - 0.08, 0.1, h, 0.1); if (free) k.put('structura', 'frame', x, -0.03, zb + 0.06, 0.1, h, 0.1) }
     k.box('structura', 'frame', [x0, h - 0.03, z1 - 0.14], [x1, h + 0.13, z1 - 0.02]); k.box('structura', 'frame', [x0, h - 0.03, zb], [x1, h + 0.13, zs]); for (const x of [x0, x1 - 0.1]) k.box('structura', 'frame', [x, h - 0.03, zs], [x + 0.1, h + 0.13, z1 - 0.14])
     for (let x = x0 + 0.25; x < x1 - 0.15; x += 0.24) k.box('finisaje', 'deck', [x, h, zs], [x + 0.045, h + 0.12, z1 - 0.14])
@@ -714,11 +742,39 @@ function annex(k: Kit, p: HouseParams, g: { ox: number; oz: number; hx: number; 
   }
 }
 
+/** Terasa: exact cât fațada de sud, cu o treaptă spre grădină. */
+function terrace(k: Kit, ox: number, oz: number, depth: number) {
+  const z1 = oz + depth, top = -0.03, board = 0.03
+  k.box('finisaje', 'concrete', [-ox + 0.02, GROUND, oz], [ox - 0.02, top - board, z1 - 0.02]); k.box('finisaje', 'deck', [-ox, top - board, oz], [ox, top, z1])
+  k.box('finisaje', 'concrete', [-ox * 0.6, GROUND, z1 - 0.02], [0, GROUND + 0.13, z1 + 0.33]); k.box('finisaje', 'deck', [-ox * 0.6 - 0.02, GROUND + 0.13, z1 - 0.02], [0.02, GROUND + 0.16, z1 + 0.35])
+}
+
+/** Balconul de la etaj: placă pe stâlpi, podea din lemn, balustradă din sticlă. Acoperișul iese peste el; la patru ape și la terasă are copertină. */
+function balcony(k: Kit, p: HouseParams, depth: number, g: { ox: number; oz: number; /** fața de afară a zidului */ wall: number; slabMat: Mat; roofY: (x: number, z: number) => number }) {
+  const { ox, oz } = g, x1 = -ox - depth, y = STOREY - 0.03, e = 0.03, board = 0.025, rx = x1 + 0.09, rz = oz - 0.09
+  k.box('plansee', g.slabMat, [x1 + e, y - board - 0.16, -oz + e], [-g.wall, y - board, oz - e])
+  k.box('plansee', 'frame', [x1, y - 0.21, -oz], [x1 + e, y + LIP, oz]); for (const s of [-1, 1]) k.box('plansee', 'frame', [x1 + e, y - 0.21, s * oz], [-ox, y + LIP, s * (oz - e)])
+  k.box('finisaje', 'deck', [x1 + e, y - board, -oz + e], [-ox, y, oz - e])
+  // stâlpii ocolesc mijlocul, ca să nu stea în fața coamei
+  const flat = p.roof === 'patru-ape' || p.roof === 'terasa', half = 0.05, cover = STOREY + CANOPY
+  for (const z of [-rz, -rz / 3, rz / 3, rz]) {
+    k.box('structura', 'frame', [rx - half, GROUND + 0.04, z - half], [rx + half, flat ? cover + 0.01 : Math.max(g.roofY(rx, z - half), g.roofY(rx, z + half)) + LIP, z + half])
+    k.box('fundatie', 'concrete', [rx - 0.17, GROUND - 1, z - 0.17], [rx + 0.17, GROUND + 0.04, z + 0.17])
+  }
+  // balustrada: profil jos, sticlă, mână curentă
+  const rail = (y0: number, y1: number, w: number, mat: Mat) => { k.box('finisaje', mat, [rx - w, y0, -rz - w], [rx + w, y1, rz + w]); for (const s of [-1, 1]) k.box('finisaje', mat, [rx + w, y0, s * rz - w], [-ox, y1, s * rz + w]) }
+  rail(y, y + 0.07, 0.025, 'steel'); rail(y + 0.07, y + 1, 0.01, 'pane'); rail(y + 1, y + 1.04, 0.025, 'steel')
+  if (!flat) return
+  const x2 = x1 - PORCH, t = 0.04
+  k.box('acoperis', 'lining', [x2 + t, cover, -oz + t], [-ox, cover + BOARD, oz - t]); k.box('acoperis', 'membrane', [x2 + t, cover + BOARD, -oz + t], [-ox, cover + 0.13, oz - t])
+  k.box('acoperis', 'frame', [x2, cover - 0.01, -oz], [x2 + t, cover + 0.15, oz]); for (const s of [-1, 1]) k.box('acoperis', 'frame', [x2 + t, cover - 0.01, s * oz], [-ox, cover + 0.15, s * (oz - t)])
+}
+
 /** Falțurile de pe o față a acoperișului: linii pe pantă, tăiate la marginile feței. */
-function ribs(k: Kit, poly: THREE.Vector3[], along: THREE.Vector3) {
+function ribs(k: Kit, poly: THREE.Vector3[], along: THREE.Vector3, [east, west]: [number, number]) {
   const n = new THREE.Vector3().crossVectors(poly[1].clone().sub(poly[0]), poly[2].clone().sub(poly[0])).normalize(); if (n.y < 0) n.negate()
-  const up = n.multiplyScalar(SEAM_H / 2 - 0.002), half = Math.max(...poly.map(q => q.dot(along)))
-  for (const at of seams(half)) {
+  const up = n.multiplyScalar(SEAM_H / 2 - 0.002)
+  for (const at of seams(east, west)) {
     const cuts = poly.flatMap((a, i) => { const b = poly[(i + 1) % poly.length], da = a.dot(along) - at, db = b.dot(along) - at; return da * db < 0 ? [a.clone().lerp(b, da / (da - db)).add(up)] : [] })
     if (cuts.length !== 2) continue
     // capetele stau cu LIP în spatele marginii foii, ca să nu pâlpâie
@@ -755,6 +811,8 @@ function makePins(p: HouseParams, plan: Plan, g: { ox: number; oz: number; clad:
     { layer: 'finisaje', at: [bx, 0.6, tz], title: 'Zona umedă', text: 'Sub gresie stă o hidroizolație. Gresia și chitul nu țin apa.' },
     { layer: 'mobilier', at: [lx - 0.6, 0.8, lz], title: 'Locul de trecere', text: 'Lasă cam 90 cm pe traseele principale. Mobila se decide odată cu prizele, nu după.' },
   ]
+  if (plan.terrace) pins.push({ layer: 'finisaje', at: [-hx * 0.4, 0, oz + plan.terrace * 0.6], title: 'Terasa', text: 'Stă puțin sub pardoseala casei și coboară ușor spre grădină, ca apa de ploaie să nu intre pe ușă.' })
+  if (plan.balcony) pins.push({ layer: 'structura', at: [-ox - plan.balcony.depth + 0.09, 1.6, oz - 0.09], title: 'Stâlpii balconului', text: 'Duc greutatea balconului și a acoperișului de peste el până la fundațiile lor.' })
   if (p.ventilation) pins.push({ layer: 'ventilatie', at: [tx, 2.5, Z(tech.z0) + 1.3], title: 'Recuperatorul de căldură', text: 'Aerul viciat iese și îi lasă căldura celui proaspăt care intră. Primești aer curat fără să pierzi căldura.' })
   return pins
 }

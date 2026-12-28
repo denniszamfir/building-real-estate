@@ -100,6 +100,14 @@ const CASES: Record<string, Partial<HouseParams>> = {
   'lemn, piatră, terasă, parter': { stone: true, wall: 'lemn', roof: 'terasa', floors: 1, annex: 'fara' },
   'lemn, piatră, tablă și pe pereți': { stone: true, cover: 'tabla', coverDown: true, wall: 'lemn', annex: 'fara' },
   'cărămidă, piatră, patru ape, garaj': { stone: true, roof: 'patru-ape', floors: 1, width: 15, annex: 'garaj' },
+  'cărămidă, terasă și balcon, pergolă': { terrace: true, balcony: true },
+  'lemn, balcon, patru ape, garaj': { terrace: true, balcony: true, wall: 'lemn', roof: 'patru-ape', annex: 'garaj', pitch: 46 },
+  'BCA, balcon, patru ape, tablă, mai lată decât lungă': { balcony: true, wall: 'bca', roof: 'patru-ape', cover: 'tabla', width: 9, depth: 11, pitch: 22 },
+  'cărămidă, balcon, o apă': { terrace: true, balcony: true, roof: 'o-apa', pitch: 16, annex: 'fara' },
+  'BCA, balcon, acoperiș terasă, piatră': { terrace: true, balcony: true, stone: true, roof: 'terasa', wall: 'bca', annex: 'fara' },
+  'cărămidă, balcon, fronton din sticlă, tablă': { balcony: true, gableGlass: true, cover: 'tabla' },
+  'lemn, balcon, fronton din sticlă, tablă până jos, abruptă': { terrace: true, balcony: true, gableGlass: true, cover: 'tabla', coverDown: true, wall: 'lemn', pitch: 46, insulationCm: 30 },
+  'cărămidă, terasă, piatră, parter, tablă până jos': { terrace: true, stone: true, cover: 'tabla', coverDown: true, floors: 1, width: 14 },
 }
 describe('casa 3D', () => {
   for (const [name, p] of Object.entries(CASES)) it(`nu are materiale suprapuse în același plan: ${name}`, () => expect(fights(normalize({ ...DEFAULT_PARAMS, ...p }))).toEqual([]), 30000)
@@ -271,4 +279,61 @@ describe('piatra', () => {
       expect(c.top, name).toBeGreaterThan(local + 0.4)
     }
   }, 30000)
+})
+
+/** Punctele unei părți din casă, cu cutia care le cuprinde. */
+const bounds = (pts: [number, number, number][]) => new THREE.Box3().setFromPoints(pts.map(p => new THREE.Vector3(...p)))
+const SIZES = ([1, 2] as const).flatMap(floors => { const [a, b] = LIMITS.width(floors), out: Partial<HouseParams>[] = []; for (let width = a; width <= b + 1e-6; width += 1) for (const depth of [8, 9.4, 11]) out.push({ floors, width, depth }); return out })
+describe('terasa', () => {
+  it('e exact cât fațada, la orice mărime a casei', () => {
+    for (const [i, s] of SIZES.entries()) {
+      const insulationCm = i % 2 ? 5 : 30, { pts, outer } = sheet({ ...s, insulationCm, terrace: true, annex: 'fara' }, 'finisaje', 'deck'), b = bounds(pts.filter(p => p[1] < 0)), name = JSON.stringify({ ...s, insulationCm })
+      expect(b.min.x, name).toBeCloseTo(-outer.x, 4); expect(b.max.x, name).toBeCloseTo(outer.x, 4); expect(b.min.z, name).toBeCloseTo(outer.z, 4)
+      // sub pardoseala casei, dar cu tot cu treaptă rămâne pe teren
+      expect(b.max.y).toBeCloseTo(-0.03, 4); expect(b.max.z).toBeLessThan(outer.z + 4.6)
+    }
+  }, 30000)
+  it('apare doar când e aleasă', () => { expect(sheet({ annex: 'fara' }, 'finisaje', 'deck').pts).toEqual([]) })
+})
+describe('balconul', () => {
+  const ROOFS: Partial<HouseParams>[] = [...PITCHED, 'terasa' as const].flatMap(roof => LIMITS.pitch(roof as RoofType).map(pitch => ({ roof: roof as RoofType, pitch })))
+  it('nu apare la casele doar cu parter', () => {
+    for (const roof of [...PITCHED, 'terasa'] as RoofType[]) { const h = normalize({ ...DEFAULT_PARAMS, floors: 1, roof }), key = (p: HouseParams) => buildHouse(p).parts.map(q => `${q.key} ${q.geometry.attributes.position.count}`); expect(key({ ...h, balcony: true })).toEqual(key(h)) }
+  })
+  it('se iese pe el din dormitorul principal, la orice mărime', () => {
+    for (const s of SIZES.filter(s => s.floors === 2)) for (const gableGlass of [false, true]) {
+      const plan = makePlan(normalize({ ...DEFAULT_PARAMS, ...s, gableGlass, balcony: true })), { room, door } = plan.balcony!, r = plan.rooms.find(r => r.id === room)!, name = JSON.stringify({ ...s, gableGlass })
+      expect(r).toMatchObject({ level: 1, kind: 'dormitor', x0: 0 }); expect(door.width, name).toBeGreaterThanOrEqual(0.8)
+      expect(door.at, name).toBeGreaterThanOrEqual(r.z0); expect(door.at + door.width, name).toBeLessThanOrEqual(r.z1)
+      const o = plan.outer.find(o => o.side === 'vest' && o.level === 1)!.openings.find(o => o.room === room)!
+      expect(o.sill).toBe(0); expect(o.at, name).toBeLessThanOrEqual(door.at + 1e-6); expect(o.at + o.width, name).toBeGreaterThanOrEqual(door.at + door.width - 1e-6)
+    }
+  })
+  it('e acoperit pe toată suprafața, cu loc de stat în picioare', () => {
+    const down = new THREE.Vector3(0, 1, 0), tri = [0, 3, 6].map(() => new THREE.Vector3()), hit = new THREE.Vector3()
+    for (const h of [...ROOFS, { cover: 'tabla', coverDown: true, pitch: 46 }, { cover: 'tabla', coverDown: true, pitch: 22 }] as Partial<HouseParams>[]) for (const [width, depth] of [[9, 11], [16, 8]]) {
+      const b = buildHouse(normalize({ ...DEFAULT_PARAMS, ...h, width, depth, balcony: true })), roof = b.parts.filter(q => q.layer === 'acoperis')
+      for (const dx of [0.1, 0.75, 1.45]) for (const s of [-0.98, -0.5, 0.01, 0.5, 0.98]) {
+        const ray = new THREE.Ray(new THREE.Vector3(-b.outer.x - dx, 2.95, s * b.outer.z), down); let low = Infinity
+        for (const q of roof) { const a = q.geometry.attributes.position.array; for (let i = 0; i < a.length; i += 9) { tri.forEach((v, j) => v.fromArray(a, i + 3 * j)); if (ray.intersectTriangle(tri[0], tri[1], tri[2], false, hit)) low = Math.min(low, hit.y - 2.95) } }
+        const name = `${JSON.stringify(h)} la ${dx}, ${s}`; expect(low, name).toBeGreaterThan(2.1); expect(low, name).toBeLessThan(Infinity)
+      }
+    }
+  })
+  it('are balustradă din sticlă pe toate laturile deschise', () => {
+    for (const roof of ['doua-ape', 'patru-ape'] as const) {
+      const { pts, outer } = sheet({ roof, balcony: true }, 'finisaje', 'pane'), b = bounds(pts)
+      expect(b.min.x).toBeLessThan(-outer.x - 1.4); expect(b.max.x).toBeCloseTo(-outer.x, 3); expect(b.max.z).toBeGreaterThan(outer.z - 0.1); expect(b.min.z).toBeLessThan(0.1 - outer.z)
+      expect(b.max.y - 2.92).toBeCloseTo(1, 3)
+      expect(sheet({ roof }, 'finisaje', 'pane').pts).toEqual([])
+    }
+  })
+  it('stâlpii ajung până la acoperiș, fără să treacă prin el', () => {
+    for (const h of ROOFS) {
+      const { pts, outer } = sheet({ ...h, balcony: true, annex: 'fara' }, 'structura', 'frame'), top = Math.max(...pts.map(p => p[1])), cover = sheet({ ...h, balcony: true }, 'acoperis', h.roof === 'terasa' || h.roof === 'patru-ape' ? 'membrane' : 'roofing').pts
+      expect(pts.length).toBe(4 * 36); expect(Math.max(...pts.map(p => p[0]))).toBeLessThan(-outer.x)
+      expect(top).toBeLessThan(Math.max(...cover.map(p => p[1])))
+    }
+  })
+  it('coșul din piatră îi face loc', () => { const h = normalize({ ...DEFAULT_PARAMS, stone: true, balcony: true }); expect(stoneOf(h, makePlan(h))!.chimney.side).toBe('nord') })
 })

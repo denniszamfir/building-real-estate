@@ -1,5 +1,5 @@
 import { metalRoof, metalWalls, type HouseParams } from './params.ts'
-import { area, makePlan, openingArea, STOREY, type Plan } from './plan.ts'
+import { area, makePlan, openingArea, pergolaLength, STOREY, type Plan } from './plan.ts'
 import { stoneOf } from './stone.ts'
 
 export const LAMBDA = { caramida: 0.2, bca: 0.105, lemn: 0.05, eps: 0.038, vata: 0.036, fibra: 0.038 }
@@ -11,6 +11,8 @@ export interface Estimate {
   usable: number; built: number; footprint: number; volume: number; wallArea: number; windowArea: number; roofArea: number
   uWall: number; losses: Loss[]; peakKw: number; kwhPerM2: number; kwhYear: number
   costs: CostRow[]; total: number
+  /** cât din total e terasa și cât balconul, dacă le are */
+  outdoor: { id: 'terasa' | 'balcon'; label: string; area: number; lei: number }[]
   /** la cheie, fără mobilier, pe metru pătrat construit */
   perM2: number
 }
@@ -70,7 +72,19 @@ export function estimate(p: HouseParams, plan: Plan = makePlan(p)): Estimate {
     { layer: 'mobilier', label: 'Mobilier și corpuri de iluminat', lei: usable * 750 },
   ]
   if (p.annex !== 'fara') c.find(x => x.layer === 'structura')!.lei += p.annex === 'garaj' ? 62000 : 21000
+  // Terasa și balconul sunt estimări. Podeaua din deck, montată: mijlocul plajei 425-750 lei/mp, circa 485 fără TVA (brig.ro/cat-costa/montaj-deck).
+  // Balustrada din sticlă: capătul de sus al plajei 350-550 lei/m, pentru sticlă de exterior, circa 450 fără TVA (brig.ro/cat-costa/balustrade).
+  // Fără sursă: placa de sub terasă 200 lei/mp, un stâlp de balcon cu fundația lui 1500 lei. Placa balconului și acoperișul de peste el au prețurile casei.
+  const roofLei = c.find(x => x.layer === 'acoperis')!.lei / roofArea, outdoor: Estimate['outdoor'] = []
+  const extra = (id: 'terasa' | 'balcon', label: string, area: number, rows: Record<string, number>) => {
+    for (const [layer, lei] of Object.entries(rows)) c.find(x => x.layer === layer)!.lei += lei
+    outdoor.push({ id, label, area, lei: Object.values(rows).reduce((s, v) => s + v, 0) * 1.25 * 1.21 })
+  }
+  // pergola vine cu podeaua ei, deci sub ea terasa nu se plătește de două ori
+  if (plan.terrace) extra('terasa', 'Terasa', W * plan.terrace, { finisaje: (W - (p.annex === 'pergola' ? pergolaLength(p) + 0.2 : 0)) * plan.terrace * (485 + 200) })
+  if (plan.balcony) { const a = D * plan.balcony.depth; extra('balcon', 'Balconul', a, { plansee: a * 430, structura: 4 * 1500, acoperis: a * (p.roof === 'patru-ape' ? 1 : slope) * roofLei, finisaje: a * 485 + (D + 2 * plan.balcony.depth) * 450 }) }
+  if (outdoor.length) c.find(x => x.layer === 'finisaje')!.label = 'Finisaje, cu cele de afară'
   for (const x of c) if (x.layer !== 'teren' && x.layer !== 'mobilier') x.lei *= 1.25 * 1.21
   const total = c.reduce((s, x) => s + x.lei, 0)
-  return { usable, built, footprint, volume, wallArea, windowArea, roofArea, uWall, losses, peakKw: (H * (T_IN - T_OUT)) / 1000, kwhPerM2: kwhYear / usable, kwhYear, costs: c, total, perM2: (total - c.at(-1)!.lei) / built }
+  return { usable, built, footprint, volume, wallArea, windowArea, roofArea, uWall, losses, peakKw: (H * (T_IN - T_OUT)) / 1000, kwhPerM2: kwhYear / usable, kwhYear, costs: c, total, outdoor, perM2: (total - c.at(-1)!.lei) / built }
 }

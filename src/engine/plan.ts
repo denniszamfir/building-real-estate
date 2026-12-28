@@ -1,4 +1,4 @@
-import { glassGable, type HouseParams } from './params.ts'
+import { glassGable, hasBalcony, type HouseParams } from './params.ts'
 
 export type RoomKind = 'living' | 'bucatarie' | 'dormitor' | 'baie' | 'hol' | 'birou' | 'tehnic' | 'garaj'
 /** x: vest→est, z: nord→sud, în metri, din colțul interior nord-vest. */
@@ -13,10 +13,16 @@ export interface InnerWall { level: number; axis: 'x' | 'z'; pos: number; from: 
 export type Side = 'nord' | 'sud' | 'est' | 'vest'
 export interface OuterWall { level: number; side: Side; length: number; openings: Opening[] }
 export interface Stair { x: number; z: number; width: number; depth: number; risers: number }
-export interface Plan { width: number; depth: number; levels: number; rooms: Room[]; inner: InnerWall[]; outer: OuterWall[]; stair?: Stair }
+/** Balconul ține tot peretele de vest, la etaj. `door` e ușa lui, ca poziție pe perete, iar `room` e camera din care se iese. */
+export interface Balcony { depth: number; room: string; door: { at: number; width: number } }
+export interface Plan { width: number; depth: number; levels: number; rooms: Room[]; inner: InnerWall[]; outer: OuterWall[]; stair?: Stair; /** adâncimea terasei; lungimea ei e cea a casei, la exterior */ terrace?: number; balcony?: Balcony }
 
 export const STOREY = 2.95
 export const CLEAR = 2.7
+/** Cât ies din casă terasa și balconul. */
+export const TERRACE = 3.3, BALCONY = 1.5
+/** Lungimea pergolei, între stâlpi. Podeaua ei trece cu 10 cm la fiecare capăt. */
+export const pergolaLength = (p: HouseParams) => Math.min(p.width * 0.625, 7.6)
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 export const area = (r: Room) => (r.x1 - r.x0) * (r.z1 - r.z0)
 /** Aria unui gol, în mp. Cu `cap` numără doar ce e sub înălțimea aceea. */
@@ -32,6 +38,18 @@ export const openingArea = (o: Opening, cap = Infinity) => !o.top ? o.width * o.
 export const LINED = 0.12
 /** Frontonul din sticlă: cât zid rămâne la colțuri și jumătate din montantul care primește peretele despărțitor. */
 export const GABLE = { corner: 0.4, post: 0.08 }
+/** Cum se împarte frontonul din sticlă între `a` și `b`, măsurate de la mijlocul peretelui: barele groase și ochiurile dintre ele. */
+export function gableGrid(a: number, b: number, posts: number[], frame = 0.07, half = 0.035) {
+  // barele groase: marginile, coama și montanții pereților; cele care aproape se ating devin una
+  const bars = [[a, a + frame], [b - frame, b], [-half, half], ...posts.map(u => [u - GABLE.post, u + GABLE.post])].sort((m, n) => m[0] - n[0])
+    .reduce<number[][]>((o, [m, n]) => { const p = o.at(-1); if (p && m - p[1] < 0.3) p[1] = Math.max(p[1], n); else o.push([m, n]); return o }, [])
+  return bars.slice(1).flatMap(([end], i) => {
+    const start = bars[i][1], n = Math.ceil((end - start) / 1.2), w = (end - start - (n - 1) * 2 * half) / n
+    return Array.from({ length: n }, (_, j): [number, number] => { const l = start + j * (w + 2 * half); return [l, l + w] })
+  })
+}
+/** Montanții din dreptul pereților despărțitori, măsurați de la mijlocul frontonului. */
+export const gablePosts = (wall: OuterWall) => wall.openings.slice(1).map(o => o.at - GABLE.post - wall.length / 2)
 /** Fața de jos a tavanului înclinat la două ape, de la podeaua ultimului nivel; `z` pornește din colțul interior de nord. */
 export function gableTop(p: HouseParams, z: number) {
   const slope = (p.pitch * Math.PI) / 180, wall = (p.wall === 'lemn' ? 0.16 : 0.25) + p.insulationCm / 100 + 0.02
@@ -130,7 +148,7 @@ function outerWalls(p: HouseParams, rs: Room[], stair?: Stair): OuterWall[] {
       switch (r.kind) {
         case 'living': side === 'sud' ? put('slide', len * (0.4 + g * 0.45), 0, 2.35) : put('window', 0.8 + g, 0.4, 1.95); break
         case 'bucatarie': side === 'sud' ? put('slide', len * (0.35 + g * 0.35), 0, 2.35) : put('window', 1.2 + g * 0.8, 1.05, 1.15); break
-        case 'dormitor': side === 'sud' || !facesSouth ? put('window', 1.1 + g * 1.5, g > 0.6 ? 0.15 : 0.8, g > 0.6 ? 2.15 : 1.5) : level === 1 && len > 3.6 && put('window', 0.7, 0.8, 1.5); break
+        case 'dormitor': if (hasBalcony(p) && level === 1 && side === 'vest' && facesSouth) put('slide', 1.8, 0, 2.15); else side === 'sud' || !facesSouth ? put('window', 1.1 + g * 1.5, g > 0.6 ? 0.15 : 0.8, g > 0.6 ? 2.15 : 1.5) : level === 1 && len > 3.6 && put('window', 0.7, 0.8, 1.5); break
         case 'birou': put('window', 1.1 + g * 0.6, 0.85, 1.45); break
         case 'baie': side === 'nord' && put('window', 0.7, 1.35, 0.85); break
         case 'tehnic': side === 'nord' && put('window', 0.6, 1.5, 0.6); break
@@ -151,7 +169,16 @@ function outerWalls(p: HouseParams, rs: Room[], stair?: Stair): OuterWall[] {
   return out
 }
 
+function balconyOf(p: HouseParams, rs: Room[], outer: OuterWall[]): Balcony {
+  const room = rs.find(r => r.level === 1 && r.x0 <= 1e-6 && r.z1 >= p.depth - 1e-6)!, wall = outer.find(o => o.level === 1 && o.side === 'vest')!, o = wall.openings.find(o => o.room === room.id)!
+  if (o.kind !== 'gable') return { depth: BALCONY, room: room.id, door: { at: o.at, width: o.width } }
+  // în frontonul din sticlă, ușa e cel mai lat ochi din dreptul dormitorului
+  const half = p.depth / 2, [l, r] = gableGrid(GABLE.corner - half, half - GABLE.corner, gablePosts(wall)).filter(([l]) => l + half >= o.at - 1e-6).reduce((a, b) => (b[1] - b[0] > a[1] - a[0] + 1e-6 ? b : a))
+  return { depth: BALCONY, room: room.id, door: { at: l + half, width: r - l } }
+}
+
 export function makePlan(p: HouseParams): Plan {
   const { rooms: rs, stair } = rooms(p)
-  return { width: p.width, depth: p.depth, levels: p.floors, rooms: rs, inner: innerWalls(rs, stair), outer: outerWalls(p, rs, stair), stair }
+  const outer = outerWalls(p, rs, stair)
+  return { width: p.width, depth: p.depth, levels: p.floors, rooms: rs, inner: innerWalls(rs, stair), outer, stair, terrace: p.terrace ? TERRACE : undefined, balcony: hasBalcony(p) ? balconyOf(p, rs, outer) : undefined }
 }

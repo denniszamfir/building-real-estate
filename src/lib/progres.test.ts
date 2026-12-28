@@ -13,10 +13,10 @@ describe('fișierul de progres', () => {
     expect(read(write(empty))).toEqual({ ok: true, saved: empty })
   })
   it('ține minte învelitoarea și deschide și fișierele salvate înainte să existe', () => {
-    const metal = { ...saved, params: { ...saved.params, cover: 'tabla' as const, coverDown: true, gableGlass: true, stone: true } }
+    const metal = { ...saved, params: { ...saved.params, cover: 'tabla' as const, coverDown: true, gableGlass: true, stone: true, terrace: true, balcony: true } }
     expect(read(write(metal))).toEqual({ ok: true, saved: metal })
-    expect(change(o => { delete o.params.cover; delete o.params.coverDown; delete o.params.gableGlass; delete o.params.stone })).toEqual({ ok: true, saved })
-    for (const r of [change(o => { o.params.cover = 'paie' }), change(o => { o.params.coverDown = 'da' }), change(o => { o.params.gableGlass = 'da' }), change(o => { o.params.stone = 'da' })]) expect(r).toMatchObject({ ok: false, why: expect.stringContaining('stricat') })
+    expect(change(o => { delete o.params.cover; delete o.params.coverDown; delete o.params.gableGlass; delete o.params.stone; delete o.params.terrace; delete o.params.balcony })).toEqual({ ok: true, saved })
+    for (const r of [change(o => { o.params.cover = 'paie' }), change(o => { o.params.coverDown = 'da' }), change(o => { o.params.gableGlass = 'da' }), change(o => { o.params.stone = 'da' }), change(o => { o.params.terrace = 1 }), change(o => { o.params.balcony = 'da' })]) expect(r).toMatchObject({ ok: false, why: expect.stringContaining('stricat') })
   })
   it('refuză ce nu e fișierul nostru', () => {
     for (const t of ['', 'salut', '[]', 'null', '{}', '{"app":"altceva"}']) expect(read(t)).toMatchObject({ ok: false, why: expect.stringContaining('nu e un progres') })
