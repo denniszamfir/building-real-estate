@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_PARAMS, LIMITS, normalize, type HouseParams, type RoofType } from '../engine/params.ts'
+import { DEFAULT_PARAMS, LIMITS, normalize, STYLE_SET, type HouseParams, type RoofType } from '../engine/params.ts'
 import { phasesFor } from '../engine/phases.ts'
 import { makePlan, openingArea } from '../engine/plan.ts'
 import { stoneOf } from '../engine/stone.ts'
@@ -107,6 +107,8 @@ const CASES: Record<string, Partial<HouseParams>> = {
   'BCA, balcon, acoperiș terasă, piatră': { terrace: true, balcony: true, stone: true, roof: 'terasa', wall: 'bca', annex: 'fara' },
   'cărămidă, balcon, fronton din sticlă, tablă': { balcony: true, gableGlass: true, cover: 'tabla' },
   'lemn, balcon, fronton din sticlă, tablă până jos, abruptă': { terrace: true, balcony: true, gableGlass: true, cover: 'tabla', coverDown: true, wall: 'lemn', pitch: 46, insulationCm: 30 },
+  'nordic, cu etaj, garaj': { ...STYLE_SET.nordic, annex: 'garaj' },
+  'nordic, parter, lemn, pergolă': { ...STYLE_SET.nordic, wall: 'lemn', floors: 1, width: 15, pitch: 32 },
   'cărămidă, terasă, piatră, parter, tablă până jos': { terrace: true, stone: true, cover: 'tabla', coverDown: true, floors: 1, width: 14 },
 }
 describe('casa 3D', () => {
