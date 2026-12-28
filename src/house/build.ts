@@ -40,7 +40,7 @@ const scaleOf = (m: Mat) => TILE_M[m as Texture] ?? { facade: 2, floor: 1.6, dec
 class Kit {
   private bins = new Map<string, { layer: HouseLayer; mat: Mat; list: THREE.BufferGeometry[] }>()
   add(layer: HouseLayer, mat: Mat, g: THREE.BufferGeometry, keepUv = false) {
-    let geo = g.index ? g.toNonIndexed() : g
+    let geo = g.index ? g.toNonIndexed() : g.type === 'ExtrudeGeometry' ? stitch(g) : g
     if (!keepUv) worldUv(geo, scaleOf(mat))
     for (const k of Object.keys(geo.attributes)) if (!['position', 'normal', 'uv'].includes(k)) geo.deleteAttribute(k)
     const id = `${layer}/${mat}`
@@ -104,6 +104,25 @@ class Kit {
   parts(): Part[] {
     return [...this.bins].map(([key, b]) => ({ key, layer: b.layer, mat: b.mat, geometry: mergeGeometries(b.list, false)! }))
   }
+}
+
+/** Triangularea sare peste colțurile aflate în linie dreaptă, cum sunt cele a două ferestre alăturate. Rămân rosturi, iar secțiunea are puncte rătăcite; aici fiecare muchie primește colțurile sărite. */
+function stitch(g: THREE.BufferGeometry) {
+  const p = g.attributes.position, n = g.attributes.normal, all = new Map<string, THREE.Vector3>(), pos: number[] = [], nor: number[] = [], ab = new THREE.Vector3(), ac = new THREE.Vector3()
+  for (let i = 0; i < p.count; i++) { const v = new THREE.Vector3().fromBufferAttribute(p, i); all.set(v.toArray().map(x => Math.round(x * 5000)).join(), v) }
+  const corners = [...all.values()]
+  for (let i = 0; i < p.count; i += 3) {
+    const todo = [[0, 1, 2].map(j => new THREE.Vector3().fromBufferAttribute(p, i + j))]
+    split: for (let t = todo.pop(); t; t = todo.pop()) {
+      for (let j = 0; j < 3; j++) {
+        const a = t[j], b = t[(j + 1) % 3], c = t[(j + 2) % 3], l = ab.subVectors(b, a).length()
+        const mid = corners.find(v => { const u = ac.subVectors(v, a).dot(ab) / l; return u > 1e-3 && u < l - 1e-3 && ac.addScaledVector(ab, -u / l).length() < 1e-4 })
+        if (mid) { todo.push([a, mid, c], [mid, b, c]); continue split }
+      }
+      for (const v of t) { pos.push(v.x, v.y, v.z); nor.push(n.getX(i), n.getY(i), n.getZ(i)) }
+    }
+  }
+  return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)).setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3))
 }
 
 function worldUv(g: THREE.BufferGeometry, s: number) {

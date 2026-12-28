@@ -12,7 +12,7 @@ import { calm } from '../lib/motion.ts'
 import { IconButton } from '../ui/kit.tsx'
 import { buildHouse, GROUND, type Built, type Part, type Pin } from './build.ts'
 import { FOV, frame } from './frame.ts'
-import { cut, ghost, glow, solid } from './materials.ts'
+import { count, cut, cutOrder, ghost, glow, solid } from './materials.ts'
 import './house.css'
 
 export type View = 'exterior' | 'sectiune' | 'interior' | 'raze'
@@ -50,16 +50,26 @@ function backdrop(dark: boolean) {
   return t
 }
 
+/** Foaia din care se văd fețele tăiate. E aceeași la toate corpurile, cât tot terenul: foi de mărimi diferite își rotunjesc altfel adâncimea și se bat între ele. */
+const SHEET = new THREE.PlaneGeometry(160, 160), UP = new THREE.Vector3(0, 0, 1), BOX = new THREE.Box3(), OUT = new THREE.Vector3()
+/** Rândul unui corp la umplut: întâi se numără fețele lui, apoi se umple tăietura, apoi stencilul se golește pentru următorul. */
+const slot = (p: Part, i: number) => cutOrder(p.layer, p.mat) + i * 0.01
+const wipe = (gl: THREE.WebGLRenderer) => gl.clearStencil(), keep = () => {}
+/** Stratul de cameră al secțiunii: umbra de sub casă are camera ei și nu trebuie să vadă foile. */
+const CUTS = 1
+
 const LayerGroup = memo(function LayerGroup({ layer, parts, params, on, xray, lit, planes, both }: { layer: HouseLayer; parts: Part[]; params: HouseParams; on: boolean; xray: boolean; lit: boolean; planes: THREE.Plane[] | null; /** dispare doar ce taie ambele plane */ both: boolean }) {
-  const ref = useRef<THREE.Group>(null), t = useRef(on ? 1 : 0), invalidate = useThree(s => s.invalidate)
+  const ref = useRef<THREE.Group>(null), capsRef = useRef<THREE.Group>(null), t = useRef(on ? 1 : 0), invalidate = useThree(s => s.invalidate)
   const system = SYSTEMS.includes(layer)
   const mats = useMemo(() => parts.map(p => {
     const m = xray ? (system ? glow(p.mat, lit) : ghost()) : solid(p.mat, params)
-    const c = !xray && planes && p.mat !== 'pane' ? cut(p.mat) : null
-    if (planes) { m.clippingPlanes = planes; m.clipIntersection = both; if (c) { c.clippingPlanes = planes; c.clipIntersection = both } }
-    return { m, c }
+    if (!planes) return { m, count: [], caps: [] }
+    // fiecare plan umple doar partea lui: cu două plane, tăietura unuia se oprește la celălalt
+    const counters = p.mat === 'pane' ? [] : [count(THREE.BackSide), count(THREE.FrontSide)], caps = p.mat === 'pane' ? [] : planes.map((_, i) => { const c = cut(p.mat); c.clippingPlanes = planes.filter((_, j) => j !== i).map(q => q.clone().negate()); return c })
+    for (const x of [m, ...counters]) { x.clippingPlanes = planes; x.clipIntersection = both }
+    return { m, count: counters, caps }
   }), [parts, params.facade, params.interior, params.roof, params.cover, xray, lit, planes, both, system])
-  useEffect(() => () => mats.forEach(x => { x.m.dispose(); x.c?.dispose() }), [mats])
+  useEffect(() => () => mats.forEach(x => [x.m, ...x.count, ...x.caps].forEach(m => m.dispose())), [mats])
   const edges = useMemo(() => (xray && ['pereti', 'acoperis', 'ferestre', 'fundatie', 'plansee'].includes(layer) ? parts.filter(p => !['rooftile', 'membrane', 'wood', 'gravel', 'xps', 'steel', 'lining'].includes(p.mat)).map(p => new THREE.EdgesGeometry(p.geometry, 30)) : []), [xray, parts, layer])
   useEffect(() => () => edges.forEach(e => e.dispose()), [edges])
   useEffect(() => { invalidate() }, [on, xray, mats, invalidate])
@@ -72,20 +82,37 @@ const LayerGroup = memo(function LayerGroup({ layer, parts, params, on, xray, li
     const v = t.current
     g.visible = v > 0.01
     if (grow) { const y0 = layer === 'fundatie' ? GROUND - 1.25 : -0.12; g.scale.y = Math.max(0.001, v); g.position.y = y0 * (1 - v) } else g.position.y = drop * (1 - v)
+    // fețele tăiate stau în planul de tăiere, nu urcă odată cu stratul
+    const caps = capsRef.current; if (!caps || !planes) return
+    caps.visible = g.visible; g.updateMatrixWorld()
+    parts.forEach((p, i) => {
+      if (!p.geometry.boundingBox) p.geometry.computeBoundingBox()
+      BOX.copy(p.geometry.boundingBox!).applyMatrix4(g.matrixWorld)
+      // un corp neatins de planuri nu are ce umple
+      const hit = planes.some(q => q.intersectsBox(BOX)), n = planes.length
+      g.children[i].children.slice(1).forEach(o => { o.visible = hit })
+      if (mats[i].caps.length) (caps.children[i] as THREE.Group).children.forEach((o, j) => {
+        o.visible = hit; OUT.copy(planes[j].normal).negate(); o.quaternion.setFromUnitVectors(UP, OUT); o.position.copy(OUT).multiplyScalar(planes[j].constant)
+        for (let k = 1; k < n; k++) mats[i].caps[j].clippingPlanes![k - 1].copy(planes[(j + k) % n]).negate()
+      })
+    })
   })
   if (xray && ['izolatie', 'finisaje', 'mobilier', 'teren', 'capac', 'trasare'].includes(layer)) return null
   const shadow = !xray && !system
-  return (
+  return <>
     <group ref={ref} visible={on}>
       {parts.map((p, i) => (
         <group key={p.key}>
-          <mesh geometry={p.geometry} material={mats[i].m} castShadow={shadow && p.mat !== 'pane'} receiveShadow={shadow} renderOrder={xray && !system ? 1 : 0} />
-          {mats[i].c && <mesh geometry={p.geometry} material={mats[i].c!} />}
+          <mesh name={p.key} geometry={p.geometry} material={mats[i].m} castShadow={shadow && p.mat !== 'pane'} receiveShadow={shadow} renderOrder={xray && !system ? 1 : 0} />
+          {mats[i].count.map((m, j) => <mesh key={j} geometry={p.geometry} material={m} layers={CUTS} renderOrder={slot(p, i)} />)}
         </group>
       ))}
       {edges.map((e, i) => <lineSegments key={i} geometry={e}><lineBasicMaterial color="#b9d3e0" transparent opacity={layer === 'acoperis' ? 0.16 : 0.26} depthWrite={false} toneMapped={false} /></lineSegments>)}
     </group>
-  )
+    <group ref={capsRef} visible={on}>
+      {parts.map((p, i) => <group key={p.key}>{mats[i].caps.map((m, j, all) => <mesh key={j} geometry={SHEET} material={m} layers={CUTS} frustumCulled={false} renderOrder={slot(p, i) + 0.004} onAfterRender={j === all.length - 1 ? wipe : keep} />)}</group>)}
+    </group>
+  </>
 })
 
 /** Ce pot face butoanele cu camera. `by` sub 1 apropie, peste 1 depărtează; `turn` e în radiani. */
@@ -95,7 +122,7 @@ function Rig({ built, view, level, vault, west, inset, zoom, fit, nav }: { nav: 
   const ref = useRef<CameraControls>(null), size = useThree(s => s.size), camera = useThree(s => s.camera) as THREE.PerspectiveCamera, invalidate = useThree(s => s.invalidate), first = useRef(true)
   const { left, right, top, bottom } = inset, { width, height } = size
   const { eye: [x, y, z], ty, shift: [sx, sy] } = useMemo(() => frame({ built, view, level, vault, west, size: { width, height }, inset: { left, right, top, bottom }, zoom, fit }), [built, view, level, vault, west, width, height, left, right, top, bottom, zoom, fit])
-  useLayoutEffect(() => { camera.setViewOffset(width, height, sx, sy, width, height); camera.updateProjectionMatrix() }, [camera, width, height, sx, sy])
+  useLayoutEffect(() => { camera.layers.enable(CUTS); camera.setViewOffset(width, height, sx, sy, width, height); camera.updateProjectionMatrix() }, [camera, width, height, sx, sy])
   // după setLookAt, normalizeRotations alege drumul scurt: altfel casa ar desface toate rotirile făcute
   const home = (smooth: boolean) => { const c = ref.current; if (!c) return; void c.setLookAt(x, y, z, 0, ty, 0, smooth); c.normalizeRotations(); invalidate() }
   useImperativeHandle(nav, () => {
@@ -161,7 +188,7 @@ function World(props: Omit<SceneProps, 'nav'> & { nav: Ref<Nav>; built: Built; s
     {groups.map(([l, parts]) => <LayerGroup key={l} layer={l} parts={parts} params={params} on={visible(l)} xray={xray} lit={!focus || !SYSTEMS.includes(focus) || focus === l} planes={planes} both={vault} />)}
     {!xray && <ContactShadows position={[0, GROUND - 2.12, 0]} scale={60} far={6} blur={2.6} opacity={0.42} resolution={512} frames={1} color="#2c3335" />}
     <PinTracker pins={shown} box={box} right={inset.right ?? 0} />
-    {!xray && <EffectComposer multisampling={0}><N8AO aoRadius={0.9} distanceFalloff={1.2} intensity={2.6} halfRes quality="medium" color="#1b2022" /><SMAA /></EffectComposer>}
+    {!xray && <EffectComposer multisampling={0} stencilBuffer><N8AO aoRadius={0.9} distanceFalloff={1.2} intensity={2.6} halfRes quality="medium" color="#1b2022" /><SMAA /></EffectComposer>}
   </>
 }
 
