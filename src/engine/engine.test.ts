@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_PARAMS, LIMITS, MODEL_HOUSE, normalize, randomHouse, type HouseParams } from './params.ts'
+import { DEFAULT_PARAMS, LIMITS, MODEL_HOUSE, normalize, randomHouse, STYLE_SET, styleOf, type HouseParams } from './params.ts'
 import { area, makePlan } from './plan.ts'
 import { estimate, uValue } from './estimate.ts'
 
@@ -102,4 +102,25 @@ describe('estimarea', () => {
     }
   })
   it('casa-model din lecții rămâne cu țiglă', () => { expect(MODEL_HOUSE.cover).toBe('tigla'); expect(MODEL_HOUSE.coverDown).toBe(false); expect(MODEL_HOUSE.gableGlass).toBe(false); expect(MODEL_HOUSE.stone).toBe(false); expect(MODEL_HOUSE.terrace).toBe(false); expect(MODEL_HOUSE.balcony).toBe(false) })
+})
+
+describe('stilul nordic', () => {
+  it('apare la „Generează altă casă”, cam o dată din patru, cu toate elementele lui', () => {
+    const all = Array.from({ length: 400 }, (_, i) => randomHouse(i + 1)), nordic = all.filter(p => styleOf(p) === 'nordic')
+    expect(nordic.length).toBeGreaterThan(60); expect(nordic.length).toBeLessThan(140)
+    expect(all.every(p => styleOf(p) !== null)).toBe(true)
+    for (const p of nordic) { expect(p).toMatchObject({ roof: 'doua-ape', cover: 'tabla', gableGlass: true, stone: true, terrace: true, facade: 'lemn' }); if (p.floors === 1) expect(p.balcony).toBe(false) }
+    for (const on of [true, false]) { expect(nordic.some(p => p.coverDown === on)).toBe(true); expect(nordic.some(p => p.balcony === on)).toBe(true) }
+  })
+  it('se alege peste orice casă, fără să schimbe mărimea sau instalațiile, și se poate renunța la el', () => {
+    for (const p of many) {
+      const n = normalize({ ...p, ...STYLE_SET.nordic }), { width, depth, floors, wall, insulation, insulationCm, heating, annex } = p
+      expect(styleOf(n)).toBe('nordic'); expect(n).toMatchObject({ width, depth, floors, wall, insulation, insulationCm, heating, annex })
+      expect(styleOf(normalize({ ...n, ...STYLE_SET.clasic }))).toBe('clasic')
+    }
+  })
+  it('o casă cu doar câteva elemente nu are stil, iar casa implicită și casa-model rămân clasice', () => {
+    expect(styleOf({ ...DEFAULT_PARAMS, stone: true })).toBeNull(); expect(styleOf(DEFAULT_PARAMS)).toBe('clasic')
+    expect(MODEL_HOUSE).toEqual({ ...DEFAULT_PARAMS, width: 10, depth: 8 }); expect(styleOf(MODEL_HOUSE)).toBe('clasic')
+  })
 })

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import energie from '../content/energie.json'
 import { LESSONS, MODULES } from '../content/index.ts'
 import { estimate, LAMBDA, WALL_T } from '../engine/estimate.ts'
-import { LABELS, LIMITS, metalRoof, type Annex, type CoverType, type FacadeType, type HeatingType, type InsulationType, type InteriorStyle, type RoofType, type WallType } from '../engine/params.ts'
+import { LABELS, LIMITS, metalRoof, STYLE_SET, styleOf, STYLES, type Annex, type CoverType, type FacadeType, type HeatingType, type HouseStyle, type InsulationType, type InteriorStyle, type RoofType, type WallType } from '../engine/params.ts'
 import { phasesFor } from '../engine/phases.ts'
 import { makePlan } from '../engine/plan.ts'
 import HouseScene, { type View } from '../house/HouseScene.tsx'
@@ -83,6 +83,7 @@ export default function Casa({ onDark }: { onDark: (d: boolean) => void }) {
           <div className="casa__tabs" role="tablist" aria-label="Ce modifici">{TABS.map(t => <button key={t} role="tab" aria-selected={t === tab} onClick={() => setTab(t)}>{t}</button>)}</div>
           <div role="tabpanel" className="casa__fields">
             {tab === 'Formă' && <>
+              <Pills<HouseStyle | ''> small label="Stilul casei" value={styleOf(p) ?? ''} options={opts<HouseStyle>(STYLES)} onChange={s => { if (s && s !== styleOf(p)) { set(STYLE_SET[s]); setMode('exterior') } }} />
               <Pills small label="Niveluri" value={p.floors} options={[{ value: 1, label: 'Parter' }, { value: 2, label: 'Cu etaj' }]} onChange={floors => set({ floors: floors as 1 | 2 })} />
               <Slider label="Lungime" unit="m" value={p.width} min={lo} max={hi} step={0.2} onChange={width => set({ width })} />
               <Slider label="Lățime" unit="m" value={p.depth} min={LIMITS.depth[0]} max={LIMITS.depth[1]} step={0.2} onChange={depth => set({ depth })} />

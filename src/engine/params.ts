@@ -58,6 +58,24 @@ export const glassGable = (p: HouseParams) => p.gableGlass && p.roof === 'doua-a
 /** Balconul are nevoie de etaj. */
 export const hasBalcony = (p: HouseParams) => p.balcony && p.floors === 2
 
+export type HouseStyle = 'clasic' | 'nordic'
+export const STYLES: Record<HouseStyle, string> = { clasic: 'Clasic', nordic: 'Nordic de munte' }
+
+/** Ce face o casă nordică. Stilul nu se salvează: se citește din opțiuni, deci casele salvate înainte rămân cum erau. */
+const NORDIC = { roof: 'doua-ape', cover: 'tabla', gableGlass: true, stone: true, terrace: true, facade: 'lemn' } as const
+const PLAIN = { cover: 'tigla', coverDown: false, gableGlass: false, stone: false, terrace: false, balcony: false } as const
+const has = (p: HouseParams, part: Partial<HouseParams>) => (Object.keys(part) as (keyof HouseParams)[]).every(k => p[k] === part[k])
+
+/** Stilul unei case sau null, dacă are doar o parte din elementele nordice. */
+export const styleOf = (p: HouseParams): HouseStyle | null => (has(p, NORDIC) ? 'nordic' : has(p, PLAIN) ? 'clasic' : null)
+
+/** Ce se schimbă la alegerea unui stil. Mărimea, zidul, izolația și încălzirea rămân ale omului. */
+export const STYLE_SET: Record<HouseStyle, Partial<HouseParams>> = {
+  clasic: PLAIN,
+  // tabla nu coboară pe pereți: ar ascunde lemnul și ar lua streșinile adânci
+  nordic: { ...NORDIC, coverDown: false, balcony: true, pitch: 38, interior: 'scandinav' },
+}
+
 export const LIMITS = {
   width: (floors: 1 | 2): [number, number] => (floors === 1 ? [11, 18] : [9, 16]),
   depth: [8, 11] as [number, number],
@@ -100,7 +118,7 @@ export function randomHouse(seed: number): HouseParams {
   const floors = pick([1, 2, 2] as const)
   const roof = pick(['doua-ape', 'doua-ape', 'doua-ape', 'patru-ape', 'o-apa', 'terasa'] as const)
   const [a, b] = LIMITS.width(floors)
-  return normalize({
+  const house = normalize({
     seed, floors, roof,
     width: a + r() * (b - a), depth: LIMITS.depth[0] + r() * (LIMITS.depth[1] - LIMITS.depth[0]),
     pitch: roof === 'o-apa' ? 8 + r() * 6 : 26 + r() * 18, cover: 'tigla', coverDown: false, gableGlass: false, stone: false, terrace: false, balcony: false,
@@ -109,4 +127,7 @@ export function randomHouse(seed: number): HouseParams {
     heating: pick(['pompa', 'pompa', 'gaz', 'peleti'] as const), floorHeating: r() > 0.3, ventilation: r() > 0.4,
     annex: pick(['fara', 'garaj', 'pergola', 'pergola'] as const), interior: pick(['scandinav', 'japandi', 'cald', 'grafic'] as const),
   })
+  // cam una din patru case e nordică; se trage la sfârșit, ca restul caselor să rămână cum erau
+  if (r() >= 0.25) return house
+  return normalize({ ...house, ...STYLE_SET.nordic, pitch: 32 + r() * 12, coverDown: r() < 0.25, balcony: floors === 2 && r() < 0.6, interior: pick(['scandinav', 'japandi', 'cald'] as const) })
 }
