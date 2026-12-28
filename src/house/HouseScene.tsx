@@ -11,11 +11,12 @@ import { STOREY } from '../engine/plan.ts'
 import { calm } from '../lib/motion.ts'
 import { IconButton } from '../ui/kit.tsx'
 import { buildHouse, GROUND, type Built, type Part, type Pin } from './build.ts'
-import { FOV, frame } from './frame.ts'
+import { FOV, frame, spread } from './frame.ts'
+import type { Piece } from './pieces.ts'
 import { count, cut, cutOrder, ghost, glow, solid } from './materials.ts'
 import './house.css'
 
-export type View = 'exterior' | 'sectiune' | 'interior' | 'raze'
+export type View = 'exterior' | 'desfacuta' | 'sectiune' | 'interior' | 'raze'
 export interface SceneProps {
   params: HouseParams
   /** ultimul strat construit */
@@ -58,8 +59,8 @@ const wipe = (gl: THREE.WebGLRenderer) => gl.clearStencil(), keep = () => {}
 /** Stratul de cameră al secțiunii: umbra de sub casă are camera ei și nu trebuie să vadă foile. */
 const CUTS = 1
 
-const LayerGroup = memo(function LayerGroup({ layer, parts, params, on, xray, lit, planes, both }: { layer: HouseLayer; parts: Part[]; params: HouseParams; on: boolean; xray: boolean; lit: boolean; planes: THREE.Plane[] | null; /** dispare doar ce taie ambele plane */ both: boolean }) {
-  const ref = useRef<THREE.Group>(null), capsRef = useRef<THREE.Group>(null), t = useRef(on ? 1 : 0), invalidate = useThree(s => s.invalidate)
+const LayerGroup = memo(function LayerGroup({ layer, parts, params, on, xray, lit, planes, both, pieces, apart }: { layer: HouseLayer; parts: Part[]; pieces: Piece[]; /** casa e desfăcută pe bucăți */ apart: boolean; params: HouseParams; on: boolean; xray: boolean; lit: boolean; planes: THREE.Plane[] | null; /** dispare doar ce taie ambele plane */ both: boolean }) {
+  const ref = useRef<THREE.Group>(null), capsRef = useRef<THREE.Group>(null), t = useRef(on ? 1 : 0), open = useRef(apart ? 1 : 0), invalidate = useThree(s => s.invalidate)
   const system = SYSTEMS.includes(layer)
   const mats = useMemo(() => parts.map(p => {
     const m = xray ? (system ? glow(p.mat, lit) : ghost()) : solid(p.mat, params)
@@ -70,16 +71,22 @@ const LayerGroup = memo(function LayerGroup({ layer, parts, params, on, xray, li
     return { m, count: counters, caps }
   }), [parts, params.facade, params.interior, params.roof, params.cover, xray, lit, planes, both, system])
   useEffect(() => () => mats.forEach(x => [x.m, ...x.count, ...x.caps].forEach(m => m.dispose())), [mats])
+  // întreaga casă are un singur corp de fiecare material; ca să se desfacă, fiecare bucată desenează doar partea ei din el
+  const whole = xray || !!planes
+  const slices = useMemo(() => parts.map(p => p.slices.map(({ piece, start, count }) => { const g = new THREE.BufferGeometry(); g.attributes = p.geometry.attributes; g.setDrawRange(start, count); return { g, piece } })), [parts])
+  useEffect(() => () => slices.flat().forEach(q => q.g.dispose()), [slices])
   const edges = useMemo(() => (xray && ['pereti', 'acoperis', 'ferestre', 'fundatie', 'plansee'].includes(layer) ? parts.filter(p => !['rooftile', 'membrane', 'wood', 'gravel', 'xps', 'steel', 'lining'].includes(p.mat)).map(p => new THREE.EdgesGeometry(p.geometry, 30)) : []), [xray, parts, layer])
   useEffect(() => () => edges.forEach(e => e.dispose()), [edges])
-  useEffect(() => { invalidate() }, [on, xray, mats, invalidate])
+  useEffect(() => { invalidate() }, [on, apart, xray, mats, invalidate])
   const grow = layer === 'pereti' || layer === 'structura' || layer === 'fundatie'
   const drop = { acoperis: 2.2, plansee: 1.4, ferestre: 0.5, mobilier: 0.8 }[layer as string] ?? 0
   useFrame((_, dt) => {
     const g = ref.current; if (!g) return
-    const goal = on ? 1 : 0, d = goal - t.current
-    if (Math.abs(d) > 0.002) { t.current += d * Math.min(1, dt * (on ? 5 : 11)); invalidate() } else t.current = goal
-    const v = t.current
+    // după o pauză primul cadru vine cu o întârziere mare și ar sări peste mișcare
+    const step = Math.min(dt, 0.05), still = calm()
+    const ease = (r: RefObject<number>, goal: number, speed: number) => { const d = goal - r.current; if (Math.abs(d) > 0.002 && !still) { r.current += d * step * speed; invalidate() } else r.current = goal; return r.current }
+    const v = ease(t, on ? 1 : 0, on ? 5 : 11), w = ease(open, apart ? 1 : 0, 4)
+    if (!whole) g.children.forEach((c, i) => c.children.forEach((o, j) => { o.position.y = pieces[slices[i][j].piece].lift * w }))
     g.visible = v > 0.01
     if (grow) { const y0 = layer === 'fundatie' ? GROUND - 1.25 : -0.12; g.scale.y = Math.max(0.001, v); g.position.y = y0 * (1 - v) } else g.position.y = drop * (1 - v)
     // fețele tăiate stau în planul de tăiere, nu urcă odată cu stratul
@@ -103,7 +110,7 @@ const LayerGroup = memo(function LayerGroup({ layer, parts, params, on, xray, li
     <group ref={ref} visible={on}>
       {parts.map((p, i) => (
         <group key={p.key}>
-          <mesh name={p.key} geometry={p.geometry} material={mats[i].m} castShadow={shadow && p.mat !== 'pane'} receiveShadow={shadow} renderOrder={xray && !system ? 1 : 0} />
+          {(whole ? [p.geometry] : slices[i].map(q => q.g)).map((g, j) => <mesh key={`${whole}${j}`} name={p.key} geometry={g} material={mats[i].m} castShadow={shadow && p.mat !== 'pane'} receiveShadow={shadow} renderOrder={xray && !system ? 1 : 0} />)}
           {mats[i].count.map((m, j) => <mesh key={j} geometry={p.geometry} material={m} layers={CUTS} renderOrder={slot(p, i)} />)}
         </group>
       ))}
@@ -134,23 +141,29 @@ function Rig({ built, view, level, vault, west, inset, zoom, fit, nav }: { nav: 
     }
   })
   useEffect(() => { home(!first.current && !calm()); first.current = false }, [x, y, z, ty, view, level, width, height, sx, sy])
-  return <CameraControls ref={ref} makeDefault minDistance={8} maxDistance={90} maxPolarAngle={Math.PI * 0.56} smoothTime={0.45} draggingSmoothTime={0.12} mouseButtons={{ left: 1, middle: 2, right: 2, wheel: 8 }} />
+  return <CameraControls ref={ref} makeDefault minDistance={8} maxDistance={Math.max(90, Math.hypot(x, y - ty, z) * 1.2)} maxPolarAngle={Math.PI * 0.56} smoothTime={0.45} draggingSmoothTime={0.12} mouseButtons={{ left: 1, middle: 2, right: 2, wheel: 8 }} />
 }
 
 /** Etichetele stau în DOM, peste pânză; aici doar le mutăm odată cu camera. */
-function PinTracker({ pins, box, right }: { pins: Pin[]; right: number; box: RefObject<HTMLDivElement | null> }) {
+function PinTracker({ pins, box, right, side }: { pins: Pin[]; right: number; /** punctele stau pe colțul din dreapta al casei, oricum ar fi rotită, cu etichetele alături */ side: boolean; box: RefObject<HTMLDivElement | null> }) {
   const v = useMemo(() => new THREE.Vector3(), []), invalidate = useThree(s => s.invalidate)
   useEffect(() => { invalidate() }, [pins, invalidate])
   useFrame(({ camera, size }) => {
     const els = box.current?.children; if (!els) return
     const put: { x: number; y: number; w: number }[] = []
-    pins.map((p, i) => { v.set(...p.at).project(camera); return { el: els[i] as HTMLElement | undefined, x: ((v.x + 1) / 2) * size.width, y: ((1 - v.y) / 2) * size.height } }).sort((a, b) => b.y - a.y).forEach(({ el, x, y }) => {
+    const place = ([x, y, z]: Pin['at']) => {
+      if (!side) return v.set(x, y, z).project(camera)
+      const all = [[x, z], [x, -z], [-x, z], [-x, -z]].map(([a, b]) => new THREE.Vector3(a, y, b).project(camera))
+      return v.copy(all.reduce((m, q) => (q.x > m.x ? q : m)))
+    }
+    const seen = pins.map((p, i) => { place(p.at); return { el: els[i] as HTMLElement | undefined, x: ((v.x + 1) / 2) * size.width, y: ((1 - v.y) / 2) * size.height } }).sort((a, b) => b.y - a.y), near = spread(seen.map(q => q.y), 38)
+    seen.forEach(({ el, x, y }, i) => {
       if (!el) return
-      const left = x > size.width - right - 265, w = (el.lastElementChild as HTMLElement).offsetWidth, x0 = left ? x - w : x
+      const w = (el.lastElementChild as HTMLElement).offsetWidth, left = x > size.width - right - (side ? w + 40 : 265), x0 = left ? x - w : x
       // două etichete nu se acoperă: cea mai de sus se ridică
-      let lift = 0; while (put.some(o => x0 < o.x + o.w && x0 + w > o.x && Math.abs(y - lift - o.y) < 44)) lift += 4
+      let lift = side ? y - near[i] : 0; while (!side && put.some(o => x0 < o.x + o.w && x0 + w > o.x && Math.abs(y - lift - o.y) < 44)) lift += 4
       put.push({ x: x0, y: y - lift, w })
-      el.classList.toggle('pin--left', left); el.style.setProperty('--lift', `${lift}px`)
+      el.classList.toggle('pin--left', left); el.style.setProperty('--lift', `${lift}px`); if (side) el.style.setProperty('--tilt', `${Math.atan2(left ? lift : -lift, 22)}rad`)
       el.style.transform = `translate(${x}px, ${y}px)`; el.style.visibility = 'visible'
     })
   })
@@ -162,7 +175,7 @@ function World(props: Omit<SceneProps, 'nav'> & { nav: Ref<Nav>; built: Built; s
   const { gl, scene, invalidate } = useThree()
   const vault = !!props.vault && view === 'interior' && !!built.vault
   const order = useMemo(() => phasesFor(params).map(p => p.layer), [params])
-  const at = Math.max(0, order.indexOf(upTo)), xray = view === 'raze'
+  const at = Math.max(0, order.indexOf(upTo)), xray = view === 'raze', apart = view === 'desfacuta'
   const vertical = useMemo(() => new THREE.Plane(new THREE.Vector3(0, 0, -1), 0), []), horizontal = useMemo(() => new THREE.Plane(new THREE.Vector3(0, -1, 0), 0), []), back = useMemo(() => new THREE.Plane(new THREE.Vector3(0, 0, -1), 0), [])
   vertical.constant = (cutAt - 0.5) * 2 * (built.outer.z + 0.4); horizontal.constant = level * STOREY + 1.55; back.constant = built.vault?.z ?? 0
   const planes = useMemo(() => (view === 'sectiune' ? [vertical] : view === 'interior' ? (vault ? [horizontal, back] : [horizontal]) : null), [view, vault, vertical, horizontal, back])
@@ -171,7 +184,8 @@ function World(props: Omit<SceneProps, 'nav'> & { nav: Ref<Nav>; built: Built; s
   useEffect(() => { invalidate() }, [cutAt, level, view, vault, invalidate])
   const groups = useMemo(() => { const m = new Map<HouseLayer, Part[]>(); for (const p of built.parts) m.set(p.layer, [...(m.get(p.layer) ?? []), p]); return [...m] }, [built])
   // în raze X, instalațiile se văd toate; cea explicată luminează
-  const visible = (l: HouseLayer) => (l as string) === 'capac' ? at === 0 : (l as string) === 'trasare' ? at < 2 : SYSTEMS.includes(l) ? order.indexOf(l) <= at && order.includes(l) && (xray || (view !== 'exterior' && !vault) || ['incalzire', 'sanitare'].includes(l)) : order.indexOf(l) <= at
+  // desfăcută, casa arată doar ce o ține în picioare și o închide, fără mobilă și instalații
+  const visible = (l: HouseLayer) => apart && (l === 'mobilier' || SYSTEMS.includes(l)) ? false : (l as string) === 'capac' ? at === 0 : (l as string) === 'trasare' ? at < 2 : SYSTEMS.includes(l) ? order.indexOf(l) <= at && order.includes(l) && (xray || (view !== 'exterior' && !vault) || ['incalzire', 'sanitare'].includes(l)) : order.indexOf(l) <= at
   const sun = built.outer.x + 8
   return <>
     <Rig nav={props.nav} built={built} view={view} level={level} vault={vault} west={(glassGable(params) || hasBalcony(params) || (params.stone && params.annex !== 'garaj')) && !props.fitPins} inset={inset} zoom={zoom} fit={props.fitPins ? shown : undefined} />
@@ -185,9 +199,9 @@ function World(props: Omit<SceneProps, 'nav'> & { nav: Ref<Nav>; built: Built; s
       <Lightformer form="rect" intensity={1.6} color="#ffe2bd" position={[-10, 3, 6]} rotation-y={Math.PI / 2} scale={[12, 6, 1]} />
       <Lightformer form="rect" intensity={1} color="#cfe3f2" position={[10, 3, -4]} rotation-y={-Math.PI / 2} scale={[12, 6, 1]} />
     </Environment>
-    {groups.map(([l, parts]) => <LayerGroup key={l} layer={l} parts={parts} params={params} on={visible(l)} xray={xray} lit={!focus || !SYSTEMS.includes(focus) || focus === l} planes={planes} both={vault} />)}
+    {groups.map(([l, parts]) => <LayerGroup key={l} layer={l} parts={parts} params={params} on={visible(l)} xray={xray} lit={!focus || !SYSTEMS.includes(focus) || focus === l} planes={planes} both={vault} pieces={built.pieces} apart={apart} />)}
     {!xray && <ContactShadows position={[0, GROUND - 2.12, 0]} scale={60} far={6} blur={2.6} opacity={0.42} resolution={512} frames={1} color="#2c3335" />}
-    <PinTracker pins={shown} box={box} right={inset.right ?? 0} />
+    <PinTracker pins={shown} box={box} right={inset.right ?? 0} side={apart} />
     {!xray && <EffectComposer multisampling={0} stencilBuffer><N8AO aoRadius={0.9} distanceFalloff={1.2} intensity={2.6} halfRes quality="medium" color="#1b2022" /><SMAA /></EffectComposer>}
   </>
 }
@@ -198,13 +212,14 @@ export default function HouseScene(props: SceneProps) {
   useEffect(() => () => built.parts.forEach(p => p.geometry.dispose()), [built])
   // ce e tăiat de secțiune nu mai are etichetă
   const zCut = (cutAt - 0.5) * 2 * (built.outer.z + 0.4) + 0.4, yCut = level * STOREY + 1.95
-  const shown = useMemo(() => (pins && focus ? built.pins.filter(p => p.layer === focus && (view !== 'sectiune' || p.at[2] <= zCut) && (view !== 'interior' || p.at[1] <= yCut || (props.vault && built.vault && p.at[2] <= built.vault.z))) : []), [built, pins, focus, view, props.vault, view === 'sectiune' && zCut, yCut])
-  useEffect(() => setOpen(null), [focus])
+  const order = phasesFor(params).map(p => p.layer), made = order.indexOf(props.upTo)
+  const shown = useMemo(() => (pins && view === 'desfacuta' ? built.pieces.filter(q => order.indexOf(q.layer) <= made).map(q => ({ ...q, at: [q.at[0], q.at[1] + q.lift, q.at[2]] as Pin['at'] })) : pins && focus ? built.pins.filter(p => p.layer === focus && (view !== 'sectiune' || p.at[2] <= zCut) && (view !== 'interior' || p.at[1] <= yCut || (props.vault && built.vault && p.at[2] <= built.vault.z))) : []), [built, pins, focus, view, props.vault, view === 'sectiune' && zCut, yCut, view === 'desfacuta' && made])
+  useEffect(() => setOpen(null), [focus, view])
   return <>
     <Canvas className="scene" shadows="soft" frameloop="demand" dpr={[1, 2]} camera={{ fov: FOV, near: 0.5, far: 200, position: [20, 14, 26] }} gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05, preserveDrawingBuffer: false }} style={{ pointerEvents: props.interactive === false ? 'none' : 'auto' }}>
       <World {...props} nav={nav} built={built} shown={shown} box={box} />
     </Canvas>
-    <div className="pins" ref={box}>{shown.map(p => <div key={p.layer + p.title} className="pin" data-open={open === p.title}>
+    <div className={view === 'desfacuta' ? 'pins pins--side' : 'pins'} ref={box}>{shown.map(p => <div key={p.layer + p.title} className="pin" data-open={open === p.title}>
       <button className="pin__dot" aria-expanded={open === p.title} aria-label={p.title} onClick={() => setOpen(open === p.title ? null : p.title)} />
       <span className="pin__line" /><div className="pin__card"><b>{p.title}</b><p>{p.text}</p></div>
     </div>)}</div>
