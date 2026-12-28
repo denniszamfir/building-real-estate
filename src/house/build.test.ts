@@ -105,6 +105,19 @@ describe('casa 3D', () => {
   for (const [name, p] of Object.entries(CASES)) it(`nu are materiale suprapuse în același plan: ${name}`, () => expect(fights(normalize({ ...DEFAULT_PARAMS, ...p }))).toEqual([]), 30000)
 })
 
+/** Muchiile cu un singur vecin. În secțiune, fața tăiată se umple doar dacă fiecare corp e închis; altfel apar puncte rătăcite. */
+function leaks(h: HouseParams): string[] {
+  return buildHouse(h).parts.flatMap(q => {
+    const a = q.geometry.attributes.position.array, edges = new Map<string, number>(), id = (i: number) => [0, 1, 2].map(j => Math.round(a[i + j] * 5000)).join()
+    for (let i = 0; i < a.length; i += 9) for (const [m, n] of [[0, 3], [3, 6], [6, 0]].map(e => e.map(o => id(i + o)))) if (m !== n) { const k = m < n ? `${m}|${n}` : `${n}|${m}`; edges.set(k, (edges.get(k) ?? 0) + (m < n ? 1 : -1)) }
+    const open = [...edges.values()].filter(n => n).length
+    return open ? [`${q.key}: ${open} muchii`] : []
+  })
+}
+describe('corpurile casei', () => {
+  for (const [name, p] of Object.entries(CASES)) it(`sunt închise, ca secțiunea să se umple: ${name}`, () => expect(leaks(normalize({ ...DEFAULT_PARAMS, ...p }))).toEqual([]))
+})
+
 /** Piesele pergolei (stâlpi, grinzi, lamele, podea) prin care trece acoperișul. */
 function pergolaHits(h: HouseParams): number {
   const { parts } = buildHouse(h), boxes: THREE.Box3[] = [], tri = new THREE.Triangle()
