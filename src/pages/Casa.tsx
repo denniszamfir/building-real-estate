@@ -91,6 +91,8 @@ export default function Casa({ onDark }: { onDark: (d: boolean) => void }) {
               {(p.roof === 'doua-ape' || p.roof === 'patru-ape') && <Pills small label="Învelitoarea" value={p.cover} options={opts<CoverType>(LABELS.cover)} onChange={cover => set({ cover })} />}
               {metalRoof(p) && p.roof === 'doua-ape' && <Switch label="Tabla coboară pe pereții lungi" on={p.coverDown} onChange={coverDown => set({ coverDown })} />}
               {p.roof === 'doua-ape' && <Switch label="Fronton din sticlă" on={p.gableGlass} onChange={gableGlass => { set({ gableGlass }); if (gableGlass) setMode('exterior') }} />}
+              <Switch label="Terasă cât lungimea casei" on={p.terrace} onChange={terrace => { set({ terrace }); if (terrace) setMode('exterior') }} />
+              {p.floors === 2 && <Switch label="Balcon acoperit la etaj" on={p.balcony} onChange={balcony => { set({ balcony }); if (balcony) setMode('exterior') }} />}
               <Pills small label="Anexă" value={p.annex} options={opts<Annex>(LABELS.annex)} onChange={annex => set({ annex })} />
             </>}
             {tab === 'Pereți' && <>
@@ -135,7 +137,8 @@ export default function Casa({ onDark }: { onDark: (d: boolean) => void }) {
           <h2>Cost estimat</h2>
           <Big value={e.total / 1e6} dec={2} unit="mil. lei" size="s" /><span className="small mute">orientativ, 2026</span>
           <div className="casa__bar" aria-hidden="true">{e.costs.map(c => <i key={c.layer} title={c.label} className={order.indexOf(c.layer) <= at ? (c.layer === phase.layer && explain ? 'is-now' : 'is-on') : ''} style={{ flexGrow: c.lei }} />)}</div>
-          <p className="small">{explain ? <>{phase.name}: <b className="num">{num((e.costs.find(c => c.layer === phase.layer)?.lei ?? 0) / 1000)} mii</b>. Până aici, {num((spent / e.total) * 100)}%.</> : <>Cu mobilă, fără teren. Doar construcția, la cheie, e cam {num(Math.round(e.perM2 / 50) * 50)} lei/m².</>}</p>
+          <p className="small">{explain ? <>{phase.name}: <b className="num">{num((e.costs.find(c => c.layer === phase.layer)?.lei ?? 0) / 1000)} mii</b>. Până aici, {num((spent / e.total) * 100)}%.</> : <>Cu mobilă, fără teren. {e.outdoor.length ? 'Fără mobilă, cam' : 'Doar construcția, la cheie, e cam'} {num(Math.round(e.perM2 / 50) * 50)} lei/m².</>}</p>
+          {!explain && e.outdoor.length > 0 && <p className="small casa__outdoor">{e.outdoor.map(o => <span key={o.id}>{o.label}: <b className="num">{num(o.lei / 1000)} mii</b> </span>)}</p>}
         </div>
       </aside>
 

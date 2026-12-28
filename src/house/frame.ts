@@ -12,7 +12,7 @@ type Size = { width: number; height: number }
 type Inset = NonNullable<SceneProps['inset']>
 
 /** De unde privește camera și cu cât se mută imaginea, ca să rămână în zona liberă casa și, dacă primește, punctele din `fit`. */
-export function frame({ built, view, level, vault = false, west = false, size, inset, zoom, fit = [] }: { built: Pick<Built, 'topY' | 'outer' | 'vault'>; view: View; level: number; vault?: boolean; /** din exterior, privește dinspre frontonul de vest */ west?: boolean; size: Size; inset: Inset; zoom: number; fit?: Pin[] }) {
+export function frame({ built, view, level, vault = false, west = false, size, inset, zoom, fit = [] }: { built: Pick<Built, 'topY' | 'outer' | 'vault'>; view: View; level: number; vault?: boolean; /** din exterior, privește dinspre peretele de vest */ west?: boolean; size: Size; inset: Inset; zoom: number; fit?: Pin[] }) {
   const { left: l = 0, right: r = 0, top: t = 0, bottom: b = 0 } = inset, { width: w, height: h } = size
   const free = Math.max(0.35, (w - l - r) / Math.max(1, h - b - t)), tall = Math.max(1, h / Math.max(200, h - b - t))
   const span = Math.max(built.outer.x * 2 + 7, (built.outer.z * 2 + 7) * 1.05), base = Math.max((span * 2.15) / free, (built.topY + 9) * 2.35) * tall * 0.92 / zoom

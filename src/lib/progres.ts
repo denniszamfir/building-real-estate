@@ -23,12 +23,12 @@ const every = (v: unknown, ok: (x: unknown) => boolean): v is Obj => isObj(v) &&
 
 function house(raw: unknown): HouseParams | null {
   if (!isObj(raw)) return null
-  // fișierele mai vechi nu știu de învelitoare, de frontonul din sticlă și de piatră
-  const p: Obj = { cover: DEFAULT_PARAMS.cover, coverDown: DEFAULT_PARAMS.coverDown, gableGlass: DEFAULT_PARAMS.gableGlass, stone: DEFAULT_PARAMS.stone, ...raw }
+  // fișierele mai vechi nu știu de învelitoare, de frontonul din sticlă, de piatră, de terasă și de balcon
+  const p: Obj = { cover: DEFAULT_PARAMS.cover, coverDown: DEFAULT_PARAMS.coverDown, gableGlass: DEFAULT_PARAMS.gableGlass, stone: DEFAULT_PARAMS.stone, terrace: DEFAULT_PARAMS.terrace, balcony: DEFAULT_PARAMS.balcony, ...raw }
   const named = Object.entries(LABELS).every(([k, l]) => typeof p[k] === 'string' && Object.hasOwn(l, p[k]))
-  if (!named || !isInt(p.seed) || (p.floors !== 1 && p.floors !== 2) || ![p.width, p.depth, p.pitch].every(v => isNum(v)) || !isNum(p.insulationCm, 5, 30) || !isNum(p.glazing, 0.2, 1) || typeof p.floorHeating !== 'boolean' || typeof p.ventilation !== 'boolean' || typeof p.coverDown !== 'boolean' || typeof p.gableGlass !== 'boolean' || typeof p.stone !== 'boolean') return null
-  const { seed, width, depth, floors, roof, pitch, cover, coverDown, gableGlass, stone, wall, insulation, insulationCm, glazing, facade, heating, floorHeating, ventilation, annex, interior } = p as unknown as HouseParams
-  return normalize({ seed, width, depth, floors, roof, pitch, cover, coverDown, gableGlass, stone, wall, insulation, insulationCm, glazing, facade, heating, floorHeating, ventilation, annex, interior })
+  if (!named || !isInt(p.seed) || (p.floors !== 1 && p.floors !== 2) || ![p.width, p.depth, p.pitch].every(v => isNum(v)) || !isNum(p.insulationCm, 5, 30) || !isNum(p.glazing, 0.2, 1) || typeof p.floorHeating !== 'boolean' || typeof p.ventilation !== 'boolean' || typeof p.coverDown !== 'boolean' || typeof p.gableGlass !== 'boolean' || typeof p.stone !== 'boolean' || typeof p.terrace !== 'boolean' || typeof p.balcony !== 'boolean') return null
+  const { seed, width, depth, floors, roof, pitch, cover, coverDown, gableGlass, stone, terrace, balcony, wall, insulation, insulationCm, glazing, facade, heating, floorHeating, ventilation, annex, interior } = p as unknown as HouseParams
+  return normalize({ seed, width, depth, floors, roof, pitch, cover, coverDown, gableGlass, stone, terrace, balcony, wall, insulation, insulationCm, glazing, facade, heating, floorHeating, ventilation, annex, interior })
 }
 
 /** Citește un fișier de progres. Ori e bun cu totul, ori nu se încarcă nimic din el. */

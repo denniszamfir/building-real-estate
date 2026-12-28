@@ -23,6 +23,10 @@ export interface HouseParams {
   gableGlass: boolean
   /** coș din piatră și un volum îmbrăcat în piatră (vezi stone.ts) */
   stone: boolean
+  /** terasă spre sud, cât toată lungimea casei */
+  terrace: boolean
+  /** balcon acoperit pe peretele de vest, la etaj (vezi hasBalcony) */
+  balcony: boolean
   wall: WallType
   insulation: InsulationType
   insulationCm: number
@@ -36,7 +40,7 @@ export interface HouseParams {
 }
 
 export const DEFAULT_PARAMS: HouseParams = {
-  seed: 7, width: 12.4, depth: 9, floors: 2, roof: 'doua-ape', pitch: 36, cover: 'tigla', coverDown: false, gableGlass: false, stone: false, wall: 'caramida', insulation: 'vata',
+  seed: 7, width: 12.4, depth: 9, floors: 2, roof: 'doua-ape', pitch: 36, cover: 'tigla', coverDown: false, gableGlass: false, stone: false, terrace: false, balcony: false, wall: 'caramida', insulation: 'vata',
   insulationCm: 15, glazing: 0.65, facade: 'alb', heating: 'pompa', floorHeating: true, ventilation: true, annex: 'pergola', interior: 'japandi',
 }
 
@@ -50,6 +54,9 @@ export const metalWalls = (p: HouseParams) => metalRoof(p) && p.coverDown && p.r
 
 /** Doar acoperișul în două ape are fronton. */
 export const glassGable = (p: HouseParams) => p.gableGlass && p.roof === 'doua-ape'
+
+/** Balconul are nevoie de etaj. */
+export const hasBalcony = (p: HouseParams) => p.balcony && p.floors === 2
 
 export const LIMITS = {
   width: (floors: 1 | 2): [number, number] => (floors === 1 ? [11, 18] : [9, 16]),
@@ -96,7 +103,7 @@ export function randomHouse(seed: number): HouseParams {
   return normalize({
     seed, floors, roof,
     width: a + r() * (b - a), depth: LIMITS.depth[0] + r() * (LIMITS.depth[1] - LIMITS.depth[0]),
-    pitch: roof === 'o-apa' ? 8 + r() * 6 : 26 + r() * 18, cover: 'tigla', coverDown: false, gableGlass: false, stone: false,
+    pitch: roof === 'o-apa' ? 8 + r() * 6 : 26 + r() * 18, cover: 'tigla', coverDown: false, gableGlass: false, stone: false, terrace: false, balcony: false,
     wall: pick(['caramida', 'bca', 'lemn'] as const), insulation: pick(['eps', 'vata', 'fibra'] as const),
     insulationCm: pick([10, 15, 20] as const), glazing: r1(0.35 + r() * 0.6), facade: pick(['alb', 'alb', 'lemn', 'caramida', 'grafit'] as const),
     heating: pick(['pompa', 'pompa', 'gaz', 'peleti'] as const), floorHeating: r() > 0.3, ventilation: r() > 0.4,

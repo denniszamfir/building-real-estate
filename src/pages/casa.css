@@ -25,6 +25,7 @@
 .casa__heat p { margin-top: 12px; }
 .casa__cost { padding: 16px 20px; border-radius: 24px; } .casa__cost .big { margin: 8px 12px 0 0; }
 .casa__bar { display: flex; gap: 2px; margin: 12px 0 9px; height: 18px; } .casa__bar i { flex: 1 1 0; border-radius: 4px; background: var(--line); transition: background .3s; } .casa__bar .is-on { background: var(--ink); } .casa__bar .is-now { background: var(--ember); }
+.casa__outdoor { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: 4px; }
 .casa__views { position: absolute; left: 348px; right: 316px; bottom: calc(var(--dock) + 10px); display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; } .casa__views > * { pointer-events: auto; }
 .casa__views .pill { padding: 0 15px; } .casa__extra { width: 330px; padding: 8px 20px 4px; border-radius: 24px; }
 .casa__time { position: absolute; left: 28px; right: 28px; bottom: 24px; height: calc(var(--dock) - 40px); border-radius: 32px; display: grid; grid-template-columns: 330px 1fr; gap: 34px; padding: 22px 28px 14px; }

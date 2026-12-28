@@ -5,7 +5,7 @@ import { estimate, uValue } from './estimate.ts'
 
 const many: HouseParams[] = Array.from({ length: 400 }, (_, i) => randomHouse(i + 1))
 for (const floors of [1, 2] as const) for (const w of LIMITS.width(floors)) for (const depth of LIMITS.depth) many.push(normalize({ ...many[0], floors, width: w, depth }))
-many.push(...many.slice(0, 120).map(p => normalize({ ...p, roof: 'doua-ape', gableGlass: true })))
+many.push(...many.slice(0, 120).map(p => normalize({ ...p, roof: 'doua-ape', gableGlass: true })), ...many.slice(0, 120).map(p => normalize({ ...p, terrace: true, balcony: true })))
 
 describe('planul generat', () => {
   it('camerele acoperă exact fiecare nivel, fără suprapuneri', () => {
@@ -89,5 +89,17 @@ describe('estimarea', () => {
       expect(b.total - a.total).toBeGreaterThan(30000); expect(b.total - a.total).toBeLessThan(150000)
     }
   })
-  it('casa-model din lecții rămâne cu țiglă', () => { expect(MODEL_HOUSE.cover).toBe('tigla'); expect(MODEL_HOUSE.coverDown).toBe(false); expect(MODEL_HOUSE.gableGlass).toBe(false); expect(MODEL_HOUSE.stone).toBe(false) })
+  it('terasa și balconul intră în cost, iar cifra arătată e chiar diferența din total', () => {
+    for (const annex of ['fara', 'garaj', 'pergola'] as const) for (const roof of ['doua-ape', 'patru-ape', 'o-apa', 'terasa'] as const) for (const floors of [1, 2] as const) {
+      const p = normalize({ ...DEFAULT_PARAMS, annex, roof, floors }), a = estimate(p), t = estimate({ ...p, terrace: true }), b = estimate({ ...p, balcony: true })
+      expect(a.outdoor).toEqual([]); expect(t.outdoor.map(o => o.id)).toEqual(['terasa']); expect(t.total - a.total).toBeCloseTo(t.outdoor[0].lei, 0)
+      expect(t.outdoor[0].lei).toBeGreaterThan(annex === 'pergola' ? 10000 : 30000); expect(t.outdoor[0].lei).toBeLessThan(80000)
+      if (floors === 1) { expect(b).toEqual(a); continue }
+      // ușa balconului e socotită la ferestre
+      const door = b.costs.find(c => c.layer === 'ferestre')!.lei - a.costs.find(c => c.layer === 'ferestre')!.lei, wall = b.costs.find(c => c.layer === 'izolatie')!.lei - a.costs.find(c => c.layer === 'izolatie')!.lei
+      expect(door).toBeGreaterThan(0); expect(b.total - a.total - door - wall).toBeCloseTo(b.outdoor[0].lei, 0)
+      expect(b.outdoor[0].lei).toBeGreaterThan(30000); expect(b.outdoor[0].lei).toBeLessThan(80000)
+    }
+  })
+  it('casa-model din lecții rămâne cu țiglă', () => { expect(MODEL_HOUSE.cover).toBe('tigla'); expect(MODEL_HOUSE.coverDown).toBe(false); expect(MODEL_HOUSE.gableGlass).toBe(false); expect(MODEL_HOUSE.stone).toBe(false); expect(MODEL_HOUSE.terrace).toBe(false); expect(MODEL_HOUSE.balcony).toBe(false) })
 })

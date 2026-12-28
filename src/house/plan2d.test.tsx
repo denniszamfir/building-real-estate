@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { PLAN_LAYERS, type PlanLayer } from '../content/types.ts'
-import { DEFAULT_PARAMS, MODEL_HOUSE } from '../engine/params.ts'
+import { DEFAULT_PARAMS, MODEL_HOUSE, normalize, type HouseParams } from '../engine/params.ts'
 import { Plan2D } from './Plan2D.tsx'
 import { onPaper, PlanSheet, SHEET } from './PlanSheet.tsx'
 
@@ -26,5 +26,18 @@ describe('planul pe straturi', () => {
     const h = onPaper(MODEL_HOUSE), cote = 3
     expect(h.width + cote).toBeLessThan(SHEET.width - 3); expect(h.height + cote).toBeLessThan(SHEET.height - 2)
     expect(h.height + cote).toBeGreaterThan(21 - 2)
+  })
+})
+
+describe('terasa și balconul pe planul cotat', () => {
+  const at = (level: number, h: Partial<HouseParams>) => renderToStaticMarkup(<Plan2D params={normalize({ ...DEFAULT_PARAMS, ...h })} level={level} />)
+  it('terasa apare la parter, cu nume și cote', () => {
+    for (const floors of [1, 2] as const) { const s = at(0, { terrace: true, floors }); expect(s).toContain('>Terasă<'); expect(s).toContain('>3,30<') }
+    expect(at(1, { terrace: true })).not.toContain('>Terasă<'); expect(at(0, {})).not.toContain('>Terasă<')
+  })
+  it('balconul apare la etaj, cu nume și cote; la parter doar conturul lui', () => {
+    const s = at(1, { balcony: true }); expect(s).toContain('>Balcon<'); expect(s).toContain('>1,50<')
+    expect(at(0, { balcony: true })).not.toContain('>Balcon<'); expect(at(0, { balcony: true })).toContain('pl-above')
+    expect(at(0, { balcony: true, floors: 1 })).toBe(at(0, { floors: 1 }))
   })
 })
