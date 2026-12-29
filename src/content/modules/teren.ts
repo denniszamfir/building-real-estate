@@ -10,7 +10,7 @@ const m: Module = {
       id: 'teren-alegere-si-geotehnic',
       title: 'Ce verifici înainte să cumperi un teren?',
       minutes: 12,
-      goal: 'La final știi să verifici un teren pe acte și în pământ și să calculezi cât poți construi pe el.',
+      goal: 'La final știi ce acte să ceri înainte să cumperi un teren, cum afli ce e sub iarbă și cât din lot poate ocupa casa.',
       steps: [
         {
           type: 'scenario',

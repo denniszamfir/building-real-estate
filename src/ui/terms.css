@@ -3,4 +3,6 @@
 .term__card.term__card.term__card { position: fixed; inset: auto; margin: 0; padding: 14px 18px; border: 0; border-radius: 18px; background: var(--card); color: var(--ink-2); box-shadow: var(--shadow), 0 0 0 1px var(--line); font-size: 15px; font-weight: 400; line-height: 1.5; letter-spacing: 0; text-align: left; text-wrap: pretty; white-space: normal; }
 .term__card.term__card.term__card:not(:popover-open) { display: none; }
 .term__card strong { display: block; margin-bottom: 3px; font-size: 16px; font-weight: 500; color: var(--ink); }
-.words { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 20px; font-size: 15.5px; }
+.term__card:popover-open { animation: term-in .28s var(--ease); } @keyframes term-in { from { opacity: 0; transform: translateY(-8px) scale(.96); } }
+.words { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; font-size: 15px; }
+.words .term { display: inline-block; padding: 6px 14px; border-radius: 99px; background: var(--glass-2); text-decoration: none; transition: background .25s, transform .3s var(--ease); } .words .term:hover { background: var(--card); transform: translateY(-2px); }
