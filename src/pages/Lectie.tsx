@@ -1,5 +1,6 @@
-import { ArrowLeft, BookmarkSimple, Target, X } from '@phosphor-icons/react'
+import { ArrowLeft, BookmarkSimple, X } from '@phosphor-icons/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { isExercise, lessonById, LESSONS } from '../content/index.ts'
 import type { Step } from '../content/types.ts'
 import { LESSON_INSET } from '../house/frame.ts'
@@ -8,16 +9,21 @@ import { stage, viewFor } from '../house/view.ts'
 import { Lab } from '../labs/index.tsx'
 import { go, href } from '../lib/router.ts'
 import { useStore } from '../lib/store.ts'
+import { calm } from '../lib/motion.ts'
 import { marks, textsOf } from '../lib/termeni.ts'
 import { Exercise, Foot, type ExerciseStep } from '../ui/Exercise.tsx'
 import { Figure } from '../ui/Figure.tsx'
 import { Button, LinkButton, Rich } from '../ui/kit.tsx'
 import { TermsCtx } from '../ui/Terms.tsx'
+import { nameOf, Timeline } from '../ui/Timeline.tsx'
+import { GoalCard, GoalLine } from './Goal.tsx'
 import './lectie.css'
 
 export default function Lectie({ id }: { id: string }) {
   const lesson = lessonById(id), { params, at, done, bookmark, finish, answer } = useStore()
   const [i, setI] = useState(() => Math.min(at[id] ?? 0, lesson ? lesson.steps.length - 1 : 0)), [seen, setSeen] = useState(i), [score, setScore] = useState<Record<number, boolean>>({})
+  // lecția se deschide cu scopul ei; dacă ai rămas la un pas de mai târziu, intri direct acolo
+  const [intro, setIntro] = useState(i === 0)
   const main = useRef<HTMLElement>(null), n = lesson?.steps.length ?? 0, step = lesson?.steps[i], end = !!lesson && i >= n
   useEffect(() => { main.current?.scrollTo(0, 0); setSeen(s => Math.max(s, i)); if (lesson && i < n) bookmark(id, i) }, [i])
   const terms = useMemo(() => {
@@ -27,22 +33,32 @@ export default function Lectie({ id }: { id: string }) {
   }, [id, i])
   if (!lesson) return <main className="page"><div className="wrap empty"><h2>Lecția asta nu există</h2><p>Poate linkul e vechi. Toate lecțiile sunt în listă.</p><LinkButton href={href('lectii')}>Vezi lecțiile</LinkButton></div></main>
 
+  // cardul cu scopul se micșorează în rândul de deasupra întrebării și înapoi
+  const morph = (v: boolean) => {
+    if (calm() || document.hidden || !('startViewTransition' in document)) return setIntro(v)
+    // dacă browserul renunță la animație, ecranul se schimbă oricum
+    const t = document.startViewTransition(() => flushSync(() => setIntro(v))), skip = () => {}
+    t.ready.catch(skip); t.finished.catch(skip); t.updateCallbackDone.catch(skip)
+  }
+  const after = lesson.steps[i + 1], peek = after && nameOf(after), label = after ? 'Continuă' : 'Termină lecția'
   const next = () => { if (i + 1 >= n) finish(id); setI(i + 1) }
   const house = step?.type === 'house', dark = house && viewFor(step.layer) === 'raze'
   return <TermsCtx.Provider value={terms}><div className={`lesson ${dark ? 'raze' : ''}`}>
     <header className="lesson__top">
+      <button className="icon" aria-label="Pasul anterior" title="Pasul anterior" disabled={intro} onClick={() => (i ? setI(i - 1) : morph(true))}><ArrowLeft size={19} /></button>
+      <div className={`lesson__name ${intro ? 'is-off' : ''}`}><div><span className="small mute">{lesson.module.title}</span><b>{lesson.title}</b></div></div>
+      <Timeline steps={lesson.steps} at={i} seen={seen} onGo={k => { if (intro && !k) return morph(false); setIntro(false); setI(k) }} />
+      <span className="small num lesson__count">{end ? 'Gata' : <><b key={i}>{i + 1}</b> din {n}</>}</span>
       <button className="icon" aria-label="Închide lecția" title="Închide. Rămâi la pasul ăsta." onClick={() => go('lectii')}><X size={19} /></button>
-      <div className="lesson__name"><span className="small mute">{lesson.module.title}</span><b>{lesson.title}</b></div>
-      <ol className="lesson__ruler" aria-label={end ? 'Lecție terminată' : `Pasul ${i + 1} din ${n}`}>{lesson.steps.map((s, k) => <li key={k} className={`${k < i ? 'is-past' : k === i ? 'is-now' : ''} ${isExercise(s) || s.type === 'lab' ? 'is-ex' : ''}`}><button disabled={k > seen} aria-label={`Pasul ${k + 1}`} aria-current={k === i ? 'step' : undefined} onClick={() => setI(k)} /></li>)}</ol>
-      <span className="small num lesson__count">{end ? 'Gata' : `${i + 1} din ${n}`}</span>
-      <button className="icon" aria-label="Pasul anterior" title="Pasul anterior" disabled={!i} onClick={() => setI(i - 1)}><ArrowLeft size={19} /></button>
     </header>
-    <main ref={main} className={`lesson__body ${house || end ? 'lesson__body--scene' : ''} ${end ? 'lesson__body--end' : ''} ${i ? '' : 'lesson__body--first'}`}>
-      {!i && step && <div className="lesson__goal"><Target size={22} weight="fill" /><p><Rich text={lesson.goal} /></p>{isExercise(step) && <p className="small mute">Nu trebuie să știi încă. Ghicește, apoi vezi de ce.</p>}</div>}
-      {step && isExercise(step)
-        ? <Exercise key={i} first={!i} step={step as ExerciseStep} onNext={next} nextLabel={i + 1 >= n ? 'Termină lecția' : 'Continuă'} onResult={ok => { setScore(s => (i in s ? s : { ...s, [i]: ok })); answer(`${id}#${i}`, ok) }} />
-        : step ? <><Show key={i} step={step} /><Foot label={i + 1 >= n ? 'Termină lecția' : 'Continuă'} onClick={next}>{step.type === 'lab' ? <span><b>Misiune.</b> <Rich text={step.mission} /></span> : null}</Foot></>
-          : <End lesson={lesson} score={score} total={Object.keys(done).length} params={params} />}
+    <main ref={main} className={`lesson__body ${house || end ? 'lesson__body--scene' : ''} ${end ? 'lesson__body--end' : ''} ${i || intro ? '' : 'lesson__body--first'}`}>
+      {intro ? <GoalCard lesson={lesson} onStart={() => morph(false)} /> : <>
+        {!i && <GoalLine lesson={lesson} />}
+        {step && isExercise(step)
+          ? <Exercise key={i} first={!i} step={step as ExerciseStep} onNext={next} nextLabel={label} peek={peek} onResult={ok => { setScore(s => (i in s ? s : { ...s, [i]: ok })); answer(`${id}#${i}`, ok) }} />
+          : step ? <><Show key={i} step={step} /><Foot key={`foot-${i}`} label={label} peek={step.type === 'lab' ? undefined : peek} onClick={next}>{step.type === 'lab' ? <span><b>Misiune.</b> <Rich text={step.mission} /></span> : null}</Foot></>
+            : <End lesson={lesson} score={score} total={Object.keys(done).length} params={params} />}
+      </>}
     </main>
   </div></TermsCtx.Provider>
 }
