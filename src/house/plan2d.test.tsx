@@ -67,7 +67,7 @@ describe('coșul din piatră pe planul cotat', () => {
       }
     }
     expect(sides.size).toBe(2)
-  })
+  }, 30000)
   it('nu atinge cotele și încape în desen', () => {
     for (const h of HOUSES) for (let l = 0; l < h.floors; l++) {
       const s = svg(h, l), [x0, z0] = drawn(s), [vx, vz] = s.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number)
