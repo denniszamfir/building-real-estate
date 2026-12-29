@@ -1,12 +1,23 @@
 import { describe, expect, it } from 'vitest'
 import { ICONS, SYMS } from '../ui/desene/Mark.tsx'
-import { LESSONS, lessonById } from './index.ts'
+import { marks, textsOf } from '../lib/termeni.ts'
+import { CHAPTERS, LESSONS, lessonById, MODULES } from './index.ts'
 
 const free = LESSONS.filter(l => l.hook)
 /** Câte rânduri are pasul, deci câte iconițe îi trebuie. */
 const rows = (s: (typeof LESSONS)[number]['steps'][number]) => (s.type === 'match' ? s.pairs.length : s.type === 'order' ? s.items.length : 0)
 
+describe('cele 10 module', () => {
+  it('cuprind toate lecțiile, în aceeași ordine, fiecare cu o lecție gratuită la început', () => {
+    expect(MODULES).toHaveLength(10); expect(MODULES.flatMap(m => m.lessons.map(l => l.id))).toEqual(CHAPTERS.flatMap(c => c.lessons.map(l => l.id)))
+    for (const m of MODULES) expect(m.lessons.map(l => !!l.hook), m.id).toEqual(m.lessons.map((_, i) => !i))
+  })
+})
 describe('lecțiile gratuite', () => {
+  it('explică „coloana” de scurgere ca țeavă, nu ca un cablu', () => {
+    const l = lessonById('electric-gratuit')!, defs = l.steps.flatMap(s => { const m = marks(s.chapter ?? l.chapter, textsOf(s)); return [...[...m.inline.values()].flat(), ...m.chips] }).filter(h => h.term === 'Coloană').map(h => h.def)
+    expect(defs).toHaveLength(3); for (const d of defs) expect(d).toContain('Țeav')
+  })
   it('sunt primele în modulul lor', () => { expect(free.map(l => l.id)).toEqual(['teren-gratuit', 'proiect-gratuit', 'fundatie-gratuit', 'structura-gratuit', 'acoperis-gratuit', 'ferestre-gratuit', 'electric-gratuit', 'incalzire-gratuit', 'finisaje-gratuit', 'renovare-gratuit']); for (const l of free) expect(l.module.lessons[0].id).toBe(l.id) })
   it('nu schimbă pașii din care sunt făcute', () => {
     const s = lessonById('teren-buget-pe-etape')!.steps[0]

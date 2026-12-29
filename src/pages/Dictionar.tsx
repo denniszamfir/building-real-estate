@@ -1,17 +1,18 @@
 import { ArrowRight, CaretDown, Check, MagnifyingGlass, X } from '@phosphor-icons/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { MODULES } from '../content/index.ts'
+import { moduleOf, MODULES } from '../content/index.ts'
+import type { ModuleId } from '../content/types.ts'
 import { TERMS, type Term } from '../lib/termeni.ts'
 import { Big, Button, Pills } from '../ui/kit.tsx'
 import { count, fold, match, near, words } from './materiale/text.ts'
 import './dictionar.css'
 
 const letter = (t: Term) => t.term[0].toLocaleUpperCase('ro')
-const titleOf = (id: string) => MODULES.find(m => m.id === id)?.title ?? id
+const titleOf = (id: ModuleId) => moduleOf(id).title
 
 export default function Dictionar() {
   const [mode, setMode] = useState<'termeni' | 'test'>('termeni'), [mod, setMod] = useState('toate'), [query, setQuery] = useState('')
-  const pool = useMemo(() => mod === 'toate' ? TERMS : TERMS.filter(t => t.modules.includes(mod)), [mod])
+  const pool = useMemo(() => mod === 'toate' ? TERMS : TERMS.filter(t => t.modules.some(m => moduleOf(m).id === mod)), [mod])
   const input = useRef<HTMLInputElement>(null)
   return <main className="page dic"><div className="wrap">
     <header className="dic-head"><h1>Dicționar</h1>
@@ -50,7 +51,7 @@ function Lista({ pool, query, clear, pick }: { pool: Term[]; query: string; clea
     <div>{letters.filter(l => have.has(l)).map(l => <section key={l} className="dic-letter" data-l={l}><h2 tabIndex={-1}>{l}</h2><dl className="dic-terms">{hits.filter(t => letter(t) === l).map(t => <Entry key={t.key} t={t} />)}</dl></section>)}</div>
   </div>
 }
-const Entry = ({ t }: { t: Term }) => <div className="dic-term"><dt>{t.term}</dt>{t.senses.map(s => <dd key={s.def}>{s.def}<small>{s.modules.map(titleOf).join(', ')}</small></dd>)}</div>
+const Entry = ({ t }: { t: Term }) => <div className="dic-term"><dt>{t.term}</dt>{t.senses.map(s => <dd key={s.def}>{s.def}<small>{[...new Set(s.modules.map(titleOf))].join(', ')}</small></dd>)}</div>
 
 /* ---------- Testează-mă ---------- */
 const N = 10

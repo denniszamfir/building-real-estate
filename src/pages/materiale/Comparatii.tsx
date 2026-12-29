@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowsLeftRight } from '@phosphor-icons/react'
 import { useMemo, useState } from 'react'
-import { COMPARISONS, materialById, MODULES } from '../../content/index.ts'
+import { COMPARISONS, materialById, moduleOf } from '../../content/index.ts'
 import type { Comparison, Material } from '../../content/types.ts'
 import { href } from '../../lib/router.ts'
 import { Cons, LinkButton, num, Pills, Pros, Rich } from '../../ui/kit.tsx'
@@ -8,15 +8,13 @@ import { Head, isGear, KEYS, lookId, ownFrom, range, Tex, unitRest, unitShort, w
 import { low } from './text.ts'
 import { Weigh } from './Weigh.tsx'
 
-const moduleTitle = (id: string) => MODULES.find(m => m.id === id)?.title ?? ''
-
 /** Întrebările, spuse mare, cu mostrele între care alegi. */
 export function Intrebari() {
-  const [mod, setMod] = useState('toate'), mods = [...new Set(COMPARISONS.map(c => c.module))]
+  const [mod, setMod] = useState('toate'), mods = [...new Set(COMPARISONS.map(c => moduleOf(c.module)))]
   return <main className="page mat"><div className="wrap">
     <Head here="comparatii" title="Comparații" />
-    {mods.length > 1 && <Pills small className="mat-cats mat-cats--only" label="Temă" value={mod} onChange={setMod} options={[{ value: 'toate', label: 'Toate' }, ...mods.map(id => ({ value: id as string, label: moduleTitle(id) }))]} />}
-    {COMPARISONS.length ? <ul className="mat-asks">{COMPARISONS.filter(c => mod === 'toate' || c.module === mod).map((c, i) => <Ask key={c.id} c={c} wide={i % 5 === 0} />)}</ul>
+    {mods.length > 1 && <Pills small className="mat-cats mat-cats--only" label="Temă" value={mod} onChange={setMod} options={[{ value: 'toate', label: 'Toate' }, ...mods.map(m => ({ value: m.id as string, label: m.title }))]} />}
+    {COMPARISONS.length ? <ul className="mat-asks">{COMPARISONS.filter(c => mod === 'toate' || moduleOf(c.module).id === mod).map((c, i) => <Ask key={c.id} c={c} wide={i % 5 === 0} />)}</ul>
       : <div className="empty"><h2>Încă nu sunt comparații</h2><p>Până apar, alege două materiale din bibliotecă și compară-le tu.</p><LinkButton href={href('materiale')}>Deschide biblioteca</LinkButton></div>}
     {!!COMPARISONS.length && <p className="mat-own"><ArrowsLeftRight size={22} /><span>Nu e aici ce cauți? Alege două sau trei materiale din <a href={href('materiale')}>bibliotecă</a> și le pui tu față în față.</span></p>}
   </div></main>
@@ -33,7 +31,7 @@ export function Comparatie({ id }: { id: string }) {
   if (!c) return <main className="page mat"><div className="wrap"><div className="empty"><h1>Nu găsesc comparația asta</h1><p>Vezi lista de întrebări sau alege tu două materiale din bibliotecă.</p><LinkButton href={href('comparatii')}>Vezi comparațiile</LinkButton></div></div></main>
   const others = [1, 2].map(k => COMPARISONS[(at + k) % COMPARISONS.length]).filter((x, i, a) => x !== c && a.indexOf(x) === i)
   return <main className="page mat"><div className="wrap">
-    <nav className="mat-crumb" aria-label="Înapoi"><a className="pill" href={href('comparatii')}><ArrowLeft size={17} />Toate comparațiile</a><span className="small mute">{moduleTitle(c.module)}</span></nav>
+    <nav className="mat-crumb" aria-label="Înapoi"><a className="pill" href={href('comparatii')}><ArrowLeft size={17} />Toate comparațiile</a><span className="small mute">{moduleOf(c.module).title}</span></nav>
     <header className="mat-answer"><h1>{c.question}</h1><p><Rich text={c.short} /></p></header>
     <Weigh key={c.id} criteria={c.criteria} start={c.start} options={c.options.map(o => ({ name: o.name, id: lookId(o), texture: o.texture, scores: o.scores }))} />
     <ul className="mat-cols" style={{ gridTemplateColumns: `repeat(${c.options.length}, 1fr)` }}>{c.options.map(o => <li key={o.name}>

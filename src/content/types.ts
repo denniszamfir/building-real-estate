@@ -61,6 +61,7 @@ export type PicId = 'verificari' | 'limite' | 'pot' | 'loturi' | 'fundatie' | 'o
 export type Step = StepBase & {
   pic?: PicId           // desenul pasului
   icons?: string[]      // câte o iconiță pentru fiecare rând, în ordinea din conținut
+  chapter?: ModuleId    // capitolul din care se explică termenii, dacă nu e cel al lecției
 }
 type StepBase =
   | { type: 'text'; title: string; body: string[]; figure?: Figure }        // body = 1-3 paragrafe scurte

@@ -236,12 +236,12 @@ function electric(mods: Module[]): Lesson {
       { ...S(D, 6, 'order'), icons: ['retea', 'contor', 'general', 'scut', 'siguranta', 'priza'] },
       { ...S(C, 3, 'match'), icons: ['bec', 'priza', 'masina', 'plita'] },
       { ...S(C, 6, 'choice'), pic: 'masina', question: 'Carcasa mașinii de spălat e sub tensiune dintr-un defect. Ce rol are firul verde-galben al împământării?' },
-      { type: 'text', title: 'Apa pleacă singură, în pantă', pic: 'scurgere', body: [
+      { type: 'text', title: 'Apa pleacă singură, în pantă', chapter: 'sanitare', pic: 'scurgere', body: [
         'Scurgerea merge fără pompă. Țeava coboară ușor, cam 3,5 cm pe metru la lavoar și 2 cm la WC. Cu cât curge mai mult prin ea, cu atât e mai groasă. Toate ajung în **coloană**, țeava verticală a casei.',
         '**Sifonul** e cotul de sub chiuvetă. Păstrează câțiva centimetri de apă, iar dopul acela oprește mirosul. Coloana urcă peste acoperiș ca să tragă aer. Altfel, apa care coboară ar suge aerul prin sifoane.',
       ] },
-      { ...S(A, 4, 'match'), icons: ['apa', 'dus', 'wc', 'teava'] },
-      { ...S(A, 6, 'choice'), pic: 'chiuveta' },
+      { ...S(A, 4, 'match'), chapter: 'sanitare', icons: ['apa', 'dus', 'wc', 'teava'] },
+      { ...S(A, 6, 'choice'), chapter: 'sanitare', pic: 'chiuveta' },
       { ...S(C, 1, 'scenario'), pic: 'siguranta' },
     ],
     remember: ['Siguranța apără cablul. Diferențialul de 30 mA te apără pe tine.', 'Nu pui niciodată o siguranță mai mare pe același cablu.', 'Sifonul ține mirosul afară, iar aerul din coloană ține apa în sifon.'],
