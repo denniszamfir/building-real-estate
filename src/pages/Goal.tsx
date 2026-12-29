@@ -4,7 +4,7 @@ import { isExercise } from '../content/index.ts'
 import type { Lesson } from '../content/types.ts'
 import { calm } from '../lib/motion.ts'
 import { Rich } from '../ui/kit.tsx'
-import { follow, track } from '../ui/light.ts'
+import { follow } from '../ui/light.ts'
 import { PeekButton } from '../ui/Peek.tsx'
 import './goal.css'
 
@@ -34,6 +34,3 @@ export function GoalCard({ lesson, onStart }: { lesson: Lesson; onStart: () => v
     </div>
   </div></section>
 }
-
-/** Același scop, micșorat deasupra primului pas. */
-export const GoalLine = ({ lesson }: { lesson: Lesson }) => <div className="goal-row"><div className="goal goal--line" onPointerMove={track}><Target size={19} /><p><span className="sr">Scopul lecției: </span><Rich text={lesson.goal} /></p></div></div>

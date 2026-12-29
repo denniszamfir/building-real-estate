@@ -1,6 +1,7 @@
 import { readdirSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
+import { withFree } from '../src/content/gratuite.ts'
 import { HOUSE_LAYERS, LABS, PLAN_LAYERS, TEXTURES, type Comparison, type Material, type Module, type Step, type Figure } from '../src/content/types.ts'
 
 const errors: string[] = []
@@ -35,13 +36,17 @@ const step = (w: string, s: Step) => {
 const mods = await load('src/content/modules'), mats = await load('src/content/materials'), comps = await load('src/content/comparisons')
 const lessonIds = new Set<string>()
 let lessons = 0, steps = 0
-for (const [f, m] of mods as [string, Module][]) {
+for (const [f, mod] of mods as [string, Module][]) {
+  const m = withFree(mod)
   text(f, m)
   for (const l of m.lessons) {
     lessons++; steps += l.steps.length
     if (lessonIds.has(l.id)) err(f, `id dublu ${l.id}`); lessonIds.add(l.id)
     if (!l.id.startsWith(m.id + '-')) err(f, `id fără prefix ${l.id}`)
-    if (l.steps.length < 7 || l.steps.length > 12) err(f, `${l.id}: ${l.steps.length} pași`)
+    if (l.hook ? ![5, 8, 10].includes(l.steps.length) : l.steps.length < 7 || l.steps.length > 12) err(f, `${l.id}: ${l.steps.length} pași`)
+    if (l.hook && !['choice', 'match', 'order', 'estimate', 'scenario'].includes(l.steps[0].type)) err(f, `${l.id}: nu începe cu o ghicire`)
+    if (l.hook && l.steps.at(-1)!.type !== 'scenario') err(f, `${l.id}: nu se termină cu o decizie`)
+    if (l.hook) l.steps.forEach((s, i) => { if ((s.type === 'text' && !s.figure || s.type === 'facts') && !s.pic) err(f, `${l.id} #${i + 1}: ecran doar cu text`) })
     if (l.remember.length !== 3) err(f, `${l.id}: remember`)
     if (!l.sources.length) err(f, `${l.id}: fără surse`)
     if (l.steps.filter(s => !['text', 'facts', 'house'].includes(s.type)).length < 4) err(f, `${l.id}: prea puține exerciții`)

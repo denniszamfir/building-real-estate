@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { LESSONS } from '../content/index.ts'
+import { lessonById } from '../content/index.ts'
 import type { ModuleId } from '../content/types.ts'
 import { find, marks, TERMS, textsOf } from './termeni.ts'
 
@@ -27,8 +27,8 @@ describe('termenii din lecții', () => {
     expect(m.inline.get('CUT și antecontract')!.map(h => h.term)).toEqual(['Antecontract'])
   })
   it('cele patru cuvinte care lipseau sunt în dicționar', () => { for (const t of ['Extras de carte funciară', 'Antecontract', 'Studiu geotehnic', 'Plan topografic']) expect(TERMS.some(x => x.term === t)).toBe(true) })
-  it('în prima lecție, POT și CUT se explică acolo unde apar prima dată', () => {
-    const s = LESSONS[0].steps[1], all = [...marks('teren', textsOf(s)).inline.values()].flat().map(h => h.term)
+  it('la teren, POT și CUT se explică acolo unde apar prima dată', () => {
+    const s = lessonById('teren-alegere-si-geotehnic')!.steps[1], all = [...marks('teren', textsOf(s)).inline.values()].flat().map(h => h.term)
     expect(all).toEqual(expect.arrayContaining(['POT', 'CUT', 'Extras de carte funciară', 'Certificat de urbanism', 'Studiu geotehnic', 'Servitute']))
   })
 })

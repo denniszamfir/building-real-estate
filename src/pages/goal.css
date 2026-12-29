@@ -3,7 +3,7 @@
 .goal::before, .goal::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .4s; }
 .goal::before { z-index: -1; background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--sun) 34%, transparent), color-mix(in srgb, var(--ember) 8%, transparent) 55%, transparent 76%); }
 .goal::after { padding: 1.5px; background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), var(--ember), var(--sun) 45%, transparent 75%); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-.goal--line:hover::before, .goal--line:hover::after, .goal--card.is-live::before, .goal--card.is-live::after { opacity: 1; }
+.goal--card.is-live::before, .goal--card.is-live::after { opacity: 1; }
 .goal > svg, .goal h1 svg { flex: none; color: var(--ember); }
 
 .goal-stage { width: min(100%, 900px); perspective: 1400px; animation: step-in .65s var(--ease) backwards; }
@@ -14,11 +14,8 @@
 .goal dl { display: flex; gap: 46px; } .goal dl > div { display: flex; flex-direction: column-reverse; animation: step-in .6s var(--ease) var(--wait, 0ms) backwards; } .goal dt { margin-top: 5px; font-size: 13.5px; color: var(--mute); }
 .goal dd { display: grid; font-size: 56px; font-weight: 200; line-height: 1; letter-spacing: -.05em; } .goal dd > :not(.sr) { grid-area: 1 / 1; } .goal__hold { visibility: hidden; }
 
-.goal-row { width: min(100%, 1000px); margin: 0 auto 26px; } .goal-row + .ex { padding-top: 0; } .goal-row:has(+ .lesson__two) { width: min(100%, 1240px); }
-.goal--line { display: flex; align-items: center; gap: 12px; width: fit-content; max-width: 100%; padding: 10px 20px 10px 14px; border-radius: 24px; box-shadow: inset 0 0 0 1px var(--line); font-size: 15px; line-height: 1.4; color: var(--ink-2); }
-
-/* trecerea dintre card și rând */
+/* trecerea dintre scop și primul pas */
 ::view-transition-group(goal) { animation-duration: .75s; animation-timing-function: cubic-bezier(.3, .9, .25, 1); }
 ::view-transition-old(goal), ::view-transition-new(goal) { width: 100%; height: 100%; } ::view-transition-old(goal) { animation-duration: .22s; object-fit: cover; object-position: 0 0; } ::view-transition-new(goal) { animation-duration: .5s; object-fit: none; object-position: 0 50%; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
-@media (max-height: 840px) { .goal--card { padding: 36px 42px; } .goal--card p { margin: 16px 0 32px; font-size: 36px; } .goal-row { margin-bottom: 16px; } }
+@media (max-height: 840px) { .goal--card { padding: 36px 42px; } .goal--card p { margin: 16px 0 32px; font-size: 36px; } }

@@ -12,11 +12,12 @@ import { useStore } from '../lib/store.ts'
 import { calm } from '../lib/motion.ts'
 import { marks, textsOf } from '../lib/termeni.ts'
 import { Exercise, Foot, type ExerciseStep } from '../ui/Exercise.tsx'
+import { Pic } from '../ui/desene/Pic.tsx'
 import { Figure } from '../ui/Figure.tsx'
 import { Button, LinkButton, Rich } from '../ui/kit.tsx'
 import { TermsCtx } from '../ui/Terms.tsx'
 import { nameOf, Timeline } from '../ui/Timeline.tsx'
-import { GoalCard, GoalLine } from './Goal.tsx'
+import { GoalCard } from './Goal.tsx'
 import './lectie.css'
 
 export default function Lectie({ id }: { id: string }) {
@@ -28,12 +29,12 @@ export default function Lectie({ id }: { id: string }) {
   useEffect(() => { main.current?.scrollTo(0, 0); setSeen(s => Math.max(s, i)); if (lesson && i < n) bookmark(id, i) }, [i])
   const terms = useMemo(() => {
     if (!lesson || !step) return null
-    const t = textsOf(step), all = { ...t, before: [...(i ? [] : [lesson.goal]), ...(t.before ?? [])] }, m = lesson.module.id
+    const all = textsOf(step), m = lesson.module.id
     return { inline: marks(m, all).inline, chips: (extra: string[]) => marks(m, { ...all, buttons: [...(all.buttons ?? []), ...extra] }).chips }
   }, [id, i])
   if (!lesson) return <main className="page"><div className="wrap empty"><h2>Lecția asta nu există</h2><p>Poate linkul e vechi. Toate lecțiile sunt în listă.</p><LinkButton href={href('lectii')}>Vezi lecțiile</LinkButton></div></main>
 
-  // cardul cu scopul se micșorează în rândul de deasupra întrebării și înapoi
+  // cardul cu scopul se stinge în primul pas și înapoi
   const morph = (v: boolean) => {
     if (calm() || document.hidden || !('startViewTransition' in document)) return setIntro(v)
     // dacă browserul renunță la animație, ecranul se schimbă oricum
@@ -51,9 +52,8 @@ export default function Lectie({ id }: { id: string }) {
       <span className="small num lesson__count">{end ? 'Gata' : <><b key={i}>{i + 1}</b> din {n}</>}</span>
       <button className="icon" aria-label="Închide lecția" title="Închide. Rămâi la pasul ăsta." onClick={() => go('lectii')}><X size={19} /></button>
     </header>
-    <main ref={main} className={`lesson__body ${house || end ? 'lesson__body--scene' : ''} ${end ? 'lesson__body--end' : ''} ${i || intro ? '' : 'lesson__body--first'}`}>
+    <main ref={main} className={`lesson__body ${house || end ? 'lesson__body--scene' : ''} ${end ? 'lesson__body--end' : ''}`}>
       {intro ? <GoalCard lesson={lesson} onStart={() => morph(false)} /> : <>
-        {!i && <GoalLine lesson={lesson} />}
         {step && isExercise(step)
           ? <Exercise key={i} first={!i} step={step as ExerciseStep} onNext={next} nextLabel={label} peek={peek} onResult={ok => { setScore(s => (i in s ? s : { ...s, [i]: ok })); answer(`${id}#${i}`, ok) }} />
           : step ? <><Show key={i} step={step} /><Foot key={`foot-${i}`} label={label} peek={step.type === 'lab' ? undefined : peek} onClick={next}>{step.type === 'lab' ? <span><b>Misiune.</b> <Rich text={step.mission} /></span> : null}</Foot></>
@@ -73,9 +73,13 @@ function Show({ step }: { step: Step }) {
     </>
   }
   if (step.type === 'lab') return <section className="lesson__lab"><h1><Rich text={step.title} /></h1><Lab id={step.lab} compact /></section>
-  if (step.type === 'facts') return <section className="lesson__facts"><h1><Rich text={step.title} /></h1><dl>{step.rows.map(r => <div key={r.label}><dt><Rich text={r.label} /></dt><dd><b className="num"><Rich text={r.value} /></b>{r.note && <span className="small mute"><Rich text={r.note} /></span>}</dd></div>)}</dl></section>
+  if (step.type === 'facts') {
+    const list = <section className="lesson__facts"><h1><Rich text={step.title} /></h1><dl>{step.rows.map(r => <div key={r.label}><dt><Rich text={r.label} /></dt><dd><b className="num"><Rich text={r.value} /></b>{r.note && <span className="small mute"><Rich text={r.note} /></span>}</dd></div>)}</dl></section>
+    return step.pic ? <section className="lesson__two">{list}<Pic name={step.pic} /></section> : list
+  }
   if (step.type !== 'text') return null
   const body = <div className="lesson__text"><h1><Rich text={step.title} /></h1>{step.body.map((t, i) => <p key={i}><Rich text={t} /></p>)}</div>
+  if (step.pic) return <section className="lesson__two">{body}<Pic name={step.pic} /></section>
   return step.figure ? <section className="lesson__two">{body}<div className="lesson__fig"><Figure fig={step.figure} /></div></section> : <section className="lesson__one">{body}</section>
 }
 
@@ -87,10 +91,10 @@ function End({ lesson, score, total, params }: { lesson: NonNullable<ReturnType<
       <h1>Ai terminat lecția</h1>
       {!!all.length && <p>Ai răspuns bine din prima la {good} din {all.length} exerciții.{good < all.length && ' Cele greșite revin mâine la Recapitulare, când le-ai uitat pe jumătate. Atunci se fixează.'}</p>}
       <div className="card"><h2><BookmarkSimple size={20} weight="fill" />De ținut minte</h2><ul>{lesson.remember.map(r => <li key={r}><Rich text={r} /></li>)}</ul></div>
-      <div className="lesson__grow">
+      {lesson.hook ? <div className="card lesson__hook"><span className="small mute">În curând</span><p>{lesson.hook}</p></div> : <div className="lesson__grow">
         <p><b>{total} din {LESSONS.length} lecții făcute.</b> {!st.left ? 'Casa ta e gata, până la ultimul fotoliu.' : st.made ? `Mai ${st.left === 1 ? 'e o lecție' : `sunt ${st.left} lecții`} până când casa ta trece la etapa „${st.next.name}”.` : `Casa ta a ajuns la etapa „${st.phase.name}”.`}</p>
         {!!st.left && <><span role="img" aria-label={`${st.made} din ${st.need} lecții până la etapa ${st.next.name}`}>{Array.from({ length: st.need }, (_, k) => <i key={k} className={k < st.made ? 'is-on' : ''} />)}</span><p className="small mute">Casa crește cu o etapă la fiecare 4-5 lecții, oricare ar fi capitolul.</p></>}
-      </div>
+      </div>}
       <div className="lesson__acts">{after && <Button onClick={() => go('lectie', after.id)}>Următoarea: {after.title}</Button>}<LinkButton kind={after ? 'soft' : 'solid'} href={href('lectii')}>Toate lecțiile</LinkButton></div>
       <details className="small"><summary>Surse ({lesson.sources.length})</summary><ul>{lesson.sources.map(s => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.title}</a></li>)}</ul></details>
     </section>

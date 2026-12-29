@@ -42,12 +42,19 @@ export type Figure =
   /** Bare comparative; `best` spune dacă valoarea mică sau mare e mai bună. */
   | { kind: 'bars'; title: string; unit: string; best: 'low' | 'high' | 'none'; rows: { label: string; value: number }[] }
   /** Pași în ordine reală (nu listă de idei). */
-  | { kind: 'sequence'; steps: { title: string; detail: string }[] }
+  | { kind: 'sequence'; steps: { title: string; detail: string; icon?: string }[] }
   /** Planul casei-model, desenat până la un strat; ultimul strat e evidențiat. */
   | { kind: 'plan'; title: string; upTo: PlanLayer }
 
+/** Desenele pașilor, din `src/ui/desene/`. */
+export type PicId = 'verificari' | 'limite' | 'pot' | 'loturi' | 'fundatie' | 'oferta' | 'taietura' | 'masuri' | 'perete' | 'pereti' | 'soare' | 'arc' | 'baie'
+
 /** Textele acceptă doar **bold**. Fără alt markdown, fără HTML, fără emoji. */
-export type Step =
+export type Step = StepBase & {
+  pic?: PicId           // desenul pasului
+  icons?: string[]      // câte o iconiță pentru fiecare rând, în ordinea din conținut
+}
+type StepBase =
   | { type: 'text'; title: string; body: string[]; figure?: Figure }        // body = 1-3 paragrafe scurte
   | { type: 'facts'; title: string; rows: { label: string; value: string; note?: string }[] }
   | { type: 'house'; title: string; layer: HouseLayer; body: string[] }     // casa 3D cu stratul evidențiat
@@ -69,6 +76,7 @@ export interface Lesson {
   steps: Step[]         // 8-11 pași; alternează explicație și exercițiu
   remember: string[]    // 3 idei de reținut
   sources: Source[]     // pagini deschise sau găsite efectiv prin căutare
+  hook?: string         // doar la lecțiile gratuite: întrebarea la care răspund lecțiile plătite
 }
 
 export interface Module {
