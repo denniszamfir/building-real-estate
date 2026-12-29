@@ -96,7 +96,7 @@ const lectii: Paid = mods => {
       id: 'electric-apa-calda-panouri-baterie', title: 'Apă caldă, panouri și baterie: ce merită?', minutes: 12,
       goal: 'La final știi ce aparat îți face apa caldă, câte panouri îți ajung și când are rost o baterie.',
       steps: [
-        apa({ ...S(H, 1, 'estimate'), pic: 'electric-instant' }),
+        apa({ ...S(H, 1, 'estimate'), max: 26, pic: 'electric-instant' }),
         { type: 'text', title: 'Păstrezi apa caldă sau o faci pe loc', chapter: 'sanitare', pic: 'electric-boiler', body: [
           '**Boilerul** încălzește încet și păstrează apa. Îi ajung 2-3 kW. **Instantul** încălzește doar cât curge, dar cere putere mare, de la gaz sau de la un branșament electric puternic.',
           '**Boilerul termodinamic** are deasupra o mică pompă de căldură, care ia căldură din aer. La 4 persoane consumă cam 800 kWh pe an, față de 2.400 la unul clasic. Sunt estimări. Un **kWh** e energia unui aparat de 1.000 W care merge o oră.',
@@ -112,7 +112,7 @@ const lectii: Paid = mods => {
           'Casa folosește prima curentul produs. Ce rămâne se numește **surplus** și pleacă în rețea sau într-o baterie. Cine dă curent în rețea e **prosumator**.',
           'În fiecare lună se compară ce ai dat cu ce ai luat. Asta e **compensarea**. Prețul nu e același: ce dai se plătește doar ca energie, iar ce iei costă cu tot cu tarife și taxe.',
         ] },
-        { ...S(F, 1, 'estimate'), pic: 'electric-productie' },
+        { ...S(F, 1, 'estimate'), max: 14000, pic: 'electric-productie' },
         { ...S(F, 4, 'choice'), pic: 'electric-iunie' },
         { type: 'facts', title: 'Bateria, în cifre', pic: 'electric-baterie', rows: [
           { label: '5 kW fără baterie', value: '17.000-27.000 lei', note: 'Prețuri obișnuite în 2026, cu montaj.' },
