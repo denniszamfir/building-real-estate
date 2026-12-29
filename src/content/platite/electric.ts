@@ -16,7 +16,7 @@ const lectii: Paid = mods => {
       id: 'electric-prize-si-circuite', title: 'Câte prize și ce circuite?', minutes: 12,
       goal: 'La final știi să faci planul prizelor pe camere, să împarți casa pe circuite și să ceri branșamentul potrivit.',
       steps: [
-        { ...circuite, pic: 'electric-tablou', question: 'Un circuit e un cablu care pleacă din tablou și are siguranța lui. Câte circuite are de obicei o casă de 100-150 m²?' },
+        { ...circuite, min: 6, pic: 'electric-tablou', question: 'Un circuit e un cablu care pleacă din tablou și are siguranța lui. Câte circuite are de obicei o casă de 100-150 m²?' },
         { type: 'text', title: 'Întâi mobila, apoi prizele', pic: 'electric-mobila', body: [
           'Prizele se pun după mobilă, nu după pereți. Desenezi patul, dulapul, canapeaua, biroul și blatul la dimensiuni reale. Abia apoi vine electricianul să însemne pe perete.',
           'Numeri aparatele care stau mereu în priză și mai lași câteva prize libere, pentru telefon, aspirator sau brad. Wi-Fi-ul trece greu prin beton, deci tragi și cabluri de internet. Tipul obișnuit se numește **Cat 6**.',
