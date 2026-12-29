@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { MODEL_HOUSE } from '../../engine/params.ts'
 import { Plan2D } from '../../house/Plan2D.tsx'
 import { Grass, Ground, Line, poly, rect, Stages, Svg, T, Tag, xy } from './iso.tsx'
+import type { Pics } from './macheta.tsx'
 import type { PicProps } from './Pic.tsx'
 
 const INK = '#15181a', SUN = '#ffc93c', EMBER = '#ff6a24', ICE = '#a9cdea'
@@ -55,7 +56,7 @@ function Sun() {
 const Man = ({ x, y }: { x: number; y: number }) => <g fill={INK}><circle cx={x} cy={y - 1.6} r={.15} /><path d={`M${x - .2} ${y - .7}V${y - 1.25}a.2 .2 0 0 1 .4 0V${y - .7}l-.06 .7h-.12l-.02 -.62l-.02 .62h-.12z`} /></g>
 
 /** Desenele lecției gratuite 2: casa-model, tăiată și măsurată. */
-export function Plan({ name, value = 0, answer }: PicProps) {
+function Plan({ name, value = 0, answer }: PicProps) {
   if (name === 'taietura') return <Stages start={1} keys={[
     ['Casa', <Svg box={BOX} label="Casa întreagă, cu acoperiș."><House /></Svg>],
     ['Tăietura', <Svg box={BOX} label="Casa tăiată la mijlocul ferestrelor. Partea de sus e ridicată, iar jos se văd pereții și podeaua."><Cut /><House z0={1.2} up={6.4} /></Svg>],
@@ -74,3 +75,4 @@ export function Plan({ name, value = 0, answer }: PicProps) {
     <path d="M1.5 1.8V1A.8 .8 0 0 0 .7 1.8" fill="none" stroke={INK} strokeWidth={.03} /><path d="M1.5 1.87H2.47V-.07H-.07V1.87H.7" fill="none" stroke={INK} strokeWidth={.14} /></Svg></div>
   return null
 }
+export const pics: Pics = Object.fromEntries(['taietura', 'masuri', 'perete', 'pereti', 'soare', 'arc', 'baie'].map(n => [n, p => <Plan {...p} />]))

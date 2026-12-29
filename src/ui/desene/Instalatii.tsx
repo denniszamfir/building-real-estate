@@ -25,7 +25,7 @@ const Baie = ({ hot, vent }: { hot?: Hot; vent?: boolean }) => { const c = (h: H
 const baie = { to: [0, 0.6, 0] as V3, dir: [0.25, 0.2, 1] as V3, w: 6.6, h: 5.6 }
 
 /** Desenele lecției gratuite 7. */
-export const instalatii: Pics = {
+export const pics: Pics = {
   fierbator: ({ value = 8 }) => <Show scenes={[{ alt: 'Un fierbător de apă pe blat, băgat în priză.', shot: { to: [0, 0.75, 0], dir: [0.3, 0.3, 1], w: 3.6, h: 2.1 }, body: <><Box a={[-1.7, 0, -0.7]} b={[1.7, 0.14, 0.7]} m="wood" /><Box a={[-1.7, 0.14, -0.8]} b={[1.7, 2, -0.7]} m="tile" />
     <Rod a={[-0.5, 0.14, 0]} b={[-0.5, 0.2, 0]} r={0.36} m={INK} /><Rod a={[-0.5, 0.2, 0]} b={[-0.5, 1, 0]} r={0.33} r2={0.23} m="steel" /><Rod a={[-0.5, 1, 0]} b={[-0.5, 1.07, 0]} r={0.22} r2={0.05} m={INK} /><Rod a={[-0.72, 0.8, 0]} b={[-1, 0.98, 0]} r={0.09} r2={0.04} m="steel" /><Line m={INK} r={0.04} pts={[[-0.26, 0.92, 0], [0.05, 0.86, 0], [0.05, 0.4, 0], [-0.2, 0.34, 0]]} />
     <Priza at={[0.95, 1.1, -0.7]} /><Line r={0.018 + value * 0.0016} pts={[[-0.2, 0.18, 0.1], [0.4, 0.17, 0.25], [0.85, 0.18, -0.2], [0.95, 0.6, -0.6], [0.95, 1.08, -0.62]]} /></> }]} />,

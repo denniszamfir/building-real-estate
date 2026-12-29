@@ -2,9 +2,10 @@ import type { Lesson, Module, ModuleId, Step } from './types.ts'
 
 /**
  * Lecțiile gratuite: lecții noi, făcute din pașii celor existente, care rămân neschimbate.
+ * `from` ia pași și surse din lecțiile existente, și pentru lecțiile plătite din `platite/`.
  * Un pas se ia după lecție și număr (de la 1); dacă tipul lui nu e cel așteptat, se oprește aici, nu pe ecran.
  */
-const from = (mods: Module[]) => {
+export const from = (mods: Module[]) => {
   const L = (id: string) => { const l = mods.flatMap(m => m.lessons).find(l => l.id === id); if (!l) throw new Error(`lipsește lecția ${id}`); return l }
   return {
     S: <T extends Step['type']>(id: string, n: number, type: T) => { const s = L(id).steps[n - 1]; if (s?.type !== type) throw new Error(`${id}#${n} nu e ${type}`); return s as Extract<Step, { type: T }> },

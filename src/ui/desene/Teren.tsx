@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Box, Dim, Fence, Grass, Ground, Line, Pole, rect, SUN, Svg, Tag, xy } from './iso.tsx'
+import type { Pics } from './macheta.tsx'
 import type { PicProps } from './Pic.tsx'
 
 /** Lotul de 20 × 25 m, cu grupuri care se pot evidenția. */
@@ -17,7 +18,7 @@ function Lots() {
 }
 
 /** Desenele lecției gratuite 1: același lot, privit de fiecare dată altfel. */
-export function Teren({ name, value = 0, answer }: PicProps) {
+function Teren({ name, value = 0, answer }: PicProps) {
   if (name === 'verificari') return <Layers label="Un lot cu limitele marcate, cu volumul de casă permis și cu un foraj în pământ." keys={[
     ['acte', 'Al cui e', <Fence w={20} d={25} />], ['voie', 'Ce ai voie', <Box x={4} y={5} w={12} d={14} h={6} {...ghost} />], ['sub', 'Ce e dedesubt', <Bore />]]} />
   if (name === 'limite') return <Layers label="Un lot pe care se văd suprafața casei la sol, înălțimea ei și distanțele până la vecini." keys={[
@@ -37,3 +38,4 @@ export function Teren({ name, value = 0, answer }: PicProps) {
     <Line a={[9, 13]} b={[9, 13, 5]} strokeWidth={.5} stroke="#7a4a2a" /><g className="pic__big"><Tag x={xy(9, 13)[0]} y={xy(9, 13, 6.4)[1]} text="−20%" sun k={1.7} /></g></Svg></div>
   return null
 }
+export const pics: Pics = Object.fromEntries(['verificari', 'limite', 'pot', 'loturi', 'fundatie', 'oferta'].map(n => [n, p => <Teren {...p} />]))

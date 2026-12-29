@@ -17,7 +17,7 @@ const Living = ({ on }: { on: 0 | 1 | 2 }) => <><Colt wall="#c9cdcc" /><Box a={[
 const living = { to: [0, 1.15, -0.3] as V3, dir: [0.35, 0.3, 1] as V3, w: 6.2, h: 4.4 }
 
 /** Desenele lecției gratuite 9. */
-export const finisaje: Pics = {
+export const pics: Pics = {
   valuri: () => <Show scenes={[{ alt: 'Un perete vopsit. Lampa din lateral scoate în evidență valuri largi.', shot: { to: [0, 1.25, -1.2], dir: [0.15, 0.1, 1], w: 4.9, h: 2.7 }, body: <><Val /><Box a={[-2.5, -0.1, -1.6]} b={[2.5, 0, 0.6]} m="floor" /><pointLight position={[-2.2, 1.6, -1.25]} intensity={9} distance={7} color="#ffc98a" /><Rod a={[-2.2, 0, -1.15]} b={[-2.2, 1.5, -1.15]} r={0.03} m={INK} /><Rod a={[-2.2, 1.45, -1.15]} b={[-2.2, 1.85, -1.15]} r={0.26} r2={0.16} m="sun" /></> }]} />,
   tencuiala: () => <Show scenes={[strat('Tencuiala', 'Peretele, strat cu strat. Tencuiala groasă, galbenă, stă direct pe zid.', 'plaster', -0.65, 'tencuială'), strat('Gletul', 'Peretele, strat cu strat. Gletul subțire, galben, stă peste tencuială.', 'gypsum', 0.65, 'glet'), strat('Vopseaua', 'Peretele, strat cu strat. Vopseaua, galbenă, e ultima.', 'paint', 1.95, 'vopsea')]} />,
   ordine: () => <Show scenes={[etaj('Ud', 'Parterul la roșu, cu zidurile și instalațiile la vedere.', 'sanitare'), etaj('Uscat', 'Același parter, cu pereții și podelele gata.', 'finisaje'), etaj('Mobilat', 'Același parter, cu mobilă.', 'mobilier')]} />,

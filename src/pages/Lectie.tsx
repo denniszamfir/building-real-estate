@@ -25,8 +25,10 @@ export default function Lectie({ id }: { id: string }) {
   const [i, setI] = useState(() => Math.min(at[id] ?? 0, lesson ? lesson.steps.length - 1 : 0)), [seen, setSeen] = useState(i), [score, setScore] = useState<Record<number, boolean>>({})
   // lecția se deschide cu scopul ei; dacă ai rămas la un pas de mai târziu, intri direct acolo
   const [intro, setIntro] = useState(i === 0)
+  // o lecție plătită nu lasă urme în progres, cât timp nu e în liste
+  const keep = !lesson?.paid
   const main = useRef<HTMLElement>(null), n = lesson?.steps.length ?? 0, step = lesson?.steps[i], end = !!lesson && i >= n
-  useEffect(() => { main.current?.scrollTo(0, 0); setSeen(s => Math.max(s, i)); if (lesson && i < n) bookmark(id, i) }, [i])
+  useEffect(() => { main.current?.scrollTo(0, 0); setSeen(s => Math.max(s, i)); if (lesson && keep && i < n) bookmark(id, i) }, [i])
   const terms = useMemo(() => {
     if (!lesson || !step) return null
     const all = textsOf(step), m = step.chapter ?? lesson.chapter
@@ -42,7 +44,7 @@ export default function Lectie({ id }: { id: string }) {
     t.ready.catch(skip); t.finished.catch(skip); t.updateCallbackDone.catch(skip)
   }
   const after = lesson.steps[i + 1], peek = after && nameOf(after), label = after ? 'Continuă' : 'Termină lecția'
-  const next = () => { if (i + 1 >= n) finish(id); setI(i + 1) }
+  const next = () => { if (keep && i + 1 >= n) finish(id); setI(i + 1) }
   const house = step?.type === 'house', dark = house && viewFor(step.layer) === 'raze'
   return <TermsCtx.Provider value={terms}><div className={`lesson ${dark ? 'raze' : ''}`}>
     <header className="lesson__top">
@@ -55,7 +57,7 @@ export default function Lectie({ id }: { id: string }) {
     <main ref={main} className={`lesson__body ${house || end ? 'lesson__body--scene' : ''} ${end ? 'lesson__body--end' : ''}`}>
       {intro ? <GoalCard lesson={lesson} onStart={() => morph(false)} /> : <>
         {step && isExercise(step)
-          ? <Exercise key={i} first={!i} step={step as ExerciseStep} onNext={next} nextLabel={label} peek={peek} onResult={ok => { setScore(s => (i in s ? s : { ...s, [i]: ok })); answer(`${id}#${i}`, ok) }} />
+          ? <Exercise key={i} first={!i} step={step as ExerciseStep} onNext={next} nextLabel={label} peek={peek} onResult={ok => { setScore(s => (i in s ? s : { ...s, [i]: ok })); if (keep) answer(`${id}#${i}`, ok) }} />
           : step ? <><Show key={i} step={step} /><Foot key={`foot-${i}`} label={label} peek={step.type === 'lab' ? undefined : peek} onClick={next}>{step.type === 'lab' ? <span><b>Misiune.</b> <Rich text={step.mission} /></span> : null}</Foot></>
             : <End lesson={lesson} score={score} total={Object.keys(done).length} params={params} />}
       </>}
@@ -84,14 +86,14 @@ function Show({ step }: { step: Step }) {
 }
 
 function End({ lesson, score, total, params }: { lesson: NonNullable<ReturnType<typeof lessonById>>; score: Record<number, boolean>; total: number; params: ReturnType<typeof useStore.getState>['params'] }) {
-  const all = Object.values(score), good = all.filter(Boolean).length, after = LESSONS[LESSONS.findIndex(l => l.id === lesson.id) + 1], st = stage(params, total, LESSONS.length)
+  const all = Object.values(score), good = all.filter(Boolean).length, after = lesson.paid ? undefined : LESSONS[LESSONS.findIndex(l => l.id === lesson.id) + 1], st = stage(params, total, LESSONS.length)
   return <>
     <div className="lesson__scene"><HouseScene params={params} upTo={st.phase.layer} view="exterior" pins={false} zoom={0.82} inset={{ left: 700, right: 20, top: 80, bottom: 80 }} /></div>
     <section className="lesson__end">
       <h1>Ai terminat lecția</h1>
-      {!!all.length && <p>Ai răspuns bine din prima la {good} din {all.length} exerciții.{good < all.length && ' Cele greșite revin mâine la Recapitulare, când le-ai uitat pe jumătate. Atunci se fixează.'}</p>}
+      {!!all.length && <p>Ai răspuns bine din prima la {good} din {all.length} exerciții.{good < all.length && !lesson.paid && ' Cele greșite revin mâine la Recapitulare, când le-ai uitat pe jumătate. Atunci se fixează.'}</p>}
       <div className="card"><h2><BookmarkSimple size={20} weight="fill" />De ținut minte</h2><ul>{lesson.remember.map(r => <li key={r}><Rich text={r} /></li>)}</ul></div>
-      {lesson.hook ? <div className="card lesson__hook"><span className="small mute">În curând</span><p>{lesson.hook}</p></div> : <div className="lesson__grow">
+      {lesson.hook ? <div className="card lesson__hook"><span className="small mute">În curând</span><p>{lesson.hook}</p></div> : !lesson.paid && <div className="lesson__grow">
         <p><b>{total} din {LESSONS.length} lecții făcute.</b> {!st.left ? 'Casa ta e gata, până la ultimul fotoliu.' : st.made ? `Mai ${st.left === 1 ? 'e o lecție' : `sunt ${st.left} lecții`} până când casa ta trece la etapa „${st.next.name}”.` : `Casa ta a ajuns la etapa „${st.phase.name}”.`}</p>
         {!!st.left && <><span role="img" aria-label={`${st.made} din ${st.need} lecții până la etapa ${st.next.name}`}>{Array.from({ length: st.need }, (_, k) => <i key={k} className={k < st.made ? 'is-on' : ''} />)}</span><p className="small mute">Casa crește cu o etapă la fiecare 4-5 lecții, oricare ar fi capitolul.</p></>}
       </div>}

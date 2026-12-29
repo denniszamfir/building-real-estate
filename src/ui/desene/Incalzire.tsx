@@ -20,7 +20,7 @@ const Dormitor = () => <><Colt /><Box a={[-2.55, 0.95, -0.9]} b={[-2.47, 2.1, 0.
 const Pompa = ({ x, k, t }: { x: number; k: number; t: string }) => <><Box a={[x - 0.75 * k, 0.12, -0.35]} b={[x + 0.75 * k, 0.12 + 1.1 * k, 0.35]} m={ALB} /><Rod a={[x - 0.15 * k, 0.12 + 0.55 * k, 0.35]} b={[x - 0.15 * k, 0.12 + 0.55 * k, 0.4]} r={0.42 * k} m={INK} /><Rod a={[x - 0.15 * k, 0.12 + 0.55 * k, 0.4]} b={[x - 0.15 * k, 0.12 + 0.55 * k, 0.43]} r={0.1 * k} m={ALB} />{[-0.55, 0.55].map(d => <Box key={d} a={[x + d * k - 0.06, 0, -0.3]} b={[x + d * k + 0.06, 0.12, 0.3]} m={INK} />)}<Tag at={[x, 0.32 + 1.1 * k + 0.12, 0.3]}>{t}</Tag></>
 
 /** Desenele lecției gratuite 8. */
-export const incalzire: Pics = {
+export const pics: Pics = {
   ger: () => <Show scenes={[{ alt: 'O casă iarna, cu zăpadă pe acoperiș.', shot: { ...casa, w: 10, h: 6.6 }, floor: -1.3, body: <Iarna caldura={false} izolat /> }]} />,
   pierderi: () => <Show scenes={[
     { key: 'Neizolată', alt: 'O casă neizolată. Căldura iese prin acoperiș, pereți și podea.', shot: casa, floor: -1.3, body: <><Iarna /><Tag at={[0, 1.4, 2.1]}>120 W pe mp</Tag></> },
