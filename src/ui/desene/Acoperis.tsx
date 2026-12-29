@@ -1,4 +1,5 @@
-import { APA, Box, Line, PARTER, Plate, Rod, Show, Soil, Tag, type Paint, type Pics, type V3 } from './macheta.tsx'
+import type { ReactNode } from 'react'
+import { APA, Ball, Box, EMBER, INK, Line, PARTER, Plate, Rod, Show, Soil, TOATA, Tag, type Paint, type Pics, type V3 } from './macheta.tsx'
 
 const V: V3 = [0, 4.2, 2], RIDGE: V3[] = [[-5, 5.7, 0], [4.6, 5.7, 0]], VALLEY: V3[] = [[-2, 2.7, 4], V, [2, 2.7, 4]]
 const up = (p: V3, d = 0.12): V3 => [p[0], p[1] + d, p[2]]
@@ -15,7 +16,59 @@ function Roof({ bones, tiles = 'rooftile' }: { bones?: boolean; tiles?: Paint })
 const RING: V3[] = [[2.65, 4.92, 1.06], [3.65, 4.92, 1.06], [3.65, 4.28, 1.94], [2.65, 4.28, 1.94], [2.65, 4.92, 1.06]]
 const vedere = { to: [0.4, 2.7, 1] as V3, dir: [-0.5, 0.62, 1] as V3, w: 14, h: 10.5 }
 
-/** Desenele lecției gratuite 5. */
+/* Piesele lecțiilor plătite. */
+const LUT = ['#b4583a', '#a94f33', '#bd6444'] as const, TABLA = '#3d454b', FALT = '#59646b', BITUM = ['#4c4a47', '#5b5853', '#403f3d'] as const, FOLIE = '#8fb3c6', ZAPADA = '#f7fafb'
+type Fel = 'ceramica' | 'metalica' | 'falt' | 'sindrila'
+const PANTA = 0.5
+/** Punct de pe bucata înclinată, în coordonatele scenei, pentru etichete. */
+const pe = (x: number, y: number, z: number, a = PANTA): V3 => [x, y * Math.cos(a) - z * Math.sin(a), y * Math.sin(a) + z * Math.cos(a)]
+const sir = (n: number) => Array.from({ length: n }, (_, i) => i)
+/** O bucată de acoperiș, dezvelită în stânga. `z` crește spre streașină, iar `sun` arată ce e sub foaie. */
+function Bucata({ fel, sun, gol, children }: { fel: Fel; sun?: boolean; gol?: boolean; children?: ReactNode }) {
+  const plin = fel === 'falt' || fel === 'sindrila', y = plin ? -0.12 : -0.05, X0 = gol ? -2.2 : -0.9
+  return <group rotation-x={PANTA}>
+    {[-2, -1, 0, 1, 2].map(x => <Box key={x} a={[x - 0.08, -0.62, -1.7]} b={[x + 0.08, -0.27, 1.75]} m="wood" />)}
+    {!gol && (plin ? <><Box a={[-2.2, -0.27, -1.7]} b={[2.2, -0.15, 1.7]} m="osb" />{fel === 'sindrila' && <Box a={[-1.55, -0.15, -1.7]} b={[2.2, -0.125, 1.7]} m="#2f3133" />}</>
+      : <><Box a={[-2.2, -0.27, -1.7]} b={[2.2, -0.25, 1.75]} m={sun ? 'sun' : FOLIE} />{[-2, -1, 0, 1, 2].map(x => <Box key={x} a={[x - 0.06, -0.25, -1.7]} b={[x + 0.06, -0.16, 1.7]} m={sun ? 'sun' : 'wood'} />)}{sir(8).map(i => <Box key={i} a={[-2.2, -0.16, -1.66 + i * 0.46]} b={[2.2, -0.06, -1.56 + i * 0.46]} m={sun ? 'sun' : 'wood'} />)}</>)}
+    {fel === 'ceramica' && sir(8).flatMap(r => sir(10).map(c => { const x = X0 + c * 0.31, z = -1.72 + r * 0.43, m = LUT[(r * 7 + c * 5) % 3]; return <group key={`${r}/${c}`} position={[x, y, z]} rotation-x={0.09}><Box a={[0, 0.04, 0]} b={[0.3, 0.08, 0.5]} m={m} /><Rod a={[0.23, 0.07, 0]} b={[0.23, 0.07, 0.5]} r={0.075} m={m} /></group> }))}
+    {fel === 'metalica' && sir(5).map(r => <group key={r} position={[0, y, -1.72 + r * 0.7]} rotation-x={0.07}><Box a={[X0, 0.03, 0]} b={[2.2, 0.06, 0.72]} m={TABLA} />{sir(Math.round((2.2 - X0) / 0.31)).map(c => <group key={c}><Rod a={[X0 + 0.16 + c * 0.31, 0.03, 0]} b={[X0 + 0.16 + c * 0.31, 0.03, 0.72]} r={0.09} m={TABLA} />{c % 2 === 0 && <Rod a={[X0 + c * 0.31 + 0.31, 0.05, 0.56]} b={[X0 + c * 0.31 + 0.31, 0.1, 0.56]} r={0.035} m="#cfd6da" />}</group>)}</group>)}
+    {fel === 'falt' && sir(5).map(c => { const x = X0 + c * 0.62; return <group key={c}><Box a={[x, -0.15, -1.72]} b={[x + 0.61, -0.11, 1.78]} m={FALT} /><Box a={[x - 0.025, -0.15, -1.72]} b={[x + 0.025, 0.06, 1.78]} m="#2b3135" /></group> })}
+    {fel === 'sindrila' && sir(12).flatMap(r => sir(10).map(c => { const x = X0 + c * 0.34 - (r % 2) * 0.17, a = Math.max(X0, x), b = Math.min(2.2, x + 0.325), z = -1.72 + r * 0.29; return b > a + 0.04 && <group key={`${r}/${c}`} position={[0, y, z]} rotation-x={0.04}><Box a={[a, 0, 0]} b={[b, 0.03, 0.34]} m={BITUM[(r * 5 + c * 7 + (r * c) % 2) % 3]} /></group> }))}
+    {children}</group>
+}
+const bucata = { to: [0, -0.15, 0] as V3, dir: [-0.42, 0.62, 1] as V3, w: 5.8, h: 4 }
+const vazuta = (key: string, fel: Fel, alt: string, tags: [string, V3][]) => ({ key, alt, shot: bucata, floor: -1.7, body: <><Bucata fel={fel} />{tags.map(([t, at]) => <Tag key={t} at={at}>{t}</Tag>)}</> })
+
+/** O casă mică, întreagă, cu acoperiș în două ape sau cu terasă. `h` e cât urcă fața acoperișului. */
+function Casuta({ x = 0, fel = 'ceramica', h = 1.7, zapada, terasa, children }: { x?: number; fel?: 'ceramica' | 'metalica'; h?: number; zapada?: boolean; terasa?: boolean; children?: ReactNode }) {
+  const k = h / 2, y = (z: number) => 2.1 + h - Math.abs(z) * k + 0.14, L = 2.15
+  const fata = (s: number, d: number, m: Paint, t = 0.12, w = L, z0 = 0, z1 = 2) => <Plate key={`${s}${m}`} t={t} m={m} pts={[[-w, y(z0) + d, s * z0], [w, y(z0) + d, s * z0], [w, y(z1) + d, s * z1], [-w, y(z1) + d, s * z1]]} />
+  return <group position={[x, 0, 0]}><Box a={[-1.9, 0, -1.6]} b={[1.9, 2.1, 1.6]} m="facade" />{[-1, 1].map(d => <Box key={d} a={[d - 0.45, 0.75, 1.55]} b={[d + 0.45, 1.65, 1.63]} m="#4c626e" />)}
+    {terasa ? <><Box a={[-1.95, 2.1, -1.65]} b={[1.95, 2.5, 1.65]} m="steel" /><Box a={[-1.75, 2.3, -1.45]} b={[1.75, zapada ? 2.75 : 2.52, 1.45]} m={zapada ? ZAPADA : 'gravel'} /></>
+      : <>{[-1.89, 1.64].map(q => <Plate key={q} t={0.25} m="facade" pts={[[q + 0.25, 2.05, -1.6], [q + 0.25, 2.05, 1.6], [q + 0.25, 2.1 + h, 0]]} />)}{[-1, 1].map(s => fata(s, 0, fel === 'ceramica' ? LUT[0] : TABLA))}
+        {fel === 'ceramica' && [-1, 1].flatMap(s => sir(8).map(i => { const z = 0.25 * (i + 1); return <Rod key={`${s}${i}`} a={[-2.15, y(z) + 0.005, s * z]} b={[2.15, y(z) + 0.005, s * z]} r={0.03} m={LUT[i % 2 + 1]} /> }))}
+        {fel === 'metalica' && [-1, 1].flatMap(s => [...sir(18).map(i => { const q = -2.06 + i * 0.242; return <Rod key={`${s}${i}`} a={[q, y(0), 0]} b={[q, y(2), s * 2]} r={0.045} m={TABLA} /> }), ...sir(5).map(i => { const z = 0.4 * (i + 1); return <Rod key={`${s}r${i}`} a={[-2.15, y(z) + 0.02, s * z]} b={[2.15, y(z) + 0.02, s * z]} r={0.035} m="#2b3237" /> })])}{zapada && [-1, 1].map(s => fata(s, 0.2, ZAPADA, 0.2, 2.1, 0, 1.85))}</>}{children}</group>
+}
+const Curte = ({ w = 11.2, m = 'grass' }: { w?: number; m?: Paint }) => <Box a={[-w / 2, -0.12, -2.6]} b={[w / 2, 0, 2.8]} m={m} />
+const doua = { to: [0, 2.2, 0] as V3, dir: [-0.16, 0.42, 1] as V3, w: 12.4, h: 7.2 }
+/** Lucarnă: o fereastră ieșită din fața acoperișului, cu acoperișul ei. */
+const Lucarna = ({ x }: { x: number }) => <group position={[x, 0, 0]}><Box a={[-0.42, 2.3, 0.3]} b={[0.42, 3.35, 1.5]} m="facade" /><Box a={[-0.27, 2.75, 1.45]} b={[0.27, 3.25, 1.53]} m="#4c626e" /><Plate t={0.2} m="facade" pts={[[-0.42, 3.34, 1.5], [0.42, 3.34, 1.5], [0, 3.72, 1.5]]} />{[-1, 1].map(s => <Plate key={s} t={0.08} m={LUT[2]} pts={[[0, 3.84, 0.05], [0, 3.84, 1.65], [s * 0.55, 3.34, 1.65], [s * 0.55, 3.34, 0.3]]} />)}</group>
+
+/** Ultimul nivel, tăiat în față: pod, mansardă sau terasă. Izolația e galbenă. */
+function Sus({ fel, cutii, iz }: { fel: 'pod' | 'mansarda' | 'terasa'; cutii?: boolean; iz?: boolean }) {
+  const T = fel === 'terasa', X = 3.2, k = 0.9, R = 5.1, y = (x: number, d = 0) => R - Math.abs(x) * k - d, zf = 1.6, zb = -1.6
+  const strat = (d: number, t: number, m: Paint, x1: number, z1 = zf) => [-1, 1].map(s => <Plate key={`${m}${s}`} t={t} m={m} pts={[[0, y(0, d), zb], [0, y(0, d), z1], [s * x1, y(x1, d), z1], [s * x1, y(x1, d), zb]]} />)
+  return <>{[-1, 1].map(s => <Box key={s} a={[s * X, 0, zb]} b={[s * (X - 0.35), 1.9, zf]} m="hollowbrick" />)}<Box a={[-X + 0.35, 0, zb]} b={[X - 0.35, 1.9, zb + 0.15]} m="wallpaint" /><Box a={[-X, 1.9, zb]} b={[X, 2.12, zf]} m="concrete" />
+    {T ? <>{[-1, 1].map(s => <Box key={s} a={[s * X, 2.12, zb]} b={[s * (X - 0.25), 3, zf]} m="hollowbrick" />)}<Box a={[-X, 2.12, zb]} b={[X, 3, zb + 0.2]} m="plaster" /><Box a={[-X + 0.25, 2.12, zb + 0.2]} b={[X - 0.25, 2.55, zf]} m="sun" /><Box a={[-X + 0.25, 2.55, zb + 0.2]} b={[X - 0.25, 2.6, zf]} m="#2f3133" /><Box a={[-X + 0.25, 2.6, zb + 0.2]} b={[X - 0.25, 2.72, zf - 0.1]} m="gravel" /></>
+      : <><Plate t={0.12} m={fel === 'pod' ? 'wood' : 'wallpaint'} pts={[[-3, 2.12, zb + 0.12], [3, 2.12, zb + 0.12], [0, y(0, 0.2), zb + 0.12]]} />{strat(0, 0.13, 'rooftile', X + 0.5, zf + 0.1)}{[-1.35, -0.5, 0.4, 1.5].flatMap(z => [-1, 1].map(s => <Rod key={`${z}${s}`} a={[0, y(0, 0.3), z]} b={[s * (X + 0.3), y(X + 0.3, 0.3), z]} r={0.085} m="wood" />))}
+        {fel === 'mansarda' && <>{strat(0.2, 0.36, iz === false ? 'mineralwool' : 'sun', X - 0.25)}{strat(0.72, 0.05, 'gypsum', X - 0.75, zf - 0.03)}<Box a={[-X + 0.8, 2.12, zb + 0.15]} b={[X - 0.8, 2.18, zf]} m="floor" /><Box a={[-1.4, 2.18, -1.2]} b={[0.3, 2.5, 0.3]} m="fabric" /><Box a={[-1.4, 2.5, -1.2]} b={[-1, 2.64, 0.3]} m="fabric2" /></>}</>}
+    {cutii && <><Box a={[-1.3, 2.12, -0.7]} b={[-0.4, 2.75, 0.2]} m="#b58a5a" /><Box a={[-1.15, 2.75, -0.6]} b={[-0.5, 3.2, 0.05]} m="#c79c6b" /><Box a={[0.4, 2.12, -0.4]} b={[1.4, 2.62, 0.5]} m="#a97c4d" /></>}</>
+}
+const sus = { to: [0, 2.6, 0] as V3, dir: [0.3, 0.2, 1] as V3, w: 8.6, h: 6 }
+/** O pantă plină, lungă de `l` și înaltă de `h`. */
+const Pana = ({ x, l, h, m = 'facade' }: { x: number; l: number; h: number; m?: Paint }) => <><Box a={[x, -0.12, -0.8]} b={[x + l, 0, 0.8]} m="concrete" /><Plate t={1.4} m={m} pts={[[x, 0, 0.7], [x + l, 0, 0.7], [x + l, h, 0.7]]} /></>
+
+/** Desenele modulului: întâi lecția gratuită 5, apoi cele plătite. */
 export const pics: Pics = {
   ploaie: ({ value = 0 }) => <Show scenes={[{ alt: `${value} de litri, adică ${(value / 1000).toLocaleString('ro-RO')} cuburi de câte o mie de litri.`, shot: { to: [0, 0.75, 0], dir: [0.35, 0.55, 1], w: 8.4, h: 5 }, body: <>{Array.from({ length: 10 }, (_, i) => { const x = (i % 5) * 1.35 - 3.2, z = i < 5 ? 0.35 : -1.2, f = Math.max(0, Math.min(1, value / 1000 - i)); return <group key={i}><Box a={[x, 0, z]} b={[x + 1.05, 1.05, z + 1.05]} m="#dfe9ee" o={0.35} />{f > 0.01 && <Box a={[x + 0.03, 0.02, z + 0.03]} b={[x + 1.02, 0.02 + f, z + 1.02]} m={APA} />}</group> })}<Tag at={[0, 0, 2.3]}>un cub = 1.000 de litri</Tag></> }]} />,
   acoperis: () => <Show scenes={[
@@ -35,4 +88,38 @@ export const pics: Pics = {
   silicon: () => <Show scenes={[{ alt: 'Tabla de la baza coșului, lipită de cărămidă doar cu un cordon de silicon.', shot: { to: [0, 1, 0.6], dir: [0.55, 0.42, 1], w: 5.2, h: 3.4 }, floor: -1, body: <>
     <Plate m="rooftile" t={0.14} pts={[[-2.8, 1.7, -1.6], [2.8, 1.7, -1.6], [2.8, -0.4, 2.2], [-2.8, -0.4, 2.2]]} /><Box a={[-0.8, 0, -0.6]} b={[0.8, 2.9, 0.6]} m="brick" />
     <Plate m="#59646a" t={0.03} pts={[[-0.95, 0.88, 0.62], [0.95, 0.88, 0.62], [1.05, 0.28, 1.12], [-1.05, 0.28, 1.12]]} /><Plate m="#59646a" t={0.03} pts={[[0.81, 1.62, -0.62], [0.81, 0.92, 0.65], [1.15, 0.6, 0.65], [1.15, 1.3, -0.62]]} /><Line m="#f4f4f1" r={0.06} pts={[[-0.84, 0.92, 0.64], [0.84, 0.92, 0.64], [0.84, 1.62, -0.62]]} /><Tag at={[-0.2, 1.3, 0.75]}>silicon</Tag></> }]} />,
+  'acoperis-greutate': ({ value = 0 }) => <Show scenes={[{ alt: `Un cântar: în stânga o casă cu țiglă metalică, în dreapta una cu țiglă ceramică și ${value.toLocaleString('ro-RO')} tone în plus.`, shot: { to: [0, 2, 0], dir: [-0.12, 0.42, 1], w: 13, h: 7.8 }, body: <><Curte w={12.4} /><Casuta x={-3} fel="metalica" /><Casuta x={3} />
+    {sir(15).map(i => { const f = Math.max(0, Math.min(1, value - i)); return f > 0.01 && <Box key={i} a={[0.75 + (i % 8) * 0.56, 0, 2 + Math.floor(i / 8) * 0.56]} b={[1.23 + (i % 8) * 0.56, 0.48 * f, 2.48 + Math.floor(i / 8) * 0.56]} m="sun" /> })}<Tag at={[-3, 4.7, 0]}>metalică</Tag><Tag at={[3, 4.7, 0]}>ceramică</Tag><Tag at={[-3, 0.1, 2.9]}>un cub = o tonă</Tag></> }]} />,
+  'acoperis-invelitori': () => <Show scenes={[
+    vazuta('Țiglă ceramică', 'ceramica', 'Țigle de argilă, așezate una peste alta pe rigle din lemn.', [['bucăți separate', pe(0.9, 0.5, 0.4)]]),
+    vazuta('Țiglă metalică', 'metalica', 'Foi mari de tablă presate în formă de țiglă, prinse cu șuruburi.', [['șurub', pe(0.35, 0.45, 1.05)]]),
+    vazuta('Tablă fălțuită', 'falt', 'Foi lungi de tablă, cu margini ridicate între ele.', [['falț', pe(0.34, 0.5, 0.6)]]),
+    vazuta('Șindrilă', 'sindrila', 'Foi subțiri și întunecate, bătute pe un strat continuu de plăci din lemn.', [['astereală', pe(-1.9, 0.3, 0.9)]])]} />,
+  'acoperis-panta': () => <Show scenes={[{ alt: 'Două pante: la 12 grade urci 21 de centimetri la fiecare metru, la 35 de grade urci 70.', shot: { to: [0, 0.75, 0], dir: [0.12, 0.24, 1], w: 8.8, h: 4.6 }, floor: -0.12, body: <><Pana x={-3.4} l={3} h={0.64} /><Pana x={0.4} l={3} h={2.1} />
+    <Plate m={FALT} t={0.1} pts={[[-3.6, 0.07, 0.85], [-0.3, 0.77, 0.85], [-0.3, 0.77, -0.85], [-3.6, 0.07, -0.85]]} /><Plate m={LUT[0]} t={0.1} pts={[[0.25, 0.02, 0.85], [3.5, 2.29, 0.85], [3.5, 2.29, -0.85], [0.25, 0.02, -0.85]]} /><Tag at={[-1.9, 1.25, 0.8]}>12°: urci 21 cm pe metru</Tag><Tag at={[1.3, 2.25, 0.8]}>35°: urci 70 cm pe metru</Tag></> }]} />,
+  'acoperis-sistem': () => <Show start={1} scenes={[
+    { key: 'Doar foaia', alt: 'Foi de țiglă metalică pe grinzi, fără nimic dedesubt.', shot: bucata, floor: -1.7, body: <Bucata fel="metalica" gol /> },
+    { key: 'Tot sistemul', alt: 'Sub foaie sunt folia și șipcile, iar la margine jgheabul și opritorii de zăpadă, toate galbene.', shot: { ...bucata, to: [0, -0.3, 0.2], h: 4.5 }, floor: -1.8, body: <><Bucata fel="metalica" sun><Box a={[-2.2, -0.42, 1.8]} b={[2.2, -0.36, 2.1]} m="sun" /><Box a={[-2.2, -0.42, 2.06]} b={[2.2, -0.12, 2.12]} m="sun" />{[0.14, 0.3].map(y => <Rod key={y} a={[-0.8, y, 1.1]} b={[2.1, y, 1.1]} r={0.03} m="sun" />)}{[-0.6, 0.6, 1.8].map(x => <Box key={x} a={[x - 0.03, 0, 1.07]} b={[x + 0.03, 0.36, 1.13]} m="sun" />)}</Bucata>
+      <Tag at={pe(-1.75, 0.15, -1.2)}>șipci</Tag><Tag at={pe(-1.5, 0.15, 0.75)}>folie</Tag><Tag at={pe(1.1, 0.65, 1.1)}>opritor de zăpadă</Tag><Tag at={pe(0.2, -0.4, 2.3)}>jgheab</Tag></> }]} />,
+  'acoperis-oferte': () => <Show scenes={[{ alt: 'Două case la fel, cu țiglă metalică. Oferta A cere 90 de lei pe metru pătrat, oferta B 200.', shot: doua, floor: -0.12, body: <><Curte />{[-2.8, 2.8].map(x => <Casuta key={x} x={x} fel="metalica" />)}<Tag at={[-2.8, 4.7, 0]}>A: 90 lei/mp</Tag><Tag at={[2.8, 4.7, 0]}>B: 200 lei/mp</Tag></> }]} />,
+  'acoperis-flex': () => <Show scenes={[{ alt: 'Un flex taie o foaie de țiglă metalică. Scânteile sar pe tablă.', shot: { to: [0.1, 0.1, 0.2], dir: [-0.42, 0.62, 1], w: 5.4, h: 3.5 }, floor: -1.7, body: <Bucata fel="metalica"><Box a={[0.62, 0.05, -0.1]} b={[0.66, 0.11, 1.78]} m={INK} />
+    <Rod a={[0.6, 0.42, -0.1]} b={[0.68, 0.42, -0.1]} r={0.42} m="#b9c0c4" /><Rod a={[0.68, 0.42, -0.1]} b={[0.98, 0.42, -0.1]} r={0.13} m="steel" /><Rod a={[0.9, 0.42, 0]} b={[0.9, 0.75, -1.35]} r={0.17} m="#2f6f8f" /><Rod a={[0.9, 0.75, -1.35]} b={[0.9, 0.79, -1.55]} r={0.12} m={INK} />
+    {sir(26).map(i => <Ball key={i} at={[0.6 - ((i * 37) % 26) * 0.045, 0.12 + ((i * 11) % 7) * 0.05, 0.3 + ((i * 17) % 23) * 0.06]} r={0.02 + (i % 3) * 0.008} m={EMBER} />)}</Bucata> }]} />,
+  'acoperis-jgheab': () => <Show scenes={[{ alt: 'Marginea unui acoperiș, cu un jgheab lung de 10 metri și un burlan la capătul din dreapta.', shot: { to: [0, 1.25, 0.8], dir: [-0.12, 0.2, 1], w: 9.4, h: 4.4 }, floor: 0, body: <><Box a={[-4, 0, -1]} b={[4, 2, 0]} m="facade" />{[-2.4, 0, 2].map(x => <Box key={x} a={[x - 0.5, 0.5, -0.05]} b={[x + 0.5, 1.5, 0.05]} m="#4c626e" />)}<Plate m="rooftile" t={0.14} pts={[[-4.2, 3.1, -1], [4.2, 3.1, -1], [4.2, 2.15, 0.6], [-4.2, 2.15, 0.6]]} />
+    <group position={[0, 1.93, 0]} rotation-z={-0.014}><Box a={[-4.2, -0.1, 0.55]} b={[4.2, -0.06, 0.85]} m="sun" /><Box a={[-4.2, -0.1, 0.82]} b={[4.2, 0.14, 0.86]} m="sun" /></group><Line m="sun" r={0.09} pts={[[3.9, 1.8, 0.7], [3.9, 1.5, 0.15], [3.9, 0.1, 0.15]]} /><Tag at={[-2.2, 1.72, 0.9]} sun>jgheab, 10 m</Tag><Tag at={[3.35, 0.75, 0.3]} sun>burlan</Tag></> }]} />,
+  'acoperis-alegere': () => <Show scenes={[{ alt: 'Aceeași casă, o dată cu țiglă ceramică și o dată cu țiglă metalică.', shot: doua, floor: -0.12, body: <><Curte /><Casuta x={-2.8} /><Casuta x={2.8} fel="metalica" /><Tag at={[-2.8, 4.7, 0]}>ceramică</Tag><Tag at={[2.8, 4.7, 0]}>metalică</Tag></> }]} />,
+  'acoperis-coama': ({ value = 0 }) => { const y = 2.4 + value; return <Show scenes={[{ alt: `O casă lată de 8 metri, tăiată. Coama e la ${value.toLocaleString('ro-RO')} metri peste pereți.`, shot: { to: [0, 4.1, 0], dir: [0.22, 0.14, 1], w: 12.4, h: 9.4 }, body: <><Box a={[-5.2, -0.12, -2]} b={[5.2, 0, 2.6]} m="grass" />{[-1, 1].map(s => <Box key={s} a={[s * 4, 0, -1.6]} b={[s * 3.65, 2.4, 1.6]} m="hollowbrick" />)}<Box a={[-3.65, 0, -1.6]} b={[3.65, 2.4, -1.45]} m="wallpaint" /><Box a={[-4, 2.2, -1.6]} b={[4, 2.4, 1.6]} m="concrete" /><Plate m="plaster" t={0.15} pts={[[-3.9, 2.4, -1.45], [3.9, 2.4, -1.45], [0, y, -1.45]]} />
+    {[-1, 1].map(s => <Plate key={s} m="rooftile" t={0.16} pts={[[0, y + 0.16, -1.8], [0, y + 0.16, 1.7], [s * 4.4, 2.56 - value * 0.1, 1.7], [s * 4.4, 2.56 - value * 0.1, -1.8]]} />)}<Line pts={[[0, 2.4, 1.75], [0, y, 1.75]]} r={0.06} /><Line pts={[[-4, 0.5, 1.75], [4, 0.5, 1.75]]} m={INK} r={0.03} /><Tag at={[0, 0.5, 1.9]}>8 m</Tag><Tag at={[0, y + 0.65, 0]}>coamă</Tag><Tag at={[0, 2.4 + value / 2, 1.9]} sun>{`${value.toLocaleString('ro-RO')} m`}</Tag></> }]} /> },
+  'acoperis-forme': () => <Show scenes={([['Două ape', 'doua-ape', 36, 'două fețe înclinate și un perete triunghiular la capăt'], ['Patru ape', 'patru-ape', 30, 'patru fețe înclinate'], ['O apă', 'o-apa', 12, 'o singură față înclinată'], ['Terasă', 'terasa', 2, 'acoperișul aproape drept']] as const).map(([key, roof, pitch, alt]) => ({ key, alt: `Casa cu ${alt}.`, shot: { ...TOATA, to: [0, 2, 0] as V3, dir: [-0.8, 0.62, 1] as V3, w: 18.5, h: 12 }, house: { p: { ...PARTER, roof, pitch }, upTo: 'finisaje' as const } }))} />,
+  'acoperis-grade': () => <Show scenes={[{ alt: 'Patru pante, de la aproape dreaptă la 45 de grade.', shot: { to: [0.1, 0.8, 0], dir: [0.02, 0.24, 1], w: 11, h: 4.8 }, floor: -0.12, body: <>{([[2, 1], [25, 14], [58, 30], [100, 45]] as const).map(([p, g], i) => { const x = -4.5 + i * 2.35; return <group key={p}><Pana x={x} l={1.95} h={(1.95 * p) / 100} m={p === 58 ? 'sun' : 'facade'} /><Tag at={[x + 0.95, -0.25, 1.1]}>{`${p}% = ${g}°`}</Tag></group> })}</> }]} />,
+  'acoperis-lucarne': () => <Show scenes={[{ alt: 'O casă cu acoperiș în două ape, cu trei lucarne pe el.', shot: { to: [0, 2.1, 0.2], dir: [-0.42, 0.42, 1], w: 7.4, h: 5 }, floor: -0.12, body: <><Curte w={6.4} /><Casuta>{[-1.3, 0, 1.3].map(x => <Lucarna key={x} x={x} />)}</Casuta><Tag at={[1.3, 4.15, 1]}>lucarnă</Tag><Tag at={[-2.2, 1.85, 2.2]}>streașină</Tag></> }]} />,
+  'acoperis-spatii': () => <Show start={1} scenes={[
+    { key: 'Pod', alt: 'Ultimul nivel, tăiat. Sub acoperiș e un spațiu gol, cu grinzile la vedere.', shot: sus, body: <><Sus fel="pod" /><Tag at={[0, 3.2, 1.6]}>neîncălzit</Tag><Tag at={[0, 1, 1.6]}>cald</Tag></> },
+    { key: 'Mansardă', alt: 'Sub acoperiș e o cameră. Izolația galbenă urcă pe sub acoperiș.', shot: sus, body: <><Sus fel="mansarda" /><Tag at={[1, 3, 1.6]}>cald</Tag><Tag at={[0, 1, 1.6]}>cald</Tag></> },
+    { key: 'Terasă', alt: 'Izolația galbenă stă pe placa de beton, sub membrană și pietriș.', shot: { ...sus, to: [0, 1.6, 0], dir: [0.3, 0.34, 1], h: 4.6 }, body: <><Sus fel="terasa" /><Tag at={[-1.6, 2.35, 1.7]} sun>izolație</Tag><Tag at={[0, 1, 1.6]}>cald</Tag></> }]} />,
+  'acoperis-pod': () => <Show scenes={[{ alt: 'Un pod cu cutii, fără izolație, peste ultimul nivel al casei.', shot: sus, body: <><Sus fel="pod" cutii /><Tag at={[0, 1, 1.6]}>ultimul nivel</Tag></> }]} />,
+  'acoperis-vata': ({ value = 0 }) => { const t = value / 100 * 3.4; return <Show scenes={[{ alt: `O bucată de acoperiș cu ${value} de centimetri de vată sub ea.`, shot: { to: [0, -1.1, 0], dir: [-0.4, 0.3, 1], w: 7, h: 5.4 }, floor: -3.9, body: <><group rotation-z={0.35}><Box a={[-2.2, 0.12, -1.3]} b={[2.2, 0.24, 1.3]} m="rooftile" />{[-1.9, -0.95, 0, 0.95, 1.9].map(x => <Box key={x} a={[x - 0.07, 0, -1.25]} b={[x + 0.07, 0.12, 1.25]} m="wood" />)}<Box a={[-2.2, -t, -1.25]} b={[2.2, 0, 1.25]} m="mineralwool" /><Box a={[-2.2, -t - 0.07, -1.25]} b={[2.2, -t, 1.25]} m="gypsum" /></group><Tag at={[0.1 + t * 0.17, -t / 2, 1.4]} sun>{`${value} cm`}</Tag></> }]} /> },
+  'acoperis-pete': () => <Show scenes={[{ alt: 'O mansardă cu pete la îmbinările tavanului înclinat.', shot: { to: [0, 3.35, 0], dir: [0.34, -0.02, 1], w: 6, h: 3.7 }, body: <><Sus fel="mansarda" iz={false} />
+    {[-1, 1].flatMap(s => [-0.7, 0.4].map(z => { const p = (x: number, d = 0, dz = 0): V3 => [s * (x - 0.9 * d), 5.1 - x * 0.9 - 0.79 - d, z + dz]; return <group key={`${s}${z}`}><Line pts={[p(0.2), p(2.2)]} r={0.01} m="#b9bab5" />{([[0.55, 0, 0.13], [0.72, 0.06, 0.1], [1.2, -0.03, 0.17], [1.4, 0.05, 0.12], [1.75, 0, 0.1]] as const).map(([x, dz, r]) => <group key={x}><Rod a={p(x, 0, dz)} b={p(x, 0.008, dz)} r={r} m="#d9c79d" /><Rod a={p(x, 0.008, dz)} b={p(x, 0.012, dz)} r={r * 0.65} m="#c0a672" /></group>)}</group> }))}</> }]} />,
+  'acoperis-zapada': () => <Show scenes={[{ alt: 'Iarna, la deal: o casă cu acoperiș în două ape și una cu terasă, amândouă cu zăpadă.', shot: doua, floor: -0.12, body: <><Curte m={ZAPADA} /><Casuta x={-2.8} fel="metalica" zapada /><Casuta x={2.8} terasa zapada /></> }]} />,
 }
