@@ -49,6 +49,13 @@ export type Figure =
 /** Desenele pașilor, din `src/ui/desene/`. */
 export type PicId = 'verificari' | 'limite' | 'pot' | 'loturi' | 'fundatie' | 'oferta' | 'taietura' | 'masuri' | 'perete' | 'pereti' | 'soare' | 'arc' | 'baie'
   | 'greutate' | 'talpa' | 'fisura' | 'inghet' | 'fundatii' | 'colt'
+  | 'autobuz' | 'forte' | 'rama' | 'armatura' | 'portant' | 'zid'
+  | 'ploaie' | 'acoperis' | 'doua' | 'margini' | 'pata' | 'silicon'
+  | 'laturi' | 'umbrire' | 'geam' | 'tripan' | 'izolatie'
+  | 'fierbator' | 'curent' | 'protectii' | 'masina' | 'scurgere' | 'chiuveta' | 'siguranta'
+  | 'ger' | 'pierderi' | 'podul' | 'tur' | 'aer' | 'dormitor' | 'oferte'
+  | 'valuri' | 'tencuiala' | 'ordine' | 'uscare' | 'dus' | 'lumina' | 'prize'
+  | 'igrasie' | 'fisuri' | 'azbest' | 'tine' | 'grosime' | 'gaz' | 'reguli' | 'casaveche'
 
 /** Textele acceptă doar **bold**. Fără alt markdown, fără HTML, fără emoji. */
 export type Step = StepBase & {

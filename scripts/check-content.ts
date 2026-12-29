@@ -36,8 +36,8 @@ const step = (w: string, s: Step) => {
 const mods = await load('src/content/modules'), mats = await load('src/content/materials'), comps = await load('src/content/comparisons')
 const lessonIds = new Set<string>()
 let lessons = 0, steps = 0
-for (const [f, mod] of mods as [string, Module][]) {
-  const m = withFree(mod)
+for (const m of withFree((mods as [string, Module][]).map(([, m]) => m))) {
+  const f = `${m.id}.ts`
   text(f, m)
   for (const l of m.lessons) {
     lessons++; steps += l.steps.length

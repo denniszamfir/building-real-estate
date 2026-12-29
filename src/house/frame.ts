@@ -11,6 +11,15 @@ export const LESSON_INSET = { left: 480, right: 20, top: 80, bottom: 100 }
 type Size = { width: number; height: number }
 type Inset = NonNullable<SceneProps['inset']>
 
+/** Un cadru ales de lecție: spre ce punct privește, din ce direcție și câți metri trebuie să încapă. */
+export interface Shot { to: [number, number, number]; dir: [number, number, number]; w: number; h: number }
+/** Camera pentru un cadru ales: metrii ceruți încap în zona liberă, oricât de lată e. */
+export function shoot({ to: [tx, ty, tz], dir, w, h }: Shot, { width, height }: Size, { left = 0, right = 0, top = 0, bottom = 0 }: Inset = {}) {
+  const fw = Math.max(40, width - left - right), fh = Math.max(40, height - top - bottom), px = Math.max(w / fw, h / fh)
+  const d = new THREE.Vector3(...dir).setLength((px * height) / 2 / Math.tan((FOV * Math.PI) / 360))
+  return { eye: [tx + d.x, ty + d.y, tz + d.z] as const, tx, ty, tz, shift: [(right - left) / 2, (bottom - top) / 2] as const }
+}
+
 /** De unde privește camera și cu cât se mută imaginea, ca să rămână în zona liberă casa și, dacă primește, punctele din `fit`. */
 export function frame({ built, view, level, vault = false, west = false, size, inset, zoom, fit = [] }: { built: Pick<Built, 'topY' | 'outer' | 'vault' | 'pieces'>; view: View; level: number; vault?: boolean; /** din exterior, privește dinspre peretele de vest */ west?: boolean; size: Size; inset: Inset; zoom: number; fit?: Pick<Pin, 'at'>[] }) {
   const open = view === 'desfacuta', { left: l = 0, top: t = 0, bottom: b = 0 } = inset, r = (inset.right ?? 0) + (open ? PIN_BOX.SIDE : 0), { width: w, height: h } = size
