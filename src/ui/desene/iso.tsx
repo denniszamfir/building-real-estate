@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 
 /** Piesele comune ale desenelor văzute dintr-o parte, cu pământul tăiat. Mărimile sunt în metri. */
 const C = Math.cos(Math.PI / 6)
@@ -28,3 +28,11 @@ export function Tag({ x, y, text, sun, k = 1 }: { x: number; y: number; text: st
 export const Fence = ({ w, d }: { w: number; d: number }) => <g><polygon points={rect(0, 0, w, d, .15)} fill="none" stroke="#ff6a24" strokeWidth={.34} strokeDasharray="1.1 .8" />{([[0, 0], [w, 0], [w, d], [0, d]] as const).map(([x, y]) => <g key={`${x}-${y}`}><Line a={[x, y]} b={[x, y, 2]} strokeWidth={.42} stroke="#7a4a2a" /><circle cx={xy(x, y, 2)[0]} cy={xy(x, y, 2)[1]} r={.62} fill="#ff6a24" /></g>)}</g>
 export const Pole = ({ x, y }: { x: number; y: number }) => <g><Line a={[x, y]} b={[x, y, 9]} strokeWidth={.5} stroke="#5b6266" /><Line a={[x - 1.4, y, 8.2]} b={[x + 1.4, y, 8.2]} strokeWidth={.4} stroke="#5b6266" /></g>
 export const Svg = ({ box, label, children }: { box: string; label: string; children: ReactNode }) => <svg viewBox={box} role="img" aria-label={label}>{children}</svg>
+export const T = ({ x, y, s, children, fill = '#15181a', w = 500 }: { x: number; y: number; s: number; children: ReactNode; fill?: string; w?: number }) => <text x={x} y={y} textAnchor="middle" style={{ fontSize: s, fill, fontWeight: w }}>{children}</text>
+
+/** Același desen, pe etape: fiecare buton arată altă etapă. */
+export function Stages({ keys, start = 0 }: { keys: [string, ReactNode][]; start?: number }) {
+  const [on, setOn] = useState(start)
+  return <div className="pic pic--pick"><div className="pic__stage">{keys.map(([k, g], i) => <div key={k} className={i === on ? 'is-on' : ''} aria-hidden={i !== on}>{g}</div>)}</div>
+    <div className="pic__keys" role="group" aria-label="Arată pe desen" style={{ gridTemplateColumns: `repeat(${keys.length}, 1fr)` }}>{keys.map(([k], i) => <button key={k} type="button" aria-pressed={on === i} onClick={() => setOn(i)}><i className="num">{i + 1}</i>{k}</button>)}</div></div>
+}

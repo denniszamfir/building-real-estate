@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { MODEL_HOUSE } from '../../engine/params.ts'
 import { Plan2D } from '../../house/Plan2D.tsx'
-import { Grass, Ground, Line, poly, rect, Svg, Tag, xy } from './iso.tsx'
+import { Grass, Ground, Line, poly, rect, Stages, Svg, T, Tag, xy } from './iso.tsx'
 import type { PicProps } from './Pic.tsx'
 
 const INK = '#15181a', SUN = '#ffc93c', EMBER = '#ff6a24', ICE = '#a9cdea'
@@ -31,14 +31,7 @@ function Cut() {
   return <g><polygon points={rect(0, 0, W, D, .02)} fill="#d9b98c" />{walls.map(([x0, z0, x1, z1, glass], i) => <Wall key={i} {...{ x0, z0, x1, z1, glass }} />)}</g>
 }
 
-/** Același desen, pe etape: fiecare buton arată altă etapă. */
-function Stages({ keys, start = 0 }: { keys: [string, ReactNode][]; start?: number }) {
-  const [on, setOn] = useState(start)
-  return <div className="pic pic--pick"><div className="pic__stage">{keys.map(([k, g], i) => <div key={k} className={i === on ? 'is-on' : ''} aria-hidden={i !== on}>{g}</div>)}</div>
-    <div className="pic__keys" role="group" aria-label="Arată pe desen" style={{ gridTemplateColumns: `repeat(${keys.length}, 1fr)` }}>{keys.map(([k], i) => <button key={k} type="button" aria-pressed={on === i} onClick={() => setOn(i)}><i className="num">{i + 1}</i>{k}</button>)}</div></div>
-}
 const BOX = '-10.6 -12.4 22.4 23'
-const T = ({ x, y, s, children, fill = INK, w = 500 }: { x: number; y: number; s: number; children: ReactNode; fill?: string; w?: number }) => <text x={x} y={y} textAnchor="middle" style={{ fontSize: s, fill, fontWeight: w }}>{children}</text>
 
 /** Un plan mic: 16 × 12 unități, adică 10 × 7,5 m. Ușile au circa 90 cm. */
 const Mini = () => <g fill="none" stroke={INK} strokeWidth={.64} strokeLinecap="square"><path d="M0 12V0H16V12M0 12H3M7 12H10M12.1 12H16M0 6H5M7.1 6H16M9 0V2M9 4.1V6" /><path d="M3.3 11.85H6.7M3.3 12.15H6.7" strokeWidth={.14} /><path d="M10.32 11.7V10.2A1.5 1.5 0 0 1 11.8 11.7M5.32 5.7V4.2A1.5 1.5 0 0 1 6.8 5.7" strokeWidth={.18} strokeLinecap="butt" /></g>

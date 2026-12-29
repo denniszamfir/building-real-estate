@@ -7,7 +7,7 @@ const free = LESSONS.filter(l => l.hook)
 const rows = (s: (typeof LESSONS)[number]['steps'][number]) => (s.type === 'match' ? s.pairs.length : s.type === 'order' ? s.items.length : 0)
 
 describe('lecțiile gratuite', () => {
-  it('sunt primele în modulul lor', () => { expect(free.map(l => l.id)).toEqual(['teren-gratuit', 'proiect-gratuit']); for (const l of free) expect(l.module.lessons[0].id).toBe(l.id) })
+  it('sunt primele în modulul lor', () => { expect(free.map(l => l.id)).toEqual(['teren-gratuit', 'proiect-gratuit', 'fundatie-gratuit']); for (const l of free) expect(l.module.lessons[0].id).toBe(l.id) })
   it('nu schimbă pașii din care sunt făcute', () => {
     const s = lessonById('teren-buget-pe-etape')!.steps[0]
     expect(s.pic).toBeUndefined(); expect(s.type === 'estimate' && s.question).not.toBe(free[0].steps[0].type === 'estimate' && free[0].steps[0].question)
