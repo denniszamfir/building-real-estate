@@ -55,7 +55,7 @@ const lectii: Paid = mods => {
       id: 'incalzire-pardoseala-radiatoare-aer', title: 'Pardoseală, radiatoare și aer proaspăt', minutes: 11,
       goal: 'La final știi ce alegi între pardoseală și radiatoare, în ce ordine se montează și cum aduci aer proaspăt fără să pierzi căldura.',
       steps: [
-        { ...S(D, 1, 'estimate'), pic: 'incalzire-doua-radiatoare' },
+        { ...S(D, 1, 'estimate'), pic: 'incalzire-doua-radiatoare', max: 2200 },
         { type: 'text', title: 'Suprafață mare, apă mai rece', pic: 'incalzire-suprafata', body: [
           'Apa pleacă de la sursă **pe tur** și se întoarce **pe retur**. O suprafață mare încălzește camera și cu apă mai rece. Pardoselii îi ajung 35 °C, radiatoarelor mari 50 °C, iar cele vechi și mici cer pe la 70 °C. Cu apă mai rece, pompa consumă mai puțin, iar centrala în condensație recuperează mai multă căldură.',
           'La o casă nouă alegi de obicei pardoseala: 110-280 lei/m² montată, fără șapă și fără sursă. La o renovare, radiatoarele mari te scapă de spart podeaua. Unul de oțel, de 600 x 1000 mm, pornește de la circa 290 lei, plus robineți și montaj.',
