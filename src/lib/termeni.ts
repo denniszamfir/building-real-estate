@@ -1,9 +1,10 @@
-import { MODULES } from '../content/index.ts'
+import { CHAPTERS } from '../content/index.ts'
 import type { Figure, ModuleId, Step } from '../content/types.ts'
 import { fold, words } from '../pages/materiale/text.ts'
 
-export interface Sense { def: string; modules: string[] }
-export interface Term { key: string; term: string; senses: Sense[]; modules: string[] }
+/** `modules` sunt capitolele, nu modulele unite: „coloană” are alt sens la apă decât la curent. */
+export interface Sense { def: string; modules: ModuleId[] }
+export interface Term { key: string; term: string; senses: Sense[]; modules: ModuleId[] }
 
 /** „Lucrare ascunsă” și „Lucrări ascunse” sunt același termen; „Lambda (λ)” la fel cu „Lambda”. */
 const keyOf = (t: string) => { const w = words(t.replace(/\(.*?\)/g, '')); return w.length > 1 ? w.map(x => x.slice(0, 5)).join(' ') : w.join('') || fold(t) }
@@ -13,7 +14,7 @@ const stems = (s: string) => new Set(words(s).filter(w => w.length > 3 && !FILLE
 const sameSense = (a: string, b: string) => { const x = stems(a), y = stems(b); let n = 0; x.forEach(w => y.has(w) && n++); return n > 0 }
 export const TERMS: Term[] = (() => {
   const by = new Map<string, Term>()
-  for (const m of MODULES) for (const g of m.glossary) {
+  for (const m of CHAPTERS) for (const g of m.glossary) {
     const k = keyOf(g.term), t = by.get(k)
     if (!t) { by.set(k, { key: k, term: g.term, senses: [{ def: g.def, modules: [m.id] }], modules: [m.id] }); continue }
     if (!t.modules.includes(m.id)) t.modules.push(m.id)
@@ -51,7 +52,7 @@ const same = (p: Piece, w: string) => {
 }
 
 /** Fiecare formă din glosare duce la termenul din dicționar; formele lungi se caută primele. */
-const FORMS = MODULES.flatMap(m => m.glossary.map(g => ({ key: keyOf(g.term), parts: pieces(g.term) }))).filter((f, i, all) => f.parts.length && all.findIndex(o => JSON.stringify(o) === JSON.stringify(f)) === i).sort((a, b) => b.parts.length - a.parts.length)
+const FORMS = CHAPTERS.flatMap(m => m.glossary.map(g => ({ key: keyOf(g.term), parts: pieces(g.term) }))).filter((f, i, all) => f.parts.length && all.findIndex(o => JSON.stringify(o) === JSON.stringify(f)) === i).sort((a, b) => b.parts.length - a.parts.length)
 const BY_KEY = new Map(TERMS.map(t => [t.key, t]))
 const here = (key: string, m: ModuleId) => { const t = BY_KEY.get(key)!, also = LOCAL[t.term]; return !also || also.includes(m) || t.modules.includes(m) }
 

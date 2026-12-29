@@ -29,7 +29,7 @@ export default function Lectie({ id }: { id: string }) {
   useEffect(() => { main.current?.scrollTo(0, 0); setSeen(s => Math.max(s, i)); if (lesson && i < n) bookmark(id, i) }, [i])
   const terms = useMemo(() => {
     if (!lesson || !step) return null
-    const all = textsOf(step), m = lesson.module.id
+    const all = textsOf(step), m = step.chapter ?? lesson.chapter
     return { inline: marks(m, all).inline, chips: (extra: string[]) => marks(m, { ...all, buttons: [...(all.buttons ?? []), ...extra] }).chips }
   }, [id, i])
   if (!lesson) return <main className="page"><div className="wrap empty"><h2>Lecția asta nu există</h2><p>Poate linkul e vechi. Toate lecțiile sunt în listă.</p><LinkButton href={href('lectii')}>Vezi lecțiile</LinkButton></div></main>

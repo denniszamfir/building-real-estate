@@ -21,8 +21,8 @@ let corpus: { l: (typeof LESSONS)[number]; title: string; text: string }[] | und
 export function lessonsFor(m: Material) {
   corpus ??= LESSONS.map(l => ({ l, title: fold(l.title), text: fold(JSON.stringify([l.goal, l.steps, l.remember])) }))
   const re = new RegExp(SPOKEN[m.id] ?? fold(m.name.split(' (')[0]).replace(/[^a-z0-9 -]/g, '.'), 'g'), home = MOBILIER.test(m.id) ? 'interior' : MODULE_OF[m.category]
-  const seen = corpus.map(c => ({ l: c.l, n: (c.title.match(re)?.length ?? 0) * 8 + (c.text.match(re)?.length ?? 0) })).filter(x => x.n), strong = seen.filter(x => x.n > 1 && (x.n > 3 || x.l.module.id === home))
-  const at = (x: (typeof seen)[number]) => x.n + (x.l.module.id === home ? 2 : 0), found = (strong.length ? strong : seen).sort((a, b) => at(b) - at(a)).slice(0, strong.length ? 3 : 1)
-  return found.length ? { found: true, lessons: found.map(x => x.l) } : { found: false, lessons: LESSONS.filter(l => l.module.id === home).slice(0, 2) }
+  const seen = corpus.map(c => ({ l: c.l, n: (c.title.match(re)?.length ?? 0) * 8 + (c.text.match(re)?.length ?? 0) })).filter(x => x.n), strong = seen.filter(x => x.n > 1 && (x.n > 3 || x.l.chapter === home))
+  const at = (x: (typeof seen)[number]) => x.n + (x.l.chapter === home ? 2 : 0), found = (strong.length ? strong : seen).sort((a, b) => at(b) - at(a)).slice(0, strong.length ? 3 : 1)
+  return found.length ? { found: true, lessons: found.map(x => x.l) } : { found: false, lessons: LESSONS.filter(l => l.chapter === home).slice(0, 2) }
 }
 export const comparisonsFor = (id: string) => COMPARISONS.filter(c => c.options.some(o => o.materialId === id))
