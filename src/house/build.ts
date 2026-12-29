@@ -11,6 +11,8 @@ import { piecesOf, type Piece } from './pieces.ts'
 export type Mat =
   | Texture | 'steel' | 'frame' | 'pane' | 'facade' | 'plinth' | 'wire' | 'cold' | 'hot' | 'drain' | 'heat' | 'air-in' | 'air-out' | 'device'
   | 'floor' | 'wallpaint' | 'joinery' | 'fabric' | 'fabric2' | 'accent' | 'ceramic' | 'door' | 'deck' | 'grass' | 'string' | 'worktop' | 'leaf' | 'roofing' | 'seam' | 'wetfloor' | 'lining' | 'mullion' | 'fieldstone' | 'chimney'
+  // betonul, pe piese, ca lecțiile să o poată arăta pe fiecare
+  | 'stalpisor' | 'centura' | 'buiandrug'
 
 export interface Part {
   layer: HouseLayer; mat: Mat; geometry: THREE.BufferGeometry; key: string
@@ -24,6 +26,7 @@ export interface Built {
 }
 export interface Pin { layer: HouseLayer; at: [number, number, number]; title: string; text: string }
 
+export const BETOANE: Mat[] = ['stalpisor', 'centura', 'buiandrug']
 type V3 = [number, number, number]
 /** Un gol în perete; `top` e marginea de sus, dacă nu e dreaptă. */
 interface Hole { u: number; y: number; w: number; h: number; top?: [number, number][] }
@@ -47,7 +50,7 @@ const seams = (half: number, west = half) => {
 }
 /** Fața de jos a copertinei balconului, de la podeaua etajului, și cât trece acoperișul de marginea balconului. */
 const CANOPY = 2.45, PORCH = 0.25
-const scaleOf = (m: Mat) => TILE_M[m as Texture] ?? { facade: 2, floor: 1.6, deck: 1.2, roofing: 1.8, wetfloor: 1.2, joinery: 1.2, plinth: 2, lining: 1.2, fieldstone: 2, chimney: 1.52 }[m as string] ?? 1
+export const scaleOf = (m: Mat) => TILE_M[m as Texture] ?? (BETOANE.includes(m) ? TILE_M.concrete : undefined) ?? { facade: 2, floor: 1.6, deck: 1.2, roofing: 1.8, wetfloor: 1.2, joinery: 1.2, plinth: 2, lining: 1.2, fieldstone: 2, chimney: 1.52 }[m as string] ?? 1
 
 class Kit {
   private bins = new Map<string, { layer: HouseLayer; mat: Mat; list: { geo: THREE.BufferGeometry; piece: number }[] }>()
@@ -155,7 +158,7 @@ function stitch(g: THREE.BufferGeometry) {
   return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)).setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3))
 }
 
-function worldUv(g: THREE.BufferGeometry, s: number) {
+export function worldUv(g: THREE.BufferGeometry, s: number) {
   const p = g.attributes.position, n = g.attributes.normal, uv = new Float32Array(p.count * 2)
   for (let i = 0; i < p.count; i++) {
     const nx = Math.abs(n.getX(i)), ny = Math.abs(n.getY(i)), nz = Math.abs(n.getZ(i))
@@ -323,17 +326,17 @@ export function buildHouse(p: HouseParams, plan: Plan = makePlan(p)): Built {
       for (let u = -L / 2; u <= L / 2 + 0.01; u += 0.6) if (!holesOf(l, side, f, L).some(h => u > h.u - 0.03 && u < h.u + h.w + 0.03)) k.add('structura', 'wood', onSide(side, tm - 0.15 - LIP, y)(new THREE.BoxGeometry(0.05, CLEAR - LIP, 0.15).translate(Math.min(u, L / 2 - 0.03), (CLEAR + LIP) / 2, 0.075)))
       for (const yy of glass ? [] : [LIP, CLEAR]) k.add('structura', 'wood', onSide(side, tm - 0.15 - LIP, y)(new THREE.BoxGeometry(L + 0.3, 0.05, 0.15).translate(0, yy + 0.025, 0.075)))
     } else if (glass) {
-      for (const s of [-1, 1]) k.add('structura', 'concrete', onSide(side, -0.004, y)(new THREE.BoxGeometry(GABLE.corner + LIP, 0.25, tm + 0.012).translate(s * (L - GABLE.corner - LIP) / 2, CLEAR + 0.125, tm / 2 + 0.002)))
+      for (const s of [-1, 1]) k.add('structura', 'centura', onSide(side, -0.004, y)(new THREE.BoxGeometry(GABLE.corner + LIP, 0.25, tm + 0.012).translate(s * (L - GABLE.corner - LIP) / 2, CLEAR + 0.125, tm / 2 + 0.002)))
     } else {
-      k.add('structura', 'concrete', onSide(side, -0.004, y)(new THREE.BoxGeometry(L + (long ? 2 * tm + 0.012 : 0), 0.25 - bare, tm + 0.012).translate(0, CLEAR + (0.25 - bare) / 2, tm / 2 + 0.002)))
-      for (const h of holesOf(l, side, f, L)) k.add('structura', 'concrete', onSide(side, -0.004, y)(new THREE.BoxGeometry(h.w + 0.5, 0.2 + LIP, tm + 0.012).translate(h.u + h.w / 2, h.y + h.h + (0.2 - LIP) / 2, tm / 2 + 0.002)))
+      k.add('structura', 'centura', onSide(side, -0.004, y)(new THREE.BoxGeometry(L + (long ? 2 * tm + 0.008 : 0), 0.25 - bare, tm + 0.012).translate(0, CLEAR + (0.25 - bare) / 2, tm / 2 + 0.002)))
+      for (const h of holesOf(l, side, f, L)) k.add('structura', 'buiandrug', onSide(side, -0.004, y)(new THREE.BoxGeometry(h.w + 0.5, 0.2 + LIP, tm + 0.012).translate(h.u + h.w / 2, h.y + h.h + (0.2 - LIP) / 2, tm / 2 + 0.002)))
     }
   }
   if (p.wall !== 'lemn') for (let l = 0; l < p.floors; l++) {
     k.piece = k.at('pereti', l)
     const y = l * STOREY, c = 0.262
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.put('structura', 'concrete', sx * (hx + tm / 2), y - LIP, sz * (hz + tm / 2), c, CLEAR + LIP, c)
-    for (const w of plan.inner.filter(w => w.level === l && w.axis === 'x' && w.to - w.from > 1)) for (const [x, s] of [[w.from, -1], [w.to, 1]]) if ((x < 0.01 && !holesOf(l, 'vest', false, D)[0]?.top) || x > W - 0.01) k.put('structura', 'concrete', X(x) + s * tm / 2, y - LIP, Z(w.pos), c, CLEAR + LIP, c)
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.put('structura', 'stalpisor', sx * (hx + tm / 2), y - LIP, sz * (hz + tm / 2), c, CLEAR + LIP, c)
+    for (const w of plan.inner.filter(w => w.level === l && w.axis === 'x' && w.to - w.from > 1)) for (const [x, s] of [[w.from, -1], [w.to, 1]]) if ((x < 0.01 && !holesOf(l, 'vest', false, D)[0]?.top) || x > W - 0.01) k.put('structura', 'stalpisor', X(x) + s * tm / 2, y - LIP, Z(w.pos), c, CLEAR + LIP, c)
   }
   const plinthH = 0.35
   k.piece = k.at('pereti')

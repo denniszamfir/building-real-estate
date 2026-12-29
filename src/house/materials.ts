@@ -4,7 +4,7 @@ import type { Texture } from '../content/types.ts'
 import { metalRoof, type HouseParams, type InteriorStyle } from '../engine/params.ts'
 import type { Photo } from '../lib/credite.ts'
 import { PHOTO, photoImage, textureCanvas, TILE_M } from '../lib/textures.ts'
-import type { Mat } from './build.ts'
+import { BETOANE, scaleOf, type Mat } from './build.ts'
 
 interface Look { color?: string; map?: Texture; rough?: number; metal?: number; bump?: number; rot?: boolean; opacity?: number; /** altă fotografie decât cea a texturii `map`, la scara din UV_M */ photo?: Photo }
 
@@ -40,15 +40,13 @@ export function look(mat: Mat, p: HouseParams): Look {
     case 'fabric2': return { map: 'textile', color: i.fabric2, rough: 1 }
     case 'accent': return { color: i.accent, rough: 0.7 }
   }
-  return BASE[mat] ?? { map: mat as Texture, bump: 1.5 }
+  return BASE[mat] ?? { map: BETOANE.includes(mat) ? 'concrete' : mat as Texture, bump: 1.5 }
 }
 
-/** Câți metri are o unitate UV la materialele fără textură cu același nume (ca în build.ts). */
-const UV_M: Partial<Record<Mat, number>> = { facade: 2, floor: 1.6, deck: 1.2, roofing: 1.8, wetfloor: 1.2, joinery: 1.2, plinth: 2, lining: 1.2, fieldstone: 2, chimney: 1.52 }
 const texCache = new Map<string, THREE.Texture>()
 /** Pornește de la desen; fotografia îi ia locul prima dată când textura chiar se vede, deci straturile ascunse nu descarcă nimic. */
 function tex(name: Texture, mat: Mat, rot = false, srgb = true, own?: Photo) {
-  const rep = own ? 1 : (TILE_M[mat as Texture] ?? UV_M[mat] ?? 1) / TILE_M[name], id = `${own ?? name}/${rep}/${rot}/${srgb}`, photo = own ?? PHOTO[name]
+  const rep = own ? 1 : scaleOf(mat) / TILE_M[name], id = `${own ?? name}/${rep}/${rot}/${srgb}`, photo = own ?? PHOTO[name]
   let t = texCache.get(id)
   if (!t) {
     const n = t = new THREE.CanvasTexture(textureCanvas(name)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.repeat.set(rep, rep)
@@ -70,13 +68,16 @@ export function solid(mat: Mat, p: HouseParams): THREE.Material {
     roughness: l.rough ?? 0.9, metalness: l.metal ?? 0,
   })
 }
+/** Piesa despre care e vorba în lecție. */
+export const SUN = '#ffc21f'
+export const sunny = () => new THREE.MeshStandardMaterial({ color: SUN, roughness: 0.6, emissive: '#ff9d00', emissiveIntensity: 0.12 })
 /** Secțiunea se umple cu stencil: fețele din spate adună, cele din față scad, iar unde rămâne ceva planul de tăiere trece prin corp. */
 export const count = (side: typeof THREE.FrontSide | typeof THREE.BackSide) => {
   const op = side === THREE.BackSide ? THREE.IncrementWrapStencilOp : THREE.DecrementWrapStencilOp
   return new THREE.MeshBasicMaterial({ side, colorWrite: false, depthWrite: false, depthTest: false, stencilWrite: true, stencilFunc: THREE.AlwaysStencilFunc, stencilFail: op, stencilZFail: op, stencilZPass: op })
 }
 /** Fața tăiată stă chiar în planul de tăiere, deci nu are cu ce strat vecin să se bată. */
-export const cut = (mat: Mat) => new THREE.MeshBasicMaterial({ color: CUT[mat] ?? '#8d9194', toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4, stencilWrite: true, stencilFunc: THREE.NotEqualStencilFunc, stencilRef: 0 })
+export const cut = (mat: Mat, on = false) => new THREE.MeshBasicMaterial({ color: on ? SUN : CUT[mat] ?? (BETOANE.includes(mat) ? CUT.concrete : '#8d9194'), toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4, stencilWrite: true, stencilFunc: THREE.NotEqualStencilFunc, stencilRef: 0 })
 /** Unde două corpuri se întrepătrund, se vede cel desenat ultimul: zidul peste vopseaua care îl îmbracă, betonul peste zid, fierul peste beton. */
 const CUT_ORDER: string[] = ['teren', 'capac', 'trasare', 'mobilier', 'finisaje', 'izolatie', 'acoperis', 'pereti', 'plansee', 'fundatie', 'structura', 'ferestre', 'electric', 'sanitare', 'incalzire', 'ventilatie']
 export const cutOrder = (layer: string, mat: Mat) => 1 + CUT_ORDER.indexOf(layer) * 4 + (['soil', 'sand', 'gravel', 'mineralwool'].includes(mat) ? 0 : mat === 'steel' ? 2 : 1)

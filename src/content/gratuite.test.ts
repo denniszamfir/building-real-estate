@@ -7,10 +7,19 @@ const free = LESSONS.filter(l => l.hook)
 const rows = (s: (typeof LESSONS)[number]['steps'][number]) => (s.type === 'match' ? s.pairs.length : s.type === 'order' ? s.items.length : 0)
 
 describe('lecțiile gratuite', () => {
-  it('sunt primele în modulul lor', () => { expect(free.map(l => l.id)).toEqual(['teren-gratuit', 'proiect-gratuit', 'fundatie-gratuit']); for (const l of free) expect(l.module.lessons[0].id).toBe(l.id) })
+  it('sunt primele în modulul lor', () => { expect(free.map(l => l.id)).toEqual(['teren-gratuit', 'proiect-gratuit', 'fundatie-gratuit', 'structura-gratuit', 'acoperis-gratuit', 'ferestre-gratuit', 'electric-gratuit', 'incalzire-gratuit', 'finisaje-gratuit', 'renovare-gratuit']); for (const l of free) expect(l.module.lessons[0].id).toBe(l.id) })
   it('nu schimbă pașii din care sunt făcute', () => {
     const s = lessonById('teren-buget-pe-etape')!.steps[0]
     expect(s.pic).toBeUndefined(); expect(s.type === 'estimate' && s.question).not.toBe(free[0].steps[0].type === 'estimate' && free[0].steps[0].question)
+  })
+  it('au 5, 8 sau 10 pași, niciunul doar cu text, și se termină cu o decizie', () => {
+    for (const l of free) {
+      expect([5, 8, 10], l.id).toContain(l.steps.length); expect(l.steps.at(-1)!.type, l.id).toBe('scenario')
+      for (const [i, s] of l.steps.entries()) expect(!!s.pic || !!s.icons || (s.type === 'text' && !!s.figure) || (l.id === 'teren-gratuit' && !i), `${l.id}#${i + 1}`).toBe(true)
+    }
+  })
+  it('nu pornesc estimarea chiar de la răspuns', () => {
+    for (const l of free) for (const [i, s] of l.steps.entries()) if (s.type === 'estimate') expect(Math.abs((s.min + s.max) / 2 - s.answer), `${l.id}#${i + 1}`).toBeGreaterThan(s.tolerance)
   })
   it('au câte o iconiță cunoscută pentru fiecare rând', () => {
     for (const l of free) for (const s of l.steps) {
