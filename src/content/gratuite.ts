@@ -86,6 +86,39 @@ function proiect(m: Module): Lesson {
   }
 }
 
-const FREE: Partial<Record<ModuleId, (m: Module) => Lesson>> = { teren, proiect }
+function fundatie(m: Module): Lesson {
+  const { S, src } = from(m)
+  const C = 'fundatie-de-ce-sta-casa', T = 'fundatie-talpi-radier-piloti'
+  return {
+    id: 'fundatie-gratuit', title: 'Pe ce stă casa ta?', minutes: 9, hook: 'Cum recunoști un beton bun?',
+    goal: 'La final știi ce face o fundație, de ce coboară sub pământul care îngheață și ce fundație se potrivește terenului tău.',
+    steps: [
+      // glisorul pornește de la mijloc: cu 400 la capăt, răspunsul ar fi bun fără să miști nimic
+      { ...S(C, 1, 'estimate'), max: 800, pic: 'greutate' },
+      { type: 'text', title: 'Fundația e o talpă de zăpadă', pic: 'talpa', body: [
+        'Pe zăpadă, bocancul se afundă, dar racheta de zăpadă nu. Greutatea ta e aceeași, doar că se împarte pe mai mult loc. Fundația face la fel: ia greutatea din pereți și o împarte pe destul pământ. De aceea **talpa** e mai lată decât zidul.',
+        'Pământul se strânge puțin sub orice casă, iar casa coboară câțiva milimetri. Asta se numește **tasare**. Important e să coboare la fel peste tot.',
+      ] },
+      { ...S(C, 3, 'choice'), pic: 'fisura' },
+      { type: 'text', title: 'De ce sapi mai jos decât îngheață pământul', pic: 'inghet', body: [
+        'Apa din pământ își mărește volumul când îngheață. O talpă pusă prea sus e ridicată iarna și lăsată primăvara, inegal, an de an.',
+        'Așa că talpa coboară sub **adâncimea de îngheț**, până în pământ curat, neatins de săpături. În România, gerul ajunge cam la 70-\u2060110\u00a0cm, după zonă. Cota exactă o dau geotehnicianul, adică specialistul în pământuri, și inginerul de structură.',
+      ] },
+      { type: 'facts', title: 'Patru feluri de fundație', pic: 'fundatii', rows: [
+        { label: 'Tălpi continue', value: 'Fâșii de beton sub pereți', note: 'Pentru teren bun, aproape de suprafață. Pe talpă urcă elevația, peretele de fundație, legat sus cu o centură de beton armat.' },
+        { label: 'Radier', value: 'O placă sub toată casa', note: 'Pentru pământ slab, dar la fel peste tot.' },
+        { label: 'Piloți', value: 'Coloane până la stratul tare', note: 'Când terenul bun e prea jos ca să sapi până la el.' },
+        { label: 'Fundații izolate', value: 'Câte un bloc sub fiecare stâlp', note: 'Pentru construcții ușoare, pe stâlpi.' },
+      ] },
+      { ...S(T, 6, 'match'), icons: ['tare', 'moale', 'straturi', 'pergola'] },
+      { ...S(T, 9, 'order'), icons: ['limita', 'sapa', 'lupa', 'armatura', 'beton'] },
+      { ...S(C, 9, 'scenario'), pic: 'colt' },
+    ],
+    remember: ['Fundația împarte greutatea casei pe destul pământ, iar terenul decide felul ei.', 'Talpa coboară sub adâncimea de îngheț și stă pe pământ natural, nu pe umplutură.', 'Tasarea inegală crapă casa, nu tasarea în sine.'],
+    sources: [...src(C, 'Studiu despre', 'Metodic', 'Assessment', 'Ce află'), ...src(T, 'Tipuri de sol', 'Îndrumar de proiectare: fundații pe piloți', 'Îndrumar de proiectare: radiere')],
+  }
+}
+
+const FREE: Partial<Record<ModuleId, (m: Module) => Lesson>> = { teren, proiect, fundatie }
 /** Pune lecția gratuită prima în modulul ei. */
 export const withFree = (m: Module): Module => { const make = FREE[m.id]; return make ? { ...m, lessons: [make(m), ...m.lessons] } : m }

@@ -48,6 +48,7 @@ export type Figure =
 
 /** Desenele pașilor, din `src/ui/desene/`. */
 export type PicId = 'verificari' | 'limite' | 'pot' | 'loturi' | 'fundatie' | 'oferta' | 'taietura' | 'masuri' | 'perete' | 'pereti' | 'soare' | 'arc' | 'baie'
+  | 'greutate' | 'talpa' | 'fisura' | 'inghet' | 'fundatii' | 'colt'
 
 /** Textele acceptă doar **bold**. Fără alt markdown, fără HTML, fără emoji. */
 export type Step = StepBase & {

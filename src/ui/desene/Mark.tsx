@@ -1,9 +1,9 @@
-import { ArrowsVertical, Bank, Bed, Buildings, Compass, Couch, Door, FileText, Files, HardHat, House, Key, MapPinArea, Megaphone, Mountains, Package, PencilRuler, Polygon, Ruler, SealCheck, Shovel, Stamp, SunHorizon, Swatches, type Icon } from '@phosphor-icons/react'
+import { ArrowsVertical, Bank, Bed, Buildings, Compass, Couch, Door, FileText, Files, HardHat, Hash, House, Key, MagnifyingGlass, MapPinArea, Megaphone, Mountains, Package, PencilRuler, Polygon, Ruler, SealCheck, Shovel, Stack, Stamp, SunHorizon, Swatches, Truck, Umbrella, Wall, Waves, type Icon } from '@phosphor-icons/react'
 
 /** Iconițele rândurilor din lecții, după numele scris în conținut. */
 export const ICONS: Record<string, Icon> = {
   act: FileText, anunt: Megaphone, apus: SunHorizon, avize: Files, banca: Bank, camara: Package, casa: House, cheie: Key, etaj: Buildings, gata: SealCheck, inaltime: ArrowsVertical, limita: Polygon,
-  living: Couch, loc: MapPinArea, materiale: Swatches, nord: Compass, pat: Bed, proiect: PencilRuler, rigla: Ruler, santier: HardHat, sapa: Shovel, stampila: Stamp, teren: Mountains, usa: Door,
+  living: Couch, loc: MapPinArea, materiale: Swatches, nord: Compass, pat: Bed, proiect: PencilRuler, armatura: Hash, beton: Truck, lupa: MagnifyingGlass, moale: Waves, pergola: Umbrella, straturi: Stack, tare: Wall, rigla: Ruler, santier: HardHat, sapa: Shovel, stampila: Stamp, teren: Mountains, usa: Door,
 }
 export const SYMS = ['sim-usa', 'sim-fereastra', 'sim-trecere', 'sim-scara']
 export function Mark({ name, size = 22 }: { name: string; size?: number }) { const C = ICONS[name]; return C ? <C size={size} weight="light" /> : null }
