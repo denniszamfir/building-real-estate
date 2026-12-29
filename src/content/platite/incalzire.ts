@@ -23,7 +23,7 @@ const lectii: Paid = mods => {
           '**Randamentul** spune cât din energia plătită ajunge căldură. O centrală **în condensație** ia căldură și din aburul gazelor arse și dă cam 0,92 kWh pentru 1 kWh de pe factură. O **pompă aer-apă** ia căldura din aerul de afară și o dă apei din casă. Media ei pe tot sezonul se numește **SCOP**. Aici am luat 3,8, o estimare pentru o casă nouă, cu apă la 35 °C.',
           'Împarți prețul energiei la cifra asta. Gaz: 0,36 lei / 0,92 = 0,39 lei. Pompă: 1,60 lei / 3,8 = 0,42 lei. Sunt prețuri din decembrie 2026, cu TVA. Dacă radiatoarele cer apă la 50 °C, SCOP-ul scade pe la 3,1, tot o estimare, iar căldura pompei ajunge la 0,52 lei.',
         ] },
-        { ...S(C, 7, 'estimate'), pic: 'incalzire-preturi' },
+        { ...S(C, 7, 'estimate'), pic: 'incalzire-preturi', max: 10 },
         { type: 'text', title: 'Cât plătești pe an', body: [
           'O casă nouă de 130 m² cere cam 6.500 kWh de căldură pe an. Cu tot cu întreținere, gazul costă vreo 2.950 lei, iar pompa vreo 3.250. Diferența se poate întoarce: cu un contract de curent la 1,19 lei/kWh, pompa coboară pe la 2.550.',
           'La o casă neizolată plătești de peste patru ori mai mult, orice aparat ai pune. Izolația schimbă factura mai mult decât alegerea dintre gaz și pompă.',
