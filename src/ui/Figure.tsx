@@ -2,6 +2,7 @@ import type { Figure as Fig } from '../content/types.ts'
 import { MODEL_HOUSE } from '../engine/params.ts'
 import { Plan2D } from '../house/Plan2D.tsx'
 import { PlanSheet } from '../house/PlanSheet.tsx'
+import { Mark } from './desene/Mark.tsx'
 import { num, Rich, Swatch } from './kit.tsx'
 import './figure.css'
 
@@ -33,5 +34,5 @@ export function Figure({ fig }: { fig: Fig }) {
   if (fig.kind === 'plan') return <figure className="planfig"><figcaption><Rich text={fig.title} /></figcaption>
     {fig.upTo === 'foaie' || fig.upTo === 'amprenta' ? <PlanSheet params={MODEL_HOUSE} footprint={fig.upTo === 'amprenta'} /> : <Plan2D params={MODEL_HOUSE} level={0} upTo={fig.upTo} />}
   </figure>
-  return <figure className="seq"><ol>{fig.steps.map((s, i) => <li key={i}><span className="seq__n num">{i + 1}</span><div><b><Rich text={s.title} /></b><p><Rich text={s.detail} /></p></div></li>)}</ol></figure>
+  return <figure className="seq"><ol>{fig.steps.map((s, i) => <li key={i}><span className="seq__n num">{s.icon ? <Mark name={s.icon} /> : i + 1}</span><div><b><Rich text={s.title} /></b><p><Rich text={s.detail} /></p></div></li>)}</ol></figure>
 }

@@ -1,0 +1,10 @@
+.pic svg { display: block; width: 100%; height: auto; } .pic text { font-size: 1.45px; font-weight: 500; fill: #15181a; } .pic .pic__q { font-size: 3.4px; font-weight: 300; fill: #fff; } .pic .pic__doc { font-size: 1.5px; }
+.pic .pic__big text { font-size: 1.5px; } .pic > p { text-align: center; margin-top: 4px; }
+.pic__g { transition: opacity .35s; }
+.pic--pick { padding: 26px; border-radius: 34px; background: var(--glass-2); } .pic--pick svg { max-height: min(420px, 46vh); }
+.pic__keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 18px; } .pic__keys button { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 14px 6px 7px; border-radius: 99px; background: var(--card); font-size: 15px; line-height: 1.2; transition: background .3s; } .pic__keys i { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--studio-hi); font-style: normal; font-weight: 300; font-size: 17px; }
+.pic__keys button[aria-pressed=true] { background: var(--sun); } .pic__keys button[aria-pressed=true] i { background: rgba(255, 255, 255, .6); } .pic__keys button:focus-visible { border-radius: 99px; }
+.lesson__two .lesson__facts { width: auto; } .lesson__two .lesson__facts.lesson__facts dl > div { grid-template-columns: 1fr; gap: 2px; padding: 14px 0; } .lesson__two .lesson__facts dt { font-size: 15px; color: var(--mute); }
+.pic__stage { display: grid; } .pic__stage > div { grid-area: 1 / 1; display: grid; align-items: center; opacity: 0; visibility: hidden; transition: opacity .4s, visibility 0s .4s; } .pic__stage > .is-on { opacity: 1; visibility: visible; transition: opacity .4s; }
+.pic__stage .planfig svg { max-height: min(420px, 46vh); } .pic__stage .planfig text { font-weight: 400; }
+.sym { height: 62px; width: auto; max-width: 78%; }
