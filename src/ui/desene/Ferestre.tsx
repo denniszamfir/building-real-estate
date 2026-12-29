@@ -14,7 +14,7 @@ const camera = { to: [-1.1, 1.8, 0] as V3, dir: [-0.28, 0.26, 1] as V3, w: 10, h
 const Wall = ({ x, cm }: { x: number; cm: number }) => { const e = cm / 25; return <><Box a={[x, 0, -1.2]} b={[x + 1, 2.4, 1]} m="hollowbrick" /><Box a={[x - e, 0, -1.2]} b={[x, 2, 1]} m="sun" /><Box a={[x + 1, 0, -1.2]} b={[x + 1.06, 2.4, 1]} m="plaster" /><Tag at={[x - e / 2, -0.25, 1.1]} sun>{`${cm} cm`}</Tag></> }
 
 /** Desenele lecției gratuite 6. */
-export const ferestre: Pics = {
+export const pics: Pics = {
   laturi: () => <Show scenes={[{ alt: 'O casă văzută de sus, cu laturile ei: nord, sud, est și vest.', shot: { to: [0, 0.6, 0.4], dir: [0.001, 1.5, 0.75], w: 23, h: 17.5 }, house: { p: CASA, upTo: 'finisaje', extra: b => <>{([[0, -b.outer.z - 2.2, 'N'], [0, b.outer.z + 2.4, 'S'], [b.outer.x + 2, 0, 'E'], [-b.outer.x - 2, 0, 'V']] as const).map(([x, z, t]) => <Tag key={t} at={[x, 0, z]}>{t}</Tag>)}</> } }]} />,
   geam: () => <Show scenes={[{ alt: 'O casă pe parter, cu ferestrele galbene.', shot: { to: [0, 1.7, 0], dir: [0.8, 0.45, 1], w: 16, h: 8.6 }, house: { p: PARTER, upTo: 'finisaje', hot: ['ferestre'] } }]} />,
   umbrire: () => <Show scenes={[

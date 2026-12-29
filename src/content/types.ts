@@ -46,20 +46,9 @@ export type Figure =
   /** Planul casei-model, desenat până la un strat; ultimul strat e evidențiat. */
   | { kind: 'plan'; title: string; upTo: PlanLayer }
 
-/** Desenele pașilor, din `src/ui/desene/`. */
-export type PicId = 'verificari' | 'limite' | 'pot' | 'loturi' | 'fundatie' | 'oferta' | 'taietura' | 'masuri' | 'perete' | 'pereti' | 'soare' | 'arc' | 'baie'
-  | 'greutate' | 'talpa' | 'fisura' | 'inghet' | 'fundatii' | 'colt'
-  | 'autobuz' | 'forte' | 'rama' | 'armatura' | 'portant' | 'zid'
-  | 'ploaie' | 'acoperis' | 'doua' | 'margini' | 'pata' | 'silicon'
-  | 'laturi' | 'umbrire' | 'geam' | 'tripan' | 'izolatie'
-  | 'fierbator' | 'curent' | 'protectii' | 'masina' | 'scurgere' | 'chiuveta' | 'siguranta'
-  | 'ger' | 'pierderi' | 'podul' | 'tur' | 'aer' | 'dormitor' | 'oferte'
-  | 'valuri' | 'tencuiala' | 'ordine' | 'uscare' | 'dus' | 'lumina' | 'prize'
-  | 'igrasie' | 'fisuri' | 'azbest' | 'tine' | 'grosime' | 'gaz' | 'reguli' | 'casaveche'
-
 /** Textele acceptă doar **bold**. Fără alt markdown, fără HTML, fără emoji. */
 export type Step = StepBase & {
-  pic?: PicId           // desenul pasului
+  pic?: string          // desenul pasului, după numele lui din `src/ui/desene/`
   icons?: string[]      // câte o iconiță pentru fiecare rând, în ordinea din conținut
   chapter?: ModuleId    // capitolul din care se explică termenii, dacă nu e cel al lecției
 }
@@ -86,6 +75,7 @@ export interface Lesson {
   remember: string[]    // 3 idei de reținut
   sources: Source[]     // pagini deschise sau găsite efectiv prin căutare
   hook?: string         // doar la lecțiile gratuite: întrebarea la care răspund lecțiile plătite
+  paid?: true           // lecție plătită; o pune `platite.ts`, nu se scrie de mână
 }
 
 export interface Module {

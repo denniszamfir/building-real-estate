@@ -8,7 +8,7 @@ const Perete = ({ gol }: { gol?: boolean }) => { const m = gol ? 'brick' : 'plas
 const Fir = ({ pts, r = 0.028, m }: { pts: [number, number][]; r?: number; m?: typeof EMBER | typeof INK }) => <Line r={r} m={m} pts={pts.map(([x, y]): V3 => [x, y, 0.26])} />
 
 /** Desenele lecției gratuite 10. */
-export const renovare: Pics = {
+export const pics: Pics = {
   igrasie: () => <Show scenes={[{ alt: 'Zidul unei case vechi, ud în partea de jos, până la un metru.', shot: { to: [0, 0.9, 0], dir: [0.35, 0.16, 1], w: 5.8, h: 3.4 }, floor: -0.8, body: <><Soil w={5.4} z={1.2} d={2.4} h={0.8} /><Box a={[-2.4, 0, -0.5]} b={[2.4, 2.5, -0.1]} m="brick" /><Box a={[-2.4, 1, -0.1]} b={[2.4, 2.5, 0]} m="facade" /><Box a={[-2.4, 0, -0.1]} b={[2.4, 1, 0.004]} m="#7f8d90" />{Array.from({ length: 22 }, (_, i) => <Ball key={i} at={[-2.3 + i * 0.22, 0.98 + Math.sin(i * 1.9) * 0.05, -0.02]} r={0.1 + (i % 3) * 0.025} m="#e9eceb" />)}<Tag at={[1.7, 1.3, 0.1]}>1 m</Tag></> }]} />,
   fisuri: () => <Show start={1} scenes={[
     { key: 'Fine', alt: 'Un perete cu fisuri fine, ca o rețea, doar în tencuială.', shot: perete, body: <><Perete />{([[[-2.2, 2.2], [-1.9, 1.9], [-1.5, 1.95], [-1.2, 1.6]], [[-1.9, 1.9], [-1.95, 1.5], [-1.6, 1.2], [-1.1, 1.25]], [[-1.5, 1.95], [-1.4, 2.4]], [[-1.6, 1.2], [-1.7, 0.7], [-1.3, 0.5]], [[1.4, 2.1], [1.7, 1.8], [2.2, 1.9]], [[1.7, 1.8], [1.65, 1.3], [2, 1]]] as [number, number][][]).map((p, i) => <Fir key={i} pts={p} r={0.009} m={INK} />)}</> },

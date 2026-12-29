@@ -13,7 +13,8 @@ import type { PicProps } from './Pic.tsx'
 
 /** Desenele 3D ale lecțiilor: casa de pe prima pagină sau machete tăiate, din aceleași materiale și în aceeași lumină. */
 export type V3 = [number, number, number]
-export type Pics = Partial<Record<PicProps['name'], (p: PicProps) => ReactNode>>
+/** Desenele unui modul. Fișierul lui le exportă ca `pics`, iar `Pic.tsx` le găsește singur. */
+export type Pics = Record<string, (p: PicProps) => ReactNode>
 export const EMBER = '#ff6a24', INK = '#15181a', APA = '#4a93c9', GEAM = '#9cc3d6'
 /** Casa-model, fără anexe, ca să se vadă doar ce explică lecția. */
 export const CASA: HouseParams = { ...MODEL_HOUSE, annex: 'fara', interior: 'scandinav' }

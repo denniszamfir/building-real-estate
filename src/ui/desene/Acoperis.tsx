@@ -16,7 +16,7 @@ const RING: V3[] = [[2.65, 4.92, 1.06], [3.65, 4.92, 1.06], [3.65, 4.28, 1.94], 
 const vedere = { to: [0.4, 2.7, 1] as V3, dir: [-0.5, 0.62, 1] as V3, w: 14, h: 10.5 }
 
 /** Desenele lecției gratuite 5. */
-export const acoperis: Pics = {
+export const pics: Pics = {
   ploaie: ({ value = 0 }) => <Show scenes={[{ alt: `${value} de litri, adică ${(value / 1000).toLocaleString('ro-RO')} cuburi de câte o mie de litri.`, shot: { to: [0, 0.75, 0], dir: [0.35, 0.55, 1], w: 8.4, h: 5 }, body: <>{Array.from({ length: 10 }, (_, i) => { const x = (i % 5) * 1.35 - 3.2, z = i < 5 ? 0.35 : -1.2, f = Math.max(0, Math.min(1, value / 1000 - i)); return <group key={i}><Box a={[x, 0, z]} b={[x + 1.05, 1.05, z + 1.05]} m="#dfe9ee" o={0.35} />{f > 0.01 && <Box a={[x + 0.03, 0.02, z + 0.03]} b={[x + 1.02, 0.02 + f, z + 1.02]} m={APA} />}</group> })}<Tag at={[0, 0, 2.3]}>un cub = 1.000 de litri</Tag></> }]} />,
   acoperis: () => <Show scenes={[
     { key: 'Locurile', alt: 'Un acoperiș cu numele locurilor: coama sus, streașina jos, dolia între două fețe.', shot: vedere, floor: -1, body: <><Roof /><Line pts={RIDGE.map(p => up(p))} m="sun" r={0.09} /><Line pts={VALLEY.map(p => up(p, 0.1))} m="sun" r={0.09} /><Line pts={[[-5, 2.72, 4.05], [-2.1, 2.72, 4.05]]} m="sun" r={0.09} /><Tag at={[-2.6, 6.2, 0]}>coamă</Tag><Tag at={[-3.8, 2.3, 4.3]}>streașină</Tag><Tag at={[1.7, 3.7, 3.2]}>dolie</Tag></> },

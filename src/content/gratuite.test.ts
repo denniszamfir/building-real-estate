@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { ICONS, SYMS } from '../ui/desene/Mark.tsx'
 import { marks, textsOf } from '../lib/termeni.ts'
-import { CHAPTERS, LESSONS, lessonById, MODULES } from './index.ts'
+import { CHAPTERS, LESSONS, lessonById, MODULES, PAID } from './index.ts'
 
-const free = LESSONS.filter(l => l.hook)
+const free = LESSONS.filter(l => l.hook), short = [...free, ...PAID]
 /** Câte rânduri are pasul, deci câte iconițe îi trebuie. */
 const rows = (s: (typeof LESSONS)[number]['steps'][number]) => (s.type === 'match' ? s.pairs.length : s.type === 'order' ? s.items.length : 0)
 
@@ -23,17 +23,19 @@ describe('lecțiile gratuite', () => {
     const s = lessonById('teren-buget-pe-etape')!.steps[0]
     expect(s.pic).toBeUndefined(); expect(s.type === 'estimate' && s.question).not.toBe(free[0].steps[0].type === 'estimate' && free[0].steps[0].question)
   })
+})
+describe('lecțiile gratuite și cele plătite', () => {
   it('au 5, 8 sau 10 pași, niciunul doar cu text, și se termină cu o decizie', () => {
-    for (const l of free) {
+    for (const l of short) {
       expect([5, 8, 10], l.id).toContain(l.steps.length); expect(l.steps.at(-1)!.type, l.id).toBe('scenario')
-      for (const [i, s] of l.steps.entries()) expect(!!s.pic || !!s.icons || (s.type === 'text' && !!s.figure) || (l.id === 'teren-gratuit' && !i), `${l.id}#${i + 1}`).toBe(true)
+      for (const [i, s] of l.steps.entries()) expect(!!s.pic || !!s.icons || (s.type === 'text' && !!s.figure) || s.type === 'house' || s.type === 'lab' || (l.id === 'teren-gratuit' && !i), `${l.id}#${i + 1}`).toBe(true)
     }
   })
   it('nu pornesc estimarea chiar de la răspuns', () => {
-    for (const l of free) for (const [i, s] of l.steps.entries()) if (s.type === 'estimate') expect(Math.abs((s.min + s.max) / 2 - s.answer), `${l.id}#${i + 1}`).toBeGreaterThan(s.tolerance)
+    for (const l of short) for (const [i, s] of l.steps.entries()) if (s.type === 'estimate') expect(Math.abs((s.min + s.max) / 2 - s.answer), `${l.id}#${i + 1}`).toBeGreaterThan(s.tolerance)
   })
   it('au câte o iconiță cunoscută pentru fiecare rând', () => {
-    for (const l of free) for (const s of l.steps) {
+    for (const l of short) for (const s of l.steps) {
       if (s.icons) { expect(s.icons).toHaveLength(rows(s)); for (const n of s.icons) expect(n in ICONS || SYMS.includes(n), n).toBe(true) }
       if (s.type === 'text' && s.figure?.kind === 'sequence') for (const x of s.figure.steps) expect(x.icon! in ICONS, x.title).toBe(true)
     }

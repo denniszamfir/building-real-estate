@@ -15,7 +15,7 @@ const Mesh = ({ x, n, m }: { x: number; n: number; m: Paint }) => <><Box a={[x -
 const Block = ({ x }: { x: number }) => <><Box a={[x - 1.7, 0, -1.6]} b={[x + 1.7, 4.4, 1.6]} m="facade" /><Box a={[x - 1.75, 4.4, -1.65]} b={[x + 1.75, 4.55, 1.65]} m="steel" />{[0.7, 2.6].flatMap(y => [-0.8, 0.8].map(d => <Box key={`${y}${d}`} a={[x + d - 0.45, y, 1.5]} b={[x + d + 0.45, y + 1.1, 1.63]} m="#4c626e" />))}</>
 
 /** Desenele lecției gratuite 4. */
-export const structura: Pics = {
+export const pics: Pics = {
   autobuz: () => <Show scenes={[{ alt: 'Un om stă în picioare într-un autobuz.', shot: { to: [0, 1.3, 0], dir: [0.45, 0.22, 1], w: 7, h: 3.5 }, body: <>
     <Box a={[-3, 0.45, -1]} b={[3, 0.6, 1]} m="sun" /><Box a={[-3, 2.55, -1]} b={[3, 2.75, 1]} m="sun" /><Box a={[-3, 0.6, -1]} b={[3, 1.1, -0.94]} m="sun" /><Box a={[-3, 0.6, -1]} b={[-2.94, 2.55, 1]} m="sun" /><Box a={[2.94, 0.6, -1]} b={[3, 1.2, 1]} m="sun" />
     {[-3, -1, 1, 2.9].map(x => <Box key={x} a={[x, 0.6, -1]} b={[x + 0.1, 2.55, -0.92]} m="sun" />)}{[2.9].map(x => <Box key={x} a={[x, 0.6, 0.9]} b={[x + 0.1, 2.55, 1]} m="sun" />)}

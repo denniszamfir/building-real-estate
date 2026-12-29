@@ -2,8 +2,9 @@ import { readdirSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
 import { withFree } from '../src/content/gratuite.ts'
-import { unite } from '../src/content/unite.ts'
-import { HOUSE_LAYERS, LABS, PLAN_LAYERS, TEXTURES, type Comparison, type Material, type Module, type Step, type Figure } from '../src/content/types.ts'
+import { paidLessons, type Paid } from '../src/content/platite.ts'
+import { moduleIdOf, unite } from '../src/content/unite.ts'
+import { HOUSE_LAYERS, LABS, PLAN_LAYERS, TEXTURES, type Comparison, type Lesson, type Material, type Module, type Step, type Figure } from '../src/content/types.ts'
 
 const errors: string[] = []
 const load = async (dir: string) => {
@@ -36,24 +37,31 @@ const step = (w: string, s: Step) => {
 }
 const mods = await load('src/content/modules'), mats = await load('src/content/materials'), comps = await load('src/content/comparisons')
 const lessonIds = new Set<string>()
-let lessons = 0, steps = 0
+let lessons = 0, steps = 0, paid = 0
 const chapters = withFree((mods as [string, Module][]).map(([, m]) => m))
-for (const m of chapters) {
-  const f = `${m.id}.ts`
-  text(f, m)
-  for (const l of m.lessons) {
-    lessons++; steps += l.steps.length
+const check = (f: string, id: string, list: Lesson[]) => {
+  for (const l of list) {
+    // lecțiile gratuite și cele plătite sunt scurte și au aceleași reguli
+    const short = l.hook || l.paid
+    if (l.paid) paid++; else { lessons++; steps += l.steps.length }
     if (lessonIds.has(l.id)) err(f, `id dublu ${l.id}`); lessonIds.add(l.id)
-    if (!l.id.startsWith(m.id + '-')) err(f, `id fără prefix ${l.id}`)
-    if (l.hook ? ![5, 8, 10].includes(l.steps.length) : l.steps.length < 7 || l.steps.length > 12) err(f, `${l.id}: ${l.steps.length} pași`)
-    if (l.hook && !['choice', 'match', 'order', 'estimate', 'scenario'].includes(l.steps[0].type)) err(f, `${l.id}: nu începe cu o ghicire`)
-    if (l.hook && l.steps.at(-1)!.type !== 'scenario') err(f, `${l.id}: nu se termină cu o decizie`)
-    if (l.hook) l.steps.forEach((s, i) => { if ((s.type === 'text' && !s.figure || s.type === 'facts') && !s.pic) err(f, `${l.id} #${i + 1}: ecran doar cu text`) })
+    if (!l.id.startsWith(id + '-')) err(f, `id fără prefix ${l.id}`)
+    if (short ? ![5, 8, 10].includes(l.steps.length) : l.steps.length < 7 || l.steps.length > 12) err(f, `${l.id}: ${l.steps.length} pași`)
+    if (short && !['choice', 'match', 'order', 'estimate', 'scenario'].includes(l.steps[0].type)) err(f, `${l.id}: nu începe cu o ghicire`)
+    if (short && l.steps.at(-1)!.type !== 'scenario') err(f, `${l.id}: nu se termină cu o decizie`)
+    if (short) l.steps.forEach((s, i) => { if ((s.type === 'text' && !s.figure || s.type === 'facts') && !s.pic) err(f, `${l.id} #${i + 1}: ecran doar cu text`) })
     if (l.remember.length !== 3) err(f, `${l.id}: remember`)
     if (!l.sources.length) err(f, `${l.id}: fără surse`)
     if (l.steps.filter(s => !['text', 'facts', 'house'].includes(s.type)).length < 4) err(f, `${l.id}: prea puține exerciții`)
+    if (l.paid && l.hook) err(f, `${l.id}: hook-ul e doar la lecțiile gratuite`)
     l.steps.forEach((s, i) => step(`${f} ${l.id} #${i + 1}`, s))
   }
+}
+for (const m of chapters) { text(`${m.id}.ts`, m); check(`${m.id}.ts`, m.id, m.lessons) }
+for (const file of (await load('src/content/platite')) as [string, Paid][]) {
+  const f = `platite/${file[0]}`, id = file[0].slice(0, -3), list = paidLessons([file], chapters)
+  if (!chapters.some(m => m.id === id && moduleIdOf(m.id) === id)) err(f, 'fișierul nu are numele unui modul')
+  text(f, list); check(f, id, list)
 }
 const all = (mats as [string, Material[]][]).flatMap(([, m]) => m), ids = new Set(all.map(m => m.id))
 if (ids.size !== all.length) err('materials', 'id dublu')
@@ -74,5 +82,5 @@ for (const c of cs) {
     if (!TEXTURES.includes(o.texture)) err(c.id, `textură ${o.texture}`)
   }
 }
-console.log(`${unite(chapters).length} module, ${lessons} lecții, ${steps} pași, ${all.length} materiale, ${cs.length} comparații`)
+console.log(`${unite(chapters).length} module, ${lessons} lecții, ${steps} pași, ${paid} lecții plătite, ${all.length} materiale, ${cs.length} comparații`)
 if (errors.length) { console.error(errors.join('\n')); process.exit(1) }

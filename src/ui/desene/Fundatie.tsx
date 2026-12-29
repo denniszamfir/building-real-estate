@@ -19,7 +19,7 @@ const Winter = ({ y }: { y: number }) => <>
 const strat = (x0: number, x1: number, z0: number, z1: number, m: 'grass' | 'soil' | 'sand', y0: number, y1: number) => <Box key={[x0, z0, y0].join()} a={[x0, y0, z0]} b={[x1, y1, z1]} m={m} />
 
 /** Desenele lecției gratuite 3. */
-export const fundatie: Pics = {
+export const pics: Pics = {
   greutate: ({ value = 0, answer }) => <div className="pic"><Svg box="-.5 -.5 40 19.5" label={`${value} de tone, adică vreo ${Math.round(value / 40)} camioane pline.`}>{Array.from({ length: 20 }, (_, i) => <Truck key={i} x={(i % 5) * 7.9} y={Math.floor(i / 5) * 4} part={Math.max(0, Math.min(1, value / 40 - i))} right={!!answer && i < answer / 40} />)}<T x={19.5} y={18} s={1.5} w={400}>un camion plin are cam 40 de tone</T></Svg></div>,
   talpa: () => <Show scenes={[
     { key: 'Fără talpă', alt: 'Casa stă doar pe ziduri înguste. Se afundă în pământ.', shot: casa, floor: -2.4, body: <><Soil w={9} /><Cut y={-0.3} />{[-X, X].map(x => <group key={x}><Box a={[x - 0.16, -1.2, -1.6]} b={[x + 0.16, -0.48, 2.03]} m="concrete" /><Arrow a={[x, -1.3, 2.1]} b={[x, -2.2, 2.1]} r={0.12} /></group>)}</> },
