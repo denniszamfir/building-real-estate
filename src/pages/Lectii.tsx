@@ -32,6 +32,9 @@ function useRoom() {
 /** Titlurile prea lungi pentru un card. */
 const SHORT: Partial<Record<ModuleId, string>> = { teren: 'Teren, acte, bani', incalzire: 'Încălzire și aer' }
 
+/** Verde la lecția terminată, portocaliu la cea începută, gri la restul. */
+const tone = (id: string, done: Record<string, number>, at: Record<string, number>) => done[id] ? 'is-done' : at[id] ? 'is-begun' : ''
+
 export default function Lectii({ check, onDark }: { check?: boolean; onDark: (dark: boolean) => void }) {
   const { params, done, at, cards } = useStore(), { n, total } = count(done), due = dueCards(cards).length, facts = learned(done)
   const next = nextLesson(done, at), all = FREE.every(l => done[l.id]), st = stage(params, n, total), peek = checking(check), { zoom, inset } = useRoom()
@@ -53,24 +56,24 @@ export default function Lectii({ check, onDark }: { check?: boolean; onDark: (da
     </section>
     <ol className="mods" aria-label="Module">{MODULES.map((x, k) => {
       const { free, closed } = moduleRows(x.id, done, at), ok = free.every(l => done[l.id]), on = x.id === open
-      return <li key={x.id}><button className="mod glass lit" aria-pressed={on} aria-label={`${k + 1}, ${x.title}${ok ? ', lecția gratuită făcută' : ''}`} onPointerMove={e => tilt(e, 8)} onPointerLeave={untilt} onClick={e => { if (!on) press(e); setOpen(on && all ? null : x.id) }}>
+      return <li key={x.id}><button className="mod glass lit" aria-pressed={on} aria-label={`${k + 1}, ${x.title}${ok ? ', lecția gratuită făcută' : free.some(l => at[l.id]) ? ', lecția gratuită începută' : ''}`} onPointerMove={e => tilt(e, 8)} onPointerLeave={untilt} onClick={e => { if (!on) press(e); setOpen(on && all ? null : x.id) }}>
         <span className="mod__n num">{k + 1}</span>
-        {ok ? <span className="mod__dot"><Check size={14} weight="bold" /></span> : x.id === next?.module.id ? <span className="mod__dot is-next"><Play size={12} weight="fill" /></span> : <span className="mod__dot is-go"><ArrowRight size={13} weight="bold" /></span>}
+        {ok ? <span className="mod__dot is-done"><Check size={14} weight="bold" /></span> : x.id === next?.module.id ? <span className="mod__dot is-next"><Play size={12} weight="fill" /></span> : <span className="mod__dot is-go"><ArrowRight size={13} weight="bold" /></span>}
         <span className="mod__t">{SHORT[x.id] ?? x.title}</span>
-        <span className="mod__bar">{[...free, ...closed].map(l => <i key={l.id} className={done[l.id] ? 'is-on' : ''} />)}</span>
+        <span className="mod__bar">{[...free, ...closed].map(l => <i key={l.id} className={tone(l.id, done, at)} />)}</span>
       </button></li>
     })}</ol>
     <aside className="side glass" aria-label={m ? m.title : 'Toate lecțiile gratuite sunt făcute'}>{m && rows ? <div className="side__two">
       <div className="side__one">
         <div className="side__intro"><div className="side__head"><span className="num">{i + 1}</span><h2>{m.title}</h2>{all && <IconButton label="Înapoi la toată casa" onClick={() => setOpen(null)}><X size={18} /></IconButton>}</div><p>{m.summary}</p></div>
         {rows.free.map(l => <div key={l.id} className="side__cell"><a href={href('lectie', l.id)} className={`side__go lit ${done[l.id] ? '' : 'warm'}`} onPointerMove={e => tilt(e, 4)} onPointerLeave={untilt}>
-          <span><b>{l.title}</b><small>{done[l.id] ? 'Făcută. O poți relua oricând.' : at[l.id] ? `Ai rămas la pasul ${at[l.id] + 1} din ${l.steps.length}` : `${say(l.minutes, 'minut', 'minute')}, ${say(l.steps.filter(isExercise).length, 'exercițiu', 'exerciții')}`}</small></span>
+          <span><b>{l.title}</b><small>{done[l.id] ? <><em>Făcută.</em> O poți relua oricând.</> : at[l.id] ? `Ai rămas la pasul ${at[l.id] + 1} din ${l.steps.length}` : `${say(l.minutes, 'minut', 'minute')}, ${say(l.steps.filter(isExercise).length, 'exercițiu', 'exerciții')}`}</small></span>
           <i><ArrowRight size={17} /></i>
         </a></div>)}
       </div>
       <div className="side__soon">
         {!!rows.closed.length && <><h3>În curând</h3><ul>{rows.closed.map(l => <li key={l.id}>{peek && l.steps.length ? <a className="side__row lit" onPointerMove={track} href={href('lectie', l.id)}><LockSimple size={16} />{l.title}</a> : <div className="side__row"><LockSimple size={16} />{l.title}</div>}</li>)}</ul></>}
-        {!!rows.old.length && <><h3>Aprofundare</h3><ul>{rows.old.map(l => <li key={l.id}><a className="side__row lit" onPointerMove={track} href={href('lectie', l.id)}>{done[l.id] ? <Check size={16} weight="bold" aria-label="Făcută" /> : <Play size={14} weight="fill" aria-label="Începută" />}{l.title}</a></li>)}</ul></>}
+        {!!rows.old.length && <><h3>Aprofundare</h3><ul>{rows.old.map(l => <li key={l.id}><a className={`side__row lit ${tone(l.id, done, at)}`} onPointerMove={track} href={href('lectie', l.id)}>{done[l.id] ? <Check size={16} weight="bold" aria-label="Făcută" /> : <Play size={14} weight="fill" aria-label="Începută" />}{l.title}</a></li>)}</ul></>}
         {peek && <p className="xs">Verifici lecțiile închise. Doar tu le vezi deschise, în fila asta, și nu se salvează la progres.</p>}
       </div>
     </div> : <div className="side__two">
