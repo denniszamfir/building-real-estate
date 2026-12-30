@@ -15,7 +15,7 @@ const DESPRE: Record<Exclude<Route, { id: string }>['page'], Meta> = {
   laborator: { title: 'Laborator', description: 'Încerci pe ecran cum se construiește: pui straturile unui perete și vezi pe loc ce se întâmplă.' },
   dictionar: { title: 'Dicționar de construcții', description: 'Termenii de pe șantier, explicați pe scurt și pe înțelesul unui începător.' },
   preturi: { title: 'Prețuri', description: 'Ce primești gratuit și ce aduce varianta completă.' },
-  'date-si-limite': { title: 'Date și limite', description: 'Ce nu poate să înlocuiască Prispa, ce date rămân la tine, de unde sunt imaginile și unde ne scrii.' },
+  'date-si-limite': { title: 'Date și limite', description: 'Ce nu poate să înlocuiască Prispa, ce date rămân la tine și de unde sunt imaginile.' },
 }
 const plain = (s: string) => s.replace(/\*\*/g, '')
 const page = (title: string, description: string): Meta => ({ title: `${title} | Prispa`, description: plain(description) })

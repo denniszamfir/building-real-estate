@@ -4,7 +4,7 @@ import { CREDITS, type Credit } from '../lib/credite.ts'
 import { href } from '../lib/router.ts'
 import './date-limite.css'
 
-/** DE COMPLETAT înainte de publicare: adresa de email de pe pagină. Cât timp lipsește, pagina o spune vizibil. */
+/** Adresa de contact. Cât timp lipsește, cardul „Ai găsit o greșeală?” nu apare. */
 const EMAIL: string | null = null
 
 const GITHUB = 'https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection'
@@ -18,16 +18,16 @@ const cuAi = Object.values(CREDITS).some(c => 'ai' in c)
 export default function DateLimite() {
   return <main className="page"><div className="wrap limite">
     <header><h1>Date și limite</h1><p>Ce nu înlocuiește Prispa și ce știe despre tine.</p></header>
-    <section className="glass" aria-labelledby="limite-limite">
+    <section className={`glass ${EMAIL ? '' : 'limite__lat'}`} aria-labelledby="limite-limite">
       <h2 id="limite-limite">Ce nu este</h2>
       <p className="limite__mare">Prispa e pentru învățat. Nu ține loc de proiect, de arhitect sau de inginer.</p>
       <p>Casa 3D și planurile te ajută să înțelegi, dar nu construi după ele. Costurile și valorile tehnice sunt orientative, din decembrie 2026. Pentru casa ta, întreabă un arhitect și un inginer, iar pentru gaz și curent, un instalator și un electrician autorizați.</p>
     </section>
-    <section className="glass" aria-labelledby="limite-contact">
+    {EMAIL && <section className="glass" aria-labelledby="limite-contact">
       <h2 id="limite-contact">Ai găsit o greșeală?</h2>
       <p>Scrie-ne și o corectăm. La fel și pentru o cifră veche.</p>
-      <p className="limite__mare">{EMAIL ? <a href={`mailto:${EMAIL}`}>{EMAIL}</a> : <mark>De completat: adresa de email</mark>}</p>
-    </section>
+      <p className="limite__mare"><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+    </section>}
     <section className="glass limite__lat" aria-labelledby="limite-date">
       <h2 id="limite-date">Datele tale</h2>
       <ul className="limite__date">
