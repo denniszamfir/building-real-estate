@@ -41,7 +41,9 @@ input, select { font: inherit; color: inherit; }
 .top__start { justify-self: start; display: flex; gap: 16px; align-items: center; } .pills.top__plan { padding: 4px; border-radius: 99px; flex-wrap: nowrap; }
 @media (max-width: 1239px) { .brand:has(+ .top__plan) { font-size: 0; gap: 0; } }
 @media (max-width: 999px) { .pills.top__plan { position: absolute; left: 50%; top: 78px; translate: -50% 0; } .top .pills.top__plan .pill { min-height: 30px; } } /* altfel îl acoperă meniul */
-.top__end { justify-self: end; display: flex; gap: 8px; align-items: center; white-space: nowrap; }
+.top__end { justify-self: end; display: flex; gap: 14px; align-items: center; white-space: nowrap; }
+.top__mine { padding: 0 13px; border-radius: 99px; background: var(--glass); line-height: 32px; text-decoration: none; transition: background .25s; } .top__mine:hover { background: var(--card); } .top__mine b { font-weight: inherit; }
+@media (max-width: 1099px) { .top__mine span { display: none; } .top__mine b { display: inline-block; } .top__mine b::first-letter { text-transform: uppercase; } }
 /* loc pentru cele 6 taburi pe tabletă */
 @media (max-width: 1099px) { .top nav.pills--bar .pill { padding: 0 13px; } }
 @media (max-width: 999px) { .top__end .small { display: none; } }
