@@ -73,7 +73,8 @@ function Show({ step }: { step: Step }) {
   if (step.type === 'house') {
     const view = viewFor(step.layer), p = step.layer === 'ventilatie' ? { ...params, ventilation: true } : params
     return <>
-      <div className="lesson__scene"><HouseScene params={p} upTo={step.layer} view={view} focus={step.layer} level={0} fitPins inset={LESSON_INSET} /></div>
+      <div className="lesson__scene">{/* lecțiile compară pereții de la parter cu cei de la etaj, iar etajul vine odată cu planșeul */}
+        <HouseScene params={p} upTo={step.layer === 'pereti' ? 'plansee' : step.layer} view={view} focus={step.layer} level={0} fitPins inset={LESSON_INSET} /></div>
       <section className="lesson__aside panel glass"><h1><Rich text={step.title} /></h1>{step.body.map((t, i) => <p key={i}><Rich text={t} /></p>)}<p className="small mute">Trage ca să rotești. Apasă pe punctele portocalii.</p></section>
     </>
   }

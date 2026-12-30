@@ -32,7 +32,7 @@ function Ridicat({ b, up }: { b: Built; up: number }) {
   const plane = useMemo(() => [new THREE.Plane(new THREE.Vector3(0, 1, 0), -(TAIE + up)), ...[-1, 1].flatMap(q => [new THREE.Plane(new THREE.Vector3(q, 0, 0), b.outer.x + 1.2), new THREE.Plane(new THREE.Vector3(0, 0, q), b.outer.z + 1.2)])], [b, up])
   const parts = useMemo(() => b.parts.filter(p => phases.includes(p.layer) && !JOS.includes(p.layer)).map(p => { const m = solid(p.mat, CASA); m.clippingPlanes = plane; m.side = THREE.DoubleSide; return { p, m } }), [b, plane])
   useEffect(() => () => parts.forEach(q => q.m.dispose()), [parts])
-  return <group position={[0, up, 0]}>{parts.map(({ p, m }) => <mesh key={p.key} geometry={p.geometry} material={m} castShadow={p.mat !== 'pane'} receiveShadow />)}</group>
+  return <group position={[0, up, 0]}>{parts.map(({ p, m }) => <mesh key={`${p.key}/${p.upper}`} geometry={p.geometry} material={m} castShadow={p.mat !== 'pane'} receiveShadow />)}</group>
 }
 const phases = phasesFor(CASA).map(p => p.layer)
 /** Conturul tăieturii, pe casa întreagă. */

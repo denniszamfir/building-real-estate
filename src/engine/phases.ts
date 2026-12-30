@@ -26,6 +26,8 @@ export function phasesFor(p: HouseParams): Phase[] {
   const order: HouseLayer[] = ['teren', 'fundatie', ...(wood ? (['structura', 'pereti'] as const) : (['pereti', 'structura'] as const)), 'plansee', 'acoperis', 'ferestre', 'izolatie', 'electric', 'sanitare', 'incalzire', ...(p.ventilation ? (['ventilatie'] as const) : []), 'finisaje', 'mobilier']
   return order.map(l => {
     const f = ALL[l]
+    // zidurile de la etaj stau pe planșeu, deci se ridică după el
+    if (l === 'plansee' && p.floors === 2) return wood ? { ...f, weeks: 1, line: 'Grinzi și plăci din lemn, montate uscat. Pe ele se ridică apoi pereții etajului.' } : { ...f, line: 'Podeaua etajului și scara, apoi pereții de la etaj, care stau pe ea. Betonul ajunge la rezistența din proiect în cam 28 de zile.' }
     if (!wood) return f
     if (l === 'structura') return { ...f, weeks: 2, line: 'Montanți din lemn la 60 cm, prinși între talpa de jos și cea de sus. Scheletul se ridică în câteva zile.' }
     if (l === 'pereti') return { ...f, weeks: 2, line: 'Plăcile OSB închid scheletul și îl fac rigid. Între montanți intră izolația.' }

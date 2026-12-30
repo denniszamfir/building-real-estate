@@ -29,7 +29,7 @@ const SYSTEM_ID: Record<HeatingType, RegExp> = { pompa: /aer-apa/, gaz: /gaz/, p
 
 export default function Casa({ onDark }: { onDark: (d: boolean) => void }) {
   const { params: p, set, generate, back, past, done, at: saved } = useStore()
-  const phases = useMemo(() => phasesFor(p), [p.wall, p.ventilation]), last = phases.length - 1
+  const phases = useMemo(() => phasesFor(p), [p.wall, p.ventilation, p.floors]), last = phases.length - 1
   const intro = useRef(!calm() && !sessionStorage.getItem('intro')).current
   const [step, setStep] = useState(intro ? 0 : last), [playing, setPlaying] = useState(intro), [explain, setExplain] = useState(false), [hold, setHold] = useState(false)
   const [mode, setMode] = useState<Mode>('exterior'), [cutAt, setCut] = useState(0.5), [level, setLevel] = useState(0), [ceiling, setCeiling] = useState(false), [tab, setTab] = useState<(typeof TABS)[number]>('Formă')
