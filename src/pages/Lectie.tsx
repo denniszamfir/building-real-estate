@@ -96,7 +96,7 @@ function End({ lesson, score, done, params }: { lesson: NonNullable<ReturnType<t
       <h1>Ai terminat lecția</h1>
       {!!all.length && <p>Ai răspuns bine din prima la {good} din {all.length} exerciții.{good < all.length && !lesson.paid && ' Cele greșite revin mâine la Recapitulare, când le-ai uitat pe jumătate. Atunci se fixează.'}</p>}
       <div className="card"><h2><BookmarkSimple size={20} weight="fill" />De ținut minte</h2><ul>{lesson.remember.map(r => <li key={r}><Rich text={r} /></li>)}</ul></div>
-      {lesson.hook && <div className="card lesson__hook"><span className="small mute">{paid ? 'În lecțiile plătite' : 'În curând'}</span><p>{lesson.hook}</p></div>}
+      {lesson.hook && <div className="card lesson__hook"><span className="small mute">{paid ? 'În lecțiile plătite' : 'În curând'}</span><p>{lesson.hook}</p>{!paid && <a className="small" href={href('preturi')}>Vezi ce primești</a>}</div>}
       {!lesson.paid && <p><b>{n} din {total} lecții făcute.</b> {!st.left ? 'Casa ta e gata, până la ultimul fotoliu.' : `Casa ta a ajuns la etapa „${st.phase.name}”. Mai ${st.left === 1 ? 'e o lecție' : `sunt ${st.left} lecții`} până la „${st.next.name}”.`}</p>}
       <div className="lesson__acts">{after && <Button onClick={() => go('lectie', after.id)}>Următoarea: {after.title}</Button>}<LinkButton kind={after ? 'soft' : 'solid'} href={href('lectii')}>Toate lecțiile</LinkButton></div>
       <details className="small"><summary>Surse ({lesson.sources.length})</summary><ul>{lesson.sources.map(s => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.title}</a></li>)}</ul></details>

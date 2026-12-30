@@ -45,7 +45,7 @@ function Index() {
     <header><h1>Laborator</h1><p>Aici strici fără să coste nimic. Fiecare masă de lucru îți arată pe loc ce se întâmplă și de ce.</p></header>
     {(['perete', 'camera', 'scurgere', 'plan', 'beton', 'incalzire', 'electric'] as LabId[]).map(id => { const P = PEEK[id], look = `lab-peek lab-peek--${id}`, body = <><div className="lab-peek__pic" aria-hidden inert><P /></div><div className="lab-peek__text"><h2>{INFO[id].title}</h2><p>{INFO[id].text}</p></div></>
       return labOpen(id, paid) ? <a key={id} href={href('lab', id)} className={look}>{body}<span className="icon" aria-hidden><ArrowUpRight size={20} /></span></a>
-        : <div key={id} className={`${look} is-soon`}>{body}<span className="lab-peek__soon"><LockSimple size={16} aria-hidden />În curând</span></div> })}
+        : <a key={id} href={href('preturi')} className={`${look} is-soon`}>{body}<span className="lab-peek__soon"><LockSimple size={16} aria-hidden />În curând</span></a> })}
   </div></main>
 }
 

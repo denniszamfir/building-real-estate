@@ -70,7 +70,7 @@ export default function Lectii({ onDark }: { onDark: (dark: boolean) => void }) 
         </a></div>)}
       </div>
       <div className="side__soon">
-        {!!rows.closed.length && <><h3>{paid ? 'Lecții plătite' : 'În curând'}</h3><ul>{rows.closed.map(l => <li key={l.id}>{paid && l.steps.length ? <a className="side__row lit" onPointerMove={track} href={href('lectie', l.id)}><Play size={14} weight="fill" />{l.title}</a> : <div className="side__row"><LockSimple size={16} />{l.title}</div>}</li>)}</ul></>}
+        {!!rows.closed.length && <><h3>{paid ? 'Lecții plătite' : <>În curând<a href={href('preturi')}>Vezi ce primești</a></>}</h3><ul>{rows.closed.map(l => <li key={l.id}>{paid && l.steps.length ? <a className="side__row lit" onPointerMove={track} href={href('lectie', l.id)}><Play size={14} weight="fill" />{l.title}</a> : <div className="side__row"><LockSimple size={16} />{l.title}</div>}</li>)}</ul></>}
         {!!rows.old.length && <><h3>Aprofundare</h3><ul>{rows.old.map(l => <li key={l.id}><a className={`side__row lit ${tone(l.id, done, at)}`} onPointerMove={track} href={href('lectie', l.id)}>{done[l.id] ? <Check size={16} weight="bold" aria-label="Făcută" /> : <Play size={14} weight="fill" aria-label="Începută" />}{l.title}</a></li>)}</ul></>}
         {paid && <p className="xs">Testezi varianta plătită. Doar tu o vezi, în fila asta, și lecțiile ei nu se salvează la progres.</p>}
       </div>
@@ -81,7 +81,7 @@ export default function Lectii({ onDark }: { onDark: (dark: boolean) => void }) 
         {next && <LinkButton kind="soft" href={href('lectie', next.id)}>Continuă lecția începută<Play size={16} weight="fill" /></LinkButton>}
         <LinkButton href={href('casa')}>Plimbă-te prin casă<ArrowRight size={18} /></LinkButton>
         {!!due && <LinkButton kind="soft" href={href('recapitulare')}>Repetă {say(due, 'exercițiu', 'exerciții')}</LinkButton>}
-        {!paid && <p className="mute">Alte {say(PAID.length, 'lecție', 'lecții')} vin în curând.</p>}
+        {!paid && <p className="mute">Alte {say(PAID.length, 'lecție', 'lecții')} vin în curând. <a href={href('preturi')}>Vezi ce primești</a></p>}
       </div>
     </div>}</aside>
     <div className="track__prog"><Progres /></div>

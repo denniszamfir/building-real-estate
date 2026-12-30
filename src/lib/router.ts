@@ -2,11 +2,11 @@ import { useSyncExternalStore } from 'react'
 
 /** Rute simple în hash, doar litere, cifre și cratime: #lectie-pereti-caramida-sau-bca */
 export type Route =
-  | { page: 'casa' | 'lectii' | 'materiale' | 'comparatii' | 'laborator' | 'dictionar' | 'recapitulare' }
+  | { page: 'casa' | 'lectii' | 'materiale' | 'comparatii' | 'laborator' | 'dictionar' | 'recapitulare' | 'preturi' }
   | { page: 'lectie' | 'material' | 'comparatie' | 'lab'; id: string }
 
 const WITH_ID = ['lectie', 'material', 'comparatie', 'lab'] as const
-const PLAIN = ['casa', 'lectii', 'materiale', 'comparatii', 'laborator', 'dictionar', 'recapitulare'] as const
+const PLAIN = ['casa', 'lectii', 'materiale', 'comparatii', 'laborator', 'dictionar', 'recapitulare', 'preturi'] as const
 
 export function parse(hash: string): Route {
   const h = hash.replace(/^#/, '')
