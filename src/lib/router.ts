@@ -3,11 +3,11 @@ import { BASE } from './adresa.ts'
 
 /** Adrese adevărate: `/lectie/pereti-caramida-sau-bca/`. În fișierul din `build:local` nu există server, deci acolo rămân cu `#`. */
 export type Route =
-  | { page: 'casa' | 'lectii' | 'materiale' | 'comparatii' | 'laborator' | 'dictionar' | 'preturi' }
+  | { page: 'start' | 'casa' | 'lectii' | 'materiale' | 'comparatii' | 'laborator' | 'dictionar' | 'preturi' | 'date-si-limite' }
   | { page: 'lectie' | 'material' | 'comparatie' | 'lab'; id: string }
 
 const WITH_ID = ['lectie', 'material', 'comparatie', 'lab'] as const
-const PLAIN = ['casa', 'lectii', 'materiale', 'comparatii', 'laborator', 'dictionar', 'preturi'] as const
+const PLAIN = ['start', 'casa', 'lectii', 'materiale', 'comparatii', 'laborator', 'dictionar', 'preturi', 'date-si-limite'] as const
 const LOCAL = import.meta.env?.MODE === 'fisier'
 /** Linkul de verificare rămâne cu `#`: îl citește plan.ts. */
 export const VERIFICARE = '#lectii-verificare'
@@ -21,23 +21,25 @@ export function parseHash(hash: string): Route | null {
   for (const p of WITH_ID) if (h.startsWith(p + '-')) return { page: p, id: h.slice(p.length + 1) }
   return null
 }
-/** O cale de pe site, cu tot cu `BASE`. Ce nu cunoaște duce la casă. */
+/** O cale de pe site, cu tot cu `BASE`. Ce nu cunoaște duce la prima pagină. */
 export function parsePath(path: string): Route {
   const [page, id, more] = path.slice(BASE.length).replace(/(^|\/)index\.html$/, '').split('/').filter(Boolean)
   if (!more) {
     for (const p of PLAIN) if (page === p && !id) return { page: p }
     for (const p of WITH_ID) if (page === p && id) return { page: p, id }
   }
-  return { page: 'casa' }
+  return { page: 'start' }
 }
-/** Calea fără `BASE`: '' pentru casă, `lectie/id/` pentru o lecție. */
-export const pathOf = (page: Route['page'], id?: string) => page === 'casa' ? '' : id ? `${page}/${id}/` : `${page}/`
+/** Calea fără `BASE`: '' pentru prima pagină, `lectie/id/` pentru o lecție. */
+export const pathOf = (page: Route['page'], id?: string) => page === 'start' ? '' : id ? `${page}/${id}/` : `${page}/`
 export const href = (page: Route['page'], id?: string) => LOCAL ? `#${page}${id ? '-' + id : ''}` : BASE + pathOf(page, id)
 
 const listeners = new Set<() => void>()
 const moved = () => listeners.forEach(f => f())
 const show = (url: string) => { if (url !== location.pathname + location.search + location.hash) history.pushState(null, '', url); moved() }
 export const go = (page: Route['page'], id?: string) => { const to = href(page, id); if (LOCAL) location.hash = to; else show(to) }
+/** Schimbă pagina fără să lase una în urmă, la „înapoi”. */
+export const swap = (page: Route['page']) => { history.replaceState(null, '', href(page)); moved() }
 
 if (typeof window !== 'undefined') {
   const old = () => {
@@ -59,5 +61,5 @@ if (typeof window !== 'undefined') {
 const sub = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f) } }
 export function useRoute(): Route {
   const at = useSyncExternalStore(sub, () => LOCAL ? location.hash : location.pathname)
-  return LOCAL ? parseHash(at) ?? { page: 'casa' } : parsePath(at)
+  return LOCAL ? parseHash(at) ?? { page: 'start' } : parsePath(at)
 }

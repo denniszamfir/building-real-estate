@@ -9,16 +9,18 @@ describe('adresele', () => {
   it('site-ul are „/” la capăt', () => { expect(SITE.endsWith('/')).toBe(true) })
   it('fiecare adresă duce înapoi la pagina ei', () => {
     expect(parsePath(href('lectie', 'pereti-caramida'))).toEqual({ page: 'lectie', id: 'pereti-caramida' })
+    expect(parsePath(href('casa'))).toEqual({ page: 'casa' })
     expect(parsePath(href('preturi'))).toEqual({ page: 'preturi' })
-    expect(parsePath(BASE)).toEqual({ page: 'casa' })
+    expect(parsePath(BASE)).toEqual({ page: 'start' })
     expect(parsePath(`${BASE}lab/perete`)).toEqual({ page: 'lab', id: 'perete' })
     expect(parsePath(`${BASE}lectii/index.html`)).toEqual({ page: 'lectii' })
-    expect(parsePath(`${BASE}nu-exista/asa/ceva/`)).toEqual({ page: 'casa' })
+    expect(parsePath(`${BASE}nu-exista/asa/ceva/`)).toEqual({ page: 'start' })
   })
   it('linkurile vechi cu # duc la aceeași pagină', () => {
     expect(parseHash('#lectie-pereti-caramida')).toEqual({ page: 'lectie', id: 'pereti-caramida' })
     expect(parseHash('#comparatie-alese-bca--osb')).toEqual({ page: 'comparatie', id: 'alese-bca--osb' })
     expect(parseHash('#lab-perete')).toEqual({ page: 'lab', id: 'perete' })
+    expect(parseHash('#casa')).toEqual({ page: 'casa' })
     expect(parseHash('#materiale')).toEqual({ page: 'materiale' })
     expect(parseHash('#preturi')).toEqual({ page: 'preturi' })
     expect(parseHash('#recapitulare')).toEqual({ page: 'lectii' })
@@ -29,7 +31,7 @@ describe('adresele', () => {
 
 describe('paginile scrise la build', () => {
   it('sunt toate, o singură dată, cu titlu și descriere proprii', () => {
-    expect(PAGINI).toHaveLength(7 + LESSONS.length + PAID.length + MATERIALS.length + COMPARISONS.length + LABS.length)
+    expect(PAGINI).toHaveLength(9 + LESSONS.length + PAID.length + MATERIALS.length + COMPARISONS.length + LABS.length)
     expect(new Set(PAGINI.map(p => p.path)).size).toBe(PAGINI.length)
     // o lecție închisă poate avea titlul lecției vechi din care e făcută; Google o vede doar pe cea deschisă
     const titles = PAGINI.filter(p => !p.closed).map(p => p.title)

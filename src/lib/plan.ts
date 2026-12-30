@@ -2,6 +2,9 @@ import { create } from 'zustand'
 import type { LabId } from '../content/types.ts'
 import { go, VERIFICARE } from './router.ts'
 
+/** Varianta completă, în lei. */
+export const PRET = 149
+
 /**
  * Ce vede omul: varianta gratuită sau cea plătită. Nu există încă plată, deci vizitatorii văd mereu varianta gratuită.
  * Butonul de test apare pe calculatorul de lucru și, pe site, doar în fila în care ai deschis `#lectii-verificare`.

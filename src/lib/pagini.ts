@@ -7,19 +7,21 @@ import { pathOf, type Route } from './router.ts'
 /** Titlul și descrierea fiecărei pagini. Le folosesc aplicația, când schimbi pagina, și build-ul, care scrie câte un fișier pentru fiecare adresă. */
 export interface Meta { title: string; description: string }
 const DESPRE: Record<Exclude<Route, { id: string }>['page'], Meta> = {
-  casa: { title: 'Prispa: înveți cum se construiește o casă', description: 'Generezi o casă 3D, o desfaci strat cu strat și faci lecții scurte cu exerciții, de la teren la mobilă. Gratuit și fără cont.' },
+  start: { title: 'Prispa: înveți cum se construiește o casă', description: 'Generezi o casă 3D, o desfaci strat cu strat și faci lecții scurte cu exerciții, de la teren la mobilă. Gratuit și fără cont.' },
+  casa: { title: 'Casa 3D pe care o schimbi cum vrei', description: 'Alegi forma, pereții, izolația și încălzirea, apoi vezi casa pe bucăți, planul cotat și un cost orientativ.' },
   lectii: { title: 'Lecții despre construcția unei case', description: 'Lecții scurte cu exerciții despre teren, proiect, fundație, pereți, acoperiș, izolație, instalații, finisaje și renovare.' },
   materiale: { title: 'Materiale de construcție', description: 'Biblioteca de materiale pentru casă: ce sunt, cât costă orientativ, unde se folosesc și ce greșeli să eviți.' },
   comparatii: { title: 'Comparații între materiale de construcție', description: 'Materiale puse față în față, cu avantaje, dezavantaje și când alegi fiecare variantă.' },
   laborator: { title: 'Laborator', description: 'Încerci pe ecran cum se construiește: pui straturile unui perete și vezi pe loc ce se întâmplă.' },
   dictionar: { title: 'Dicționar de construcții', description: 'Termenii de pe șantier, explicați pe scurt și pe înțelesul unui începător.' },
   preturi: { title: 'Prețuri', description: 'Ce primești gratuit și ce aduce varianta completă.' },
+  'date-si-limite': { title: 'Date și limite', description: 'Ce nu poate să înlocuiască Prispa, ce date rămân la tine și de unde sunt imaginile.' },
 }
 const plain = (s: string) => s.replace(/\*\*/g, '')
 const page = (title: string, description: string): Meta => ({ title: `${title} | Prispa`, description: plain(description) })
 
 export function metaOf(r: Route): Meta {
-  if (!('id' in r)) return r.page === 'casa' ? DESPRE.casa : page(DESPRE[r.page].title, DESPRE[r.page].description)
+  if (!('id' in r)) return r.page === 'start' ? DESPRE.start : page(DESPRE[r.page].title, DESPRE[r.page].description)
   if (r.page === 'lectie') {
     const l = lessonById(r.id)
     // despre o lecție închisă se spune doar ce se vede și în listă: titlul și modulul

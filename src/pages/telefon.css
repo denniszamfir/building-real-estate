@@ -6,3 +6,4 @@
 .tel__what { max-width: 440px; color: var(--ink-2); }
 .tel__go { width: min(100%, 440px); display: grid; gap: 10px; } .tel__go h2 { font-size: var(--t-l); font-weight: 400; } .tel__go p { color: var(--ink-2); }
 .tel__go [role=status]:empty { display: none; } .tel__url { overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+.tel__acasa { position: absolute; z-index: 1; left: 28px; top: 28px; }
