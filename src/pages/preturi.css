@@ -4,7 +4,8 @@
 .plans__safe { font-size: 15.5px; color: var(--ink-2); text-wrap: balance; } .plans__safe b { font-weight: 500; color: var(--ink); }
 
 .plan { display: flex; flex-direction: column; gap: 26px; padding: 33px 33px 37px; border-radius: var(--r-panel); }
-.plan h2 { font-size: var(--t-l); font-weight: 500; line-height: 1.3; }
+.plan h2 { display: flex; align-items: center; justify-content: space-between; font-size: var(--t-l); font-weight: 500; line-height: 1.3; }
+.plan__yours { margin-block: -2px; padding: 0 13px; border-radius: 99px; background: var(--ink); color: var(--card); font-size: 13.5px; line-height: 30px; }
 .plan__price { display: grid; gap: 10px; } .plan__price .big { display: flex; align-items: baseline; height: 76px; } .plan__price p + p { font-size: 15.5px; color: var(--ink-2); }
 .plan__what { display: grid; gap: 12px; } .plan__what p { font-size: var(--t-s); color: var(--ink-2); }
 .plan__blocks { display: flex; align-items: flex-end; gap: 6px; height: 68px; } .plan__blocks span { flex: 1; display: grid; gap: 4px; } .plan__blocks i { height: 14px; border-radius: 4px; background: var(--line); } .plan__blocks .is-free { background: var(--sun); }
@@ -16,3 +17,6 @@
 /* sticla de pe „Scopul lecției”; lumina și conturul de sub cursor vin din light.css */
 .plan--full { padding: 34px 34px 38px; background: var(--glass); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7), var(--shadow); }
 .plan--full .plan__blocks i { background: #ff8a3d; } .plan--full .plan__blocks .is-free { background: var(--ember); } .plan--full li svg { color: var(--ember); }
+
+/* planul plătit: un singur card, cu ce ai în dreapta */
+.plan--owned { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 72px; align-items: center; } .plan__side { display: flex; flex-direction: column; gap: 26px; }

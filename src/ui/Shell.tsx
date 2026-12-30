@@ -20,6 +20,7 @@ export function Shell({ children, dark }: { children: ReactNode; dark?: boolean 
         {plan.test && <Pills small className="glass top__plan" label="Varianta de test" value={plan.paid ? 'platit' : 'gratuit'} options={[{ value: 'gratuit', label: 'Gratuit' }, { value: 'platit', label: 'Plătit' }]} onChange={v => setPaid(v === 'platit')} />}</div>
       <nav className="pills pills--bar glass" aria-label="Secțiuni">{NAV.map(i => <a key={i.page} className="pill" href={href(i.page)} aria-current={page === i.page || i.also?.includes(page) ? 'page' : undefined}>{i.label}</a>)}</nav>
       <div className="top__end">
+        <a className="small top__mine" href={href('preturi')}><span>Plan </span><b>{plan.paid ? 'complet' : 'gratuit'}</b></a>
         {page !== 'lectii' && <span className="small num">{n} din {total} lecții</span>}
       </div>
     </header>
