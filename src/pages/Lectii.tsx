@@ -4,7 +4,7 @@ import { isExercise, MODULES, PAID } from '../content/index.ts'
 import type { ModuleId } from '../content/types.ts'
 import HouseScene from '../house/HouseScene.tsx'
 import { MODULE_VIEW, stage } from '../house/view.ts'
-import { count, FREE, learned, moduleRows, nextLesson } from '../lib/drum.ts'
+import { count, FREE, learned, moduleDone, moduleRows, nextLesson } from '../lib/drum.ts'
 import { href } from '../lib/router.ts'
 import { dueCards, useStore } from '../lib/store.ts'
 import { IconButton, LinkButton } from '../ui/kit.tsx'
@@ -55,10 +55,10 @@ export default function Lectii({ check, onDark }: { check?: boolean; onDark: (da
       </dl>
     </section>
     <ol className="mods" aria-label="Module">{MODULES.map((x, k) => {
-      const { free, closed } = moduleRows(x.id, done, at), ok = free.every(l => done[l.id]), on = x.id === open
-      return <li key={x.id}><button className="mod glass lit" aria-pressed={on} aria-label={`${k + 1}, ${x.title}${ok ? ', lecția gratuită făcută' : free.some(l => at[l.id]) ? ', lecția gratuită începută' : ''}`} onPointerMove={e => tilt(e, 8)} onPointerLeave={untilt} onClick={e => { if (!on) press(e); setOpen(on && all ? null : x.id) }}>
+      const { free, closed } = moduleRows(x.id, done, at), ok = free.every(l => done[l.id]), whole = moduleDone(x.id, done), on = x.id === open
+      return <li key={x.id}><button className="mod glass lit" aria-pressed={on} aria-label={`${k + 1}, ${x.title}${whole ? ', toate lecțiile făcute' : ok ? ', lecția gratuită făcută' : free.some(l => at[l.id]) ? ', lecția gratuită începută' : ''}`} onPointerMove={e => tilt(e, 8)} onPointerLeave={untilt} onClick={e => { if (!on) press(e); setOpen(on && all ? null : x.id) }}>
         <span className="mod__n num">{k + 1}</span>
-        {ok ? <span className="mod__dot is-done"><Check size={14} weight="bold" /></span> : x.id === next?.module.id ? <span className="mod__dot is-next"><Play size={12} weight="fill" /></span> : <span className="mod__dot is-go"><ArrowRight size={13} weight="bold" /></span>}
+        {whole ? <span className="mod__dot is-done"><Check size={14} weight="bold" /></span> : x.id === next?.module.id ? <span className="mod__dot is-next"><Play size={12} weight="fill" /></span> : <span className="mod__dot is-go"><ArrowRight size={13} weight="bold" /></span>}
         <span className="mod__t">{SHORT[x.id] ?? x.title}</span>
         <span className="mod__bar">{[...free, ...closed].map(l => <i key={l.id} className={tone(l.id, done, at)} />)}</span>
       </button></li>

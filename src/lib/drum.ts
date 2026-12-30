@@ -25,3 +25,5 @@ export function moduleRows(id: ModuleId, done: Done, at: At, paid = PAID) {
   const mine = (l: Placed) => l.module.id === id
   return { free: FREE.filter(mine), closed: paid.filter(mine), old: LESSONS.filter(l => mine(l) && !l.hook && (done[l.id] || at[l.id])) }
 }
+/** Un modul e terminat când ai făcut toate lecțiile lui, și cele care acum sunt închise. */
+export function moduleDone(id: ModuleId, done: Done, paid = PAID) { const { free, closed } = moduleRows(id, done, {}, paid); return [...free, ...closed].every(l => done[l.id]) }

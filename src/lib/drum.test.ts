@@ -3,7 +3,7 @@ import { LESSONS, MODULES, PAID } from '../content/index.ts'
 import { DEFAULT_PARAMS } from '../engine/params.ts'
 import { phasesFor } from '../engine/phases.ts'
 import { MODULE_VIEW, stage } from '../house/view.ts'
-import { afterLesson, count, FREE, learned, moduleRows, nextLesson } from './drum.ts'
+import { afterLesson, count, FREE, learned, moduleDone, moduleRows, nextLesson } from './drum.ts'
 
 const old = LESSONS.filter(l => !l.hook), did = (ls: { id: string }[]) => Object.fromEntries(ls.map(l => [l.id, 1]))
 const houses = [DEFAULT_PARAMS, { ...DEFAULT_PARAMS, ventilation: !DEFAULT_PARAMS.ventilation }]
@@ -45,6 +45,13 @@ describe('lista unui modul', () => {
   it('are 3-4 lecții: prima deschisă, restul închise', () => {
     for (const m of MODULES) { const r = moduleRows(m.id, {}, {}); expect(r.free, m.id).toHaveLength(1); expect([2, 3], m.id).toContain(r.closed.length); expect(r.old, m.id).toEqual([]) }
     expect(MODULES.flatMap(m => moduleRows(m.id, {}, {}).closed)).toHaveLength(PAID.length)
+  })
+  it('e terminat doar când sunt făcute toate lecțiile lui, nu doar cea gratuită', () => {
+    for (const m of MODULES) {
+      const { free, closed } = moduleRows(m.id, {}, {})
+      expect(moduleDone(m.id, {}), m.id).toBe(false); expect(moduleDone(m.id, did(free)), m.id).toBe(false)
+      expect(moduleDone(m.id, did([...free, ...closed.slice(1)])), m.id).toBe(false); expect(moduleDone(m.id, did([...free, ...closed])), m.id).toBe(true)
+    }
   })
   it('arată lecțiile vechi doar cui le-a făcut sau le-a început', () => {
     const [a, b] = old, r = MODULES.flatMap(m => moduleRows(m.id, { [a.id]: 1 }, { [a.id]: 0, [b.id]: 2, [old[2].id]: 0 }).old)
