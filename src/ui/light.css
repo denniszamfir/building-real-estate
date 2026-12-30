@@ -8,5 +8,6 @@
 .glow { position: relative; isolation: isolate; }
 .glow::before, .glow::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .4s; }
 .glow::before { z-index: -1; background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--sun) 34%, transparent), color-mix(in srgb, var(--ember) 8%, transparent) 55%, transparent 76%); }
-.glow::after { padding: 1.5px; background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), var(--ember), var(--sun) 45%, transparent 75%); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+/* border, nu padding: browserul îl rotunjește la pixeli întregi, deci conturul are aceeași grosime pe laturi și în colțuri */
+.glow::after { border: 1.5px solid transparent; background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), var(--ember), var(--sun) 45%, transparent 75%) border-box; mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0) border-box; }
 .glow.is-live::before, .glow.is-live::after { opacity: 1; }
