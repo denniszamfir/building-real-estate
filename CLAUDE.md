@@ -31,7 +31,8 @@ Fără Linear, spune-mi și oprește-te.
 - Costurile din `src/engine/estimate.ts` și laboratoarele spun același lucru ca lecțiile.
 - Design: gri de studio, panouri de sticlă, cifre mari subțiri, galben la selecție, accent portocaliu, raze X pe fundal închis.
 - Culori: portocaliu plin doar pentru „aici ești sau de aici începi”, galben ce a ales omul, verde gata sau inclus, roșu greșit, negru butonul principal și controlul pornit.
-- Butoane, din `kit.tsx`: un singur `solid` pe ecran, restul `soft`, `line` pentru ce e rar. La hover, controalele iau doar `--gri`; lumina de sub cursor e a cardurilor, mai slabă pe cele mari.
+- Butoane, din `kit.tsx`: un singur `solid` pe ecran, restul `soft`, `line` pentru ce e rar. La hover, controalele iau doar `--gri`; lumina de sub cursor e a cardurilor: `lit`, iar pe cele mari `lit--big`.
+- Titlul paginii: 52 px, sau `h1--l` (76 px) pe paginile cu liste. Titlurile și cifrele mari au grosimea 250. Colțuri: `--r-small`, `--r-card`, `--r-panel`. Umbra de hover: `--shadow-up`. Portocaliul plin: `warm`.
 - Imagini: doar cu licență liberă, salvate în proiect, cu autor și licență. Pinterest și Dribbble sunt doar inspirație. Din cărți se iau idei, nu text.
 - `three` rămâne sub 0.188, cerut de postprocessing.
 - Fără documentație lungă.

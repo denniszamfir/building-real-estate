@@ -1,9 +1,8 @@
-import { MagnifyingGlass, X } from '@phosphor-icons/react'
 import { useEffect, useMemo, useRef } from 'react'
 import { CATEGORY_NAMES, MATERIALS } from '../../content/index.ts'
 import type { Material } from '../../content/types.ts'
 import { href } from '../../lib/router.ts'
-import { Button, Pills } from '../../ui/kit.tsx'
+import { Button, Pills, SearchField } from '../../ui/kit.tsx'
 import { CompareBar, Head, isGear, PickButton, range, Tex, unitShort, useMat, type Sort } from './parts.tsx'
 import { count, match, near } from './text.ts'
 
@@ -52,11 +51,7 @@ export default function Biblioteca() {
   return <main className="page mat"><div className="wrap">
     <Head here="materiale" title="Materiale" />
     <div className="mat-tools">
-      <div className="mat-search" role="search">
-        <MagnifyingGlass size={21} aria-hidden="true" />
-        <input ref={input} type="text" value={query} placeholder="Caută: cărămidă, țeavă, parchet" aria-label="Caută un material" onChange={e => set({ query: e.target.value })} onKeyDown={e => e.key === 'Escape' && set({ query: '' })} />
-        {query && <button type="button" className="mat-search__x" aria-label="Șterge căutarea" onClick={() => { set({ query: '' }); input.current?.focus() }}><X size={17} weight="bold" /></button>}
-      </div>
+      <SearchField ref={input} value={query} onChange={query => set({ query })} label="Caută un material" placeholder="Caută: cărămidă, țeavă, parchet" />
       <div className="mat-sort"><span className="small mute" aria-hidden="true">Ordonează după</span>
         <Pills small label="Ordonează după" value={sort} onChange={v => set({ sort: v })} options={[{ value: 'categorii', label: 'Categorii' }, { value: 'nume', label: 'Nume' }, { value: 'pret', label: 'Preț' }, { value: 'izolare', label: 'Izolare' }, { value: 'durabilitate', label: 'Durabilitate' }]} />
       </div>

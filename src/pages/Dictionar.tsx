@@ -1,9 +1,9 @@
-import { ArrowRight, CaretDown, Check, MagnifyingGlass, X } from '@phosphor-icons/react'
+import { ArrowRight, CaretDown, Check, X } from '@phosphor-icons/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { moduleOf, MODULES } from '../content/index.ts'
 import type { ModuleId } from '../content/types.ts'
 import { TERMS, type Term } from '../lib/termeni.ts'
-import { Big, Button, Pills } from '../ui/kit.tsx'
+import { Big, Button, Pills, SearchField } from '../ui/kit.tsx'
 import { count, fold, match, near, words } from './materiale/text.ts'
 import './dictionar.css'
 
@@ -15,12 +15,10 @@ export default function Dictionar() {
   const pool = useMemo(() => mod === 'toate' ? TERMS : TERMS.filter(t => t.modules.some(m => moduleOf(m).id === mod)), [mod])
   const input = useRef<HTMLInputElement>(null)
   return <main className="page dic"><div className="wrap">
-    <header className="dic-head"><h1>Dicționar</h1>
+    <header className="dic-head"><h1 className="h1--l">Dicționar</h1>
       <Pills label="Ce faci în dicționar" value={mode} onChange={setMode} options={[{ value: 'termeni', label: 'Toți termenii' }, { value: 'test', label: 'Testează-mă' }]} /></header>
     <div className="dic-tools">
-      {mode === 'termeni' && <div className="dic-search" role="search"><MagnifyingGlass size={21} aria-hidden="true" />
-        <input ref={input} type="text" value={query} placeholder="Caută: sapa, COP, buiandrug" aria-label="Caută un termen" onChange={e => setQuery(e.target.value)} onKeyDown={e => e.key === 'Escape' && setQuery('')} />
-        {query && <button type="button" aria-label="Șterge căutarea" onClick={() => { setQuery(''); input.current?.focus() }}><X size={17} weight="bold" /></button>}</div>}
+      {mode === 'termeni' && <SearchField ref={input} value={query} onChange={setQuery} label="Caută un termen" placeholder="Caută: sapa, COP, buiandrug" />}
       <label className="dic-select"><span className="sr">Modul</span><select value={mod} onChange={e => setMod(e.target.value)}><option value="toate">Toate modulele</option>{MODULES.map(m => <option key={m.id} value={m.id}>{m.title}</option>)}</select><CaretDown size={17} aria-hidden="true" /></label>
       <span className="mute num" role="status">{count(pool.length, 'termen', 'termeni')}</span>
     </div>

@@ -1,3 +1,3 @@
 .progres { margin-top: 14px; pointer-events: auto; width: fit-content; } .progres summary { cursor: pointer; width: fit-content; font-size: var(--t-s); color: var(--mute); } .progres summary:hover { color: var(--ink); }
-.progres__in { width: 400px; margin-top: 10px; padding: 18px 20px; border-radius: 24px; display: grid; gap: 12px; } .progres .progres__in p { margin: 0; font-size: var(--t-s); color: var(--ink); }
+.progres__in { width: 400px; margin-top: 10px; padding: 18px 20px; border-radius: var(--r-card); display: grid; gap: 12px; } .progres .progres__in p { margin: 0; font-size: var(--t-s); color: var(--ink); }
 .progres__acts { display: flex; gap: 8px; } .progres__acts .btn { min-height: 42px; padding: 0 16px; font-size: 14.5px; } .progres__acts [hidden] { display: none; } .progres__in [role=status]:empty { margin-top: -12px; } .progres .progres__in .progres__bad { color: var(--bad); }
