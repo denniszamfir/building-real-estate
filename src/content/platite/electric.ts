@@ -30,7 +30,7 @@ const lectii: Paid = mods => {
           { label: 'Prize lângă pat', value: '60-70 cm', note: 'Puțin deasupra noptierei. Pui aici și un întrerupător, ca să stingi lumina din pat.' },
           { label: 'Televizor pe perete', value: '100-130 cm', note: 'Prizele și cablurile de internet stau ascunse în spatele ecranului.' },
         ] },
-        { type: 'choice', pic: 'electric-cota', question: 'Electricianul a măsurat 30 cm, dar priza a ieșit la 20 cm de parchet. Ce s-a întâmplat?', options: [
+        { type: 'choice', pic: 'electric-cota', question: 'Electricianul a măsurat 30 cm, dar priza a ieșit la 20 cm de parchet. Ce s-a întâmplat?', options: [
           { text: 'A măsurat de la beton, înainte de șapă', correct: true, why: 'În casa asta, șapa și parchetul au urcat podeaua cu 10 cm. De aceea înălțimile se măsoară de la pardoseala finită. Cât de groasă va fi afli din proiect, înainte să se însemne pereții.' },
           { text: 'Zidul s-a lăsat după tencuire', correct: false, why: 'Un zid care coboară 10 cm s-ar vedea crăpat peste tot. Aici s-a ridicat podeaua, nu a coborât peretele.' },
           { text: 'Priza a alunecat în perete', correct: false, why: 'Priza se prinde într-o cutie fixată în zid. Poate sta strâmb, dar nu coboară 10 cm.' },
@@ -38,7 +38,7 @@ const lectii: Paid = mods => {
         { type: 'text', title: 'De la prize înapoi la tablou', pic: 'electric-impartire', body: [
           'Luminile au circuitele lor, prizele pe ale lor. Plita, cuptorul și mașina de spălat primesc câte unul separat. Cablurile merg prin tuburi până la **doze**, cutiile din perete în care se fixează prizele.',
           'Cablul se alege după curentul pe care îl duce, iar siguranța după cablu. De obicei sunt 1,5 mm² cu 10 A la lumini, 2,5 mm² cu 16 A la prize, 4 mm² cu 25 A la cuptor și 6 mm² cu 32 A la plită.',
-          '**Branșamentul** leagă casa de rețea. **Monofazat** înseamnă o singură fază, adică un fir cu tensiune, și de obicei 5-9 kW. **Trifazat** înseamnă trei faze, între care se împarte consumul mare.',
+          '**Branșamentul** leagă casa de rețea. **Monofazat** înseamnă o singură fază, adică un fir cu tensiune, și de obicei între 5 și 9 kW. **Trifazat** înseamnă trei faze, între care se împarte consumul mare.',
         ] },
         { type: 'choice', pic: 'electric-impreuna', question: 'Siguranța de 16 A sare doar când merg deodată cuptorul și mașina de spălat. Ce a lipsit din plan?', options: [
           { text: 'O priză în plus între ele', correct: false, why: 'Mai multe prize pe același cablu nu aduc mai mult curent. Cablul și siguranța rămân aceleași.' },
@@ -81,7 +81,7 @@ const lectii: Paid = mods => {
           'Țeava de 50 mm, de la lavoar și duș, coboară cam 3,5 cm pe metru. Cea de 110 mm, de la WC, cam 2 cm. Spre ieșire, țeava nu se îngustează niciodată.',
           'WC-ul stă aproape de **coloană**, țeava verticală care adună scurgerile. Lavoarul are țeavă subțire și se mută mai ușor.',
         ] },
-        apa({ ...S(G, 8, 'estimate'), pic: 'electric-camin', question: 'Țeava de 110 mm are 6 m până la cămin, groapa cu capac din curte. Cu câți centimetri coboară, la o pantă de 2%?' }),
+        apa({ ...S(G, 8, 'estimate'), pic: 'electric-camin', question: 'Până la căminul din curte, o groapă cu capac, țeava de 110 mm are 6 m. Cu câți centimetri coboară, la o pantă de 2%?' }),
         apa({ ...S(T, 8, 'order'), icons: ['rigla', 'teava', 'contor', 'lupa', 'sapa', 'dus'] }),
         apa({ ...mester, pic: 'electric-mester', options: mester.options.map(o => ({ ...o, text: o.text.replace('la coloane drepte și la vedere', 'la țevile verticale și la vedere') })) }),
       ],
