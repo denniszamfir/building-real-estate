@@ -268,6 +268,7 @@ function incalzire(mods: Module[]): Lesson {
       { type: 'text', title: 'Cum ajunge căldura în cameră', pic: 'tur', body: [
         'Apa pleacă fierbinte de la sursă, **pe tur**, și se întoarce mai rece, **pe retur**. Cu cât suprafața caldă e mai mare, cu atât apa poate fi mai rece, iar tu consumi mai puțin.',
         '**Distribuția** e drumul căldurii prin casă. Pardoseala merge cu apă la 35 °C, dar se încălzește greu. Radiatoarele mari cer cam 50 °C. **Ventiloconvectorul** e un radiator cu ventilator: încălzește repede, dar se aude puțin.',
+        'Apa de la robinet are altă regulă. În boiler stă la **60 °C**, ca să nu crească bacteria **Legionella**, care îmbolnăvește plămânii. Apa atât de caldă arde pielea într-o secundă, așa că un **ventil de amestec** o răcește înainte de duș.',
       ] },
       { ...S(D, 5, 'match'), icons: ['randuri', 'baie', 'pat', 'birou'] },
       { type: 'text', title: 'Casa are nevoie și de aer', pic: 'aer', body: [
@@ -280,7 +281,7 @@ function incalzire(mods: Module[]): Lesson {
       { ...S(N, 9, 'scenario'), pic: 'oferte' },
     ],
     remember: ['Întâi micșorezi pierderile, apoi alegi sursa de căldură.', 'O casă nouă cere cam 30-50 W pe metru pătrat. Una veche, neizolată, poate trece de 100.', 'Nu semna o ofertă fără calculul făcut pe camere.'],
-    sources: [...src(N, 'Calculează necesarul', 'Cum dimensionezi', 'Casa nZEB'), ...src(D, 'Centrala pe gaz', 'Temperatura ideală', 'Uponor Classic'), ...src(V, 'Passipedia', 'Ventilație cu recuperare'), ...src('incalzire-surse-de-caldura', 'Când e obligatoriu')],
+    sources: [...src(N, 'Calculează necesarul', 'Cum dimensionezi', 'Casa nZEB'), ...src(D, 'Centrala pe gaz', 'Temperatura ideală', 'Uponor Classic'), ...src(V, 'Passipedia', 'Ventilație cu recuperare'), ...src('incalzire-surse-de-caldura', 'Când e obligatoriu'), ...src('sanitare-apa-calda-si-ape-uzate', 'Normativul I9', 'Hot and cold')],
   }
 }
 
