@@ -1,10 +1,11 @@
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
+import type { HouseLayer } from '../content/types.ts'
 import { DEFAULT_PARAMS, LIMITS, normalize, STYLE_SET, type HouseParams, type RoofType } from '../engine/params.ts'
 import { phasesFor } from '../engine/phases.ts'
 import { makePlan, openingArea } from '../engine/plan.ts'
 import { stoneOf } from '../engine/stone.ts'
-import { buildHouse } from './build.ts'
+import { buildHouse, stepOf, type Part } from './build.ts'
 import { frame } from './frame.ts'
 
 /** Două materiale cu fețe în același plan, privite din aceeași parte, pâlpâie pe ecran (z-fighting). */
@@ -52,7 +53,7 @@ function fights(h: HouseParams): string[] {
       if (Math.abs(det) < 1e-12) continue
       const u = (sx * hx + sy * hy + sz * hz) / det; if (u < 0 || u > 1) continue
       const qx = sy * az - sz * ay, qy = sz * ax - sx * az, qz = sx * ay - sy * ax, v = (dx * qx + dy * qy + dz * qz) / det; if (v < 0 || u + v > 1) continue
-      if ((bx * qx + by * qy + bz * qz) / det > 0) { const l = parts[part].layer; w.set(l, (w.get(l) ?? 0) + (det < 0 ? 1 : -1)) }
+      if ((bx * qx + by * qy + bz * qz) / det > 0) { const l = stepOf(parts[part]); w.set(l, (w.get(l) ?? 0) + (det < 0 ? 1 : -1)) }
     }
     return [...w].filter(([, n]) => n > 0).map(([l]) => l)
   }
@@ -65,7 +66,7 @@ function fights(h: HouseParams): string[] {
         const ax = [0, 1, 2].reduce((m, k) => (Math.abs(a.n[k]) > Math.abs(a.n[m]) ? k : m)), [u, v] = [0, 1, 2].filter(k => k !== ax), flat = (t: Tri) => [0, 3, 6].map(o => [t.p[o + u], t.p[o + v]] as P2)
         const { area, c } = overlap(flat(a), flat(b)); if (!(area > 2e-5)) continue
         const at = [0, 0, 0]; at[u] = c[0]; at[v] = c[1]; at[ax] = (b.d - a.n[u] * c[0] - a.n[v] * c[1]) / a.n[ax]
-        const la = A.layer as string, lb = B.layer as string, hide = hiddenBy(at.map((x, k) => x + a.n[k] * 0.004))
+        const la = stepOf(A) as string, lb = stepOf(B) as string, hide = hiddenBy(at.map((x, k) => x + a.n[k] * 0.004))
         // în raze X instalațiile se văd prin restul casei
         const xray = SYSTEMS.includes(la) && SYSTEMS.includes(lb) && !hide.some(l => SYSTEMS.includes(l))
         const first = Math.max(order.indexOf(la), order.indexOf(lb)), known = order.includes(la) && order.includes(lb)
@@ -128,10 +129,54 @@ describe('corpurile casei', () => {
   for (const [name, p] of Object.entries(CASES)) it(`sunt închise, ca secțiunea să se umple: ${name}`, () => expect(leaks(normalize({ ...DEFAULT_PARAMS, ...p }))).toEqual([]))
 })
 
+/** Golurile subțiri dintre corpurile casei, de jos în sus printr-un punct, la o etapă. Instalațiile și mobila nu se pun. */
+function voids(parts: Part[], order: HouseLayer[], step: HouseLayer, x: number, z: number): string[] {
+  const n = order.indexOf(step), hits: { y: number; d: number; key: string }[] = [], out: string[] = []
+  for (const q of parts) {
+    const i0 = order.indexOf(stepOf(q)); if (i0 < 0 || i0 > n || SYSTEMS.includes(q.layer) || q.layer === 'mobilier') continue
+    const a = q.geometry.attributes.position.array
+    for (let i = 0; i < a.length; i += 9) {
+      const [A, B, C] = [0, 3, 6].map(e => [a[i + e] - x, a[i + e + 2] - z, a[i + e + 1]]), side = (m: number[], w: number[]) => m[0] * w[1] - m[1] * w[0], u = side(B, C), v = side(C, A), w = side(A, B), s = u + v + w
+      if (Math.abs(s) > 1e-12 && ((u > 0 && v > 0 && w > 0) || (u < 0 && v < 0 && w < 0))) hits.push({ y: (u * A[2] + v * B[2] + w * C[2]) / s, d: Math.sign(s), key: q.key })
+    }
+  }
+  hits.sort((a, b) => a.y - b.y)
+  // fața de jos a primului corp arată care sens intră
+  let inside = 0, end: (typeof hits)[number] | null = null
+  for (const q of hits) {
+    if (!inside && end && q.y - end.y > 0.0005 && q.y - end.y < 0.2) out.push(`${step}: ${((q.y - end.y) * 100).toFixed(1)} cm între ${end.key} și ${q.key}, la ${end.y.toFixed(2)}`)
+    inside += q.d * hits[0].d; if (!inside) end = q
+  }
+  return out
+}
+describe('golurile dintre elemente', () => {
+  for (const [name, p] of Object.entries(CASES)) it(`fiecare element stă pe cel de sub el: ${name}`, () => {
+    const h = normalize({ ...DEFAULT_PARAMS, ...p }), { parts, plan, outer } = buildHouse(h), order = phasesFor(h).map(f => f.layer), hx = h.width / 2, hz = h.depth / 2, half = (h.wall === 'lemn' ? 0.16 : 0.25) / 2
+    // în zidurile de afară, în colț, într-o cameră, în umplutură, sub soclu și în fiecare perete despărțitor
+    const at: [number, number][] = [[hx + half, 0.313], [0.4137, -hz - half], [hx + half, hz + half], [hx - 0.913, hz - 1.137], [outer.x + 0.313, 0.4137], [0.313, outer.z - 0.0513], ...plan.inner.map((w): [number, number] => { const u = w.from + (w.to - w.from) * 0.13; return w.axis === 'z' ? [w.pos - hx + 0.003, u - hz + 0.0017] : [u - hx + 0.0017, w.pos - hz + 0.003] })]
+    // în acoperiș sunt goluri adevărate: aerul de sub învelitoare și streașina
+    const roof = (h.floors - 1) * 2.95 + 2.6, bad = new Set<string>()
+    for (const step of order.filter(l => !['teren', 'electric', 'sanitare', 'incalzire', 'ventilatie', 'mobilier'].includes(l))) for (const [x, z] of at) for (const v of voids(parts, order, step, x, z)) if (+v.split('la ').at(-1)! < roof && !v.includes('între acoperis/')) bad.add(v)
+    expect([...bad]).toEqual([])
+  }, 60000)
+})
+describe('ordinea pe șantier', () => {
+  it('etajul se ridică abia după planșeul de sub el', () => {
+    for (const p of Object.values(CASES)) {
+      const h = normalize({ ...DEFAULT_PARAMS, ...p }), order = phasesFor(h).map(f => f.layer), slab = order.indexOf('plansee')
+      for (const q of buildHouse(h).parts) if (h.floors === 2 && order.indexOf(stepOf(q)) < slab) expect(new THREE.Box3().setFromBufferAttribute(q.geometry.attributes.position as THREE.BufferAttribute).max.y, q.key).toBeLessThan(2.96)
+    }
+  })
+  it('pergola vine după fațadă, odată cu podeaua ei', () => {
+    for (const p of Object.values(CASES)) { const h = normalize({ ...DEFAULT_PARAMS, ...p }); if (h.annex === 'pergola' && !h.balcony) expect(buildHouse(h).parts.filter(q => q.layer === 'structura' && q.mat === 'frame')).toEqual([]) }
+    expect(buildHouse(DEFAULT_PARAMS).parts.some(q => q.layer === 'finisaje' && q.mat === 'frame')).toBe(true)
+  })
+})
+
 /** Piesele pergolei (stâlpi, grinzi, lamele, podea) prin care trece acoperișul. */
 function pergolaHits(h: HouseParams): number {
   const { parts } = buildHouse(h), boxes: THREE.Box3[] = [], tri = new THREE.Triangle()
-  for (const q of parts) if ((q.layer === 'structura' && q.mat === 'frame') || (q.layer === 'finisaje' && q.mat === 'deck')) {
+  for (const q of parts) if (q.layer === 'finisaje' && ['frame', 'deck'].includes(q.mat)) {
     const a = q.geometry.attributes.position.array as Float32Array
     // fiecare piesă e o cutie de 12 triunghiuri; atingerea de 1 mm nu se pune
     for (let i = 0; i < a.length; i += 108) boxes.push(new THREE.Box3().setFromArray(a.slice(i, i + 108)).expandByScalar(-0.001))

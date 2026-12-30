@@ -10,7 +10,7 @@ import { phasesFor } from '../engine/phases.ts'
 import { STOREY } from '../engine/plan.ts'
 import { calm } from '../lib/motion.ts'
 import { IconButton } from '../ui/kit.tsx'
-import { buildHouse, GROUND, type Built, type Part, type Pin } from './build.ts'
+import { buildHouse, GROUND, stepOf, type Built, type Part, type Pin } from './build.ts'
 import { FOV, frame, shoot, spread, type Shot } from './frame.ts'
 import type { Piece } from './pieces.ts'
 import { count, cut, cutOrder, ghost, glow, solid, sunny } from './materials.ts'
@@ -61,7 +61,7 @@ export function backdrop(dark: boolean) {
 /** Foaia din care se văd fețele tăiate. E aceeași la toate corpurile, cât tot terenul: foi de mărimi diferite își rotunjesc altfel adâncimea și se bat între ele. */
 const SHEET = new THREE.PlaneGeometry(160, 160), UP = new THREE.Vector3(0, 0, 1), BOX = new THREE.Box3(), OUT = new THREE.Vector3()
 /** Rândul unui corp la umplut: întâi se numără fețele lui, apoi se umple tăietura, apoi stencilul se golește pentru următorul. */
-const slot = (p: Part, i: number) => cutOrder(p.layer, p.mat) + i * 0.01
+const slot = (p: Part, i: number) => cutOrder(p.layer, p.mat) + (i + (p.upper ? 25 : 0)) * 0.01
 const wipe = (gl: THREE.WebGLRenderer) => gl.clearStencil(), keep = () => {}
 /** Stratul de cameră al secțiunii: umbra de sub casă are camera ei și nu trebuie să vadă foile. */
 const CUTS = 1
@@ -86,6 +86,8 @@ const LayerGroup = memo(function LayerGroup({ layer, parts, params, on, xray, li
   const edges = useMemo(() => (xray && ['pereti', 'acoperis', 'ferestre', 'fundatie', 'plansee'].includes(layer) ? parts.filter(p => !['rooftile', 'membrane', 'wood', 'gravel', 'xps', 'steel', 'lining'].includes(p.mat)).map(p => new THREE.EdgesGeometry(p.geometry, 30)) : []), [xray, parts, layer])
   useEffect(() => () => edges.forEach(e => e.dispose()), [edges])
   useEffect(() => { invalidate() }, [on, apart, xray, mats, invalidate])
+  /** pereții etajului cresc de pe planșeu, după ce el a ajuns la locul lui */
+  const upper = parts[0].upper
   const grow = layer === 'pereti' || layer === 'structura' || layer === 'fundatie'
   const drop = { acoperis: 2.2, plansee: 1.4, ferestre: 0.5, mobilier: 0.8 }[layer as string] ?? 0
   useFrame((_, dt) => {
@@ -93,10 +95,10 @@ const LayerGroup = memo(function LayerGroup({ layer, parts, params, on, xray, li
     // după o pauză primul cadru vine cu o întârziere mare și ar sări peste mișcare
     const step = Math.min(dt, 0.05), still = calm()
     const ease = (r: RefObject<number>, goal: number, speed: number) => { const d = goal - r.current; if (Math.abs(d) > 0.002 && !still) { r.current += d * step * speed; invalidate() } else r.current = goal; return r.current }
-    const v = ease(t, on ? 1 : 0, on ? 5 : 11), w = ease(open, apart ? 1 : 0, 4)
+    const v = ease(t, on ? 1 : 0, !on ? 11 : upper ? 2.5 : 5), w = ease(open, apart ? 1 : 0, 4)
     if (!whole) g.children.forEach((c, i) => c.children.forEach((o, j) => { o.position.y = pieces[slices[i][j].piece].lift * w }))
     g.visible = v > 0.01
-    if (grow) { const y0 = layer === 'fundatie' ? GROUND - 1.25 : -0.12; g.scale.y = Math.max(0.001, v); g.position.y = y0 * (1 - v) } else g.position.y = drop * (1 - v)
+    if (grow) { const y0 = layer === 'fundatie' ? GROUND - 1.25 : upper ? STOREY : -0.12; g.scale.y = Math.max(0.001, v); g.position.y = y0 * (1 - v) } else g.position.y = drop * (1 - v)
     // fețele tăiate stau în planul de tăiere, nu urcă odată cu stratul
     const caps = capsRef.current; if (!caps || !planes) return
     caps.visible = g.visible; g.updateMatrixWorld()
@@ -209,14 +211,14 @@ function World(props: Omit<SceneProps, 'nav'> & { nav: Ref<Nav>; built: Built; s
   useEffect(() => { const b = backdrop(xray); scene.background = b; invalidate(); return () => b.dispose() }, [scene, xray, invalidate])
   useEffect(() => { invalidate() }, [cutAt, level, view, vault, invalidate])
   const off = props.hide ?? []
-  const groups = useMemo(() => { const m = new Map<HouseLayer, Part[]>(); for (const p of built.parts) if (!off.includes(p.layer) && !off.includes(p.key)) m.set(p.layer, [...(m.get(p.layer) ?? []), p]); return [...m] }, [built, props.hide?.join()])
+  const groups = useMemo(() => { const m = new Map<string, Part[]>(); for (const p of built.parts) if (!off.includes(p.layer) && !off.includes(p.key)) { const id = `${p.layer}/${p.upper}`; m.set(id, [...(m.get(id) ?? []), p]) } return [...m] }, [built, props.hide?.join()])
   // în raze X, instalațiile se văd toate; cea explicată luminează
   // desfăcută, casa arată doar ce o ține în picioare și o închide, fără mobilă și instalații
   const visible = (l: HouseLayer) => apart && (l === 'mobilier' || SYSTEMS.includes(l)) ? false : (l as string) === 'capac' ? at === 0 : (l as string) === 'trasare' ? at < 2 : SYSTEMS.includes(l) ? order.indexOf(l) <= at && order.includes(l) && (xray || (view !== 'exterior' && !vault) || ['incalzire', 'sanitare'].includes(l)) : order.indexOf(l) <= at
   return <>
     <Rig nav={props.nav} built={built} view={view} level={level} vault={vault} west={(glassGable(params) || hasBalcony(params) || (params.stone && params.annex !== 'garaj')) && !props.fitPins} inset={inset} zoom={zoom} fit={props.fitPins ? shown : undefined} shot={props.shot} />
     <Studio far={built.outer.x + 8} />
-    {groups.map(([l, parts]) => <LayerGroup key={l} layer={l} parts={parts} params={params} on={visible(l)} xray={xray} lit={!focus || !SYSTEMS.includes(focus) || focus === l} planes={planes} both={vault} pieces={built.pieces} apart={apart} hot={props.hot?.join() ?? ''} />)}
+    {groups.map(([id, parts]) => <LayerGroup key={id} layer={parts[0].layer} parts={parts} params={params} on={visible(stepOf(parts[0]))} xray={xray} lit={!focus || !SYSTEMS.includes(focus) || focus === parts[0].layer} planes={planes} both={vault} pieces={built.pieces} apart={apart} hot={props.hot?.join() ?? ''} />)}
     {props.extra?.(built)}
     {!xray && <ContactShadows position={[0, GROUND - 2.12, 0]} scale={60} far={6} blur={2.6} opacity={0.42} resolution={512} frames={1} color="#2c3335" />}
     <PinTracker pins={shown} box={box} right={inset.right ?? 0} side={apart} />
@@ -231,7 +233,7 @@ export default function HouseScene(props: SceneProps) {
   // ce e tăiat de secțiune nu mai are etichetă
   const zCut = (cutAt - 0.5) * 2 * (built.outer.z + 0.4) + 0.4, yCut = level * STOREY + 1.95
   const order = phasesFor(params).map(p => p.layer), made = order.indexOf(props.upTo)
-  const shown = useMemo(() => (pins && view === 'desfacuta' ? built.pieces.filter(q => order.indexOf(q.layer) <= made).map(q => ({ ...q, at: [q.at[0], q.at[1] + q.lift, q.at[2]] as Pin['at'] })) : pins && focus ? built.pins.filter(p => p.layer === focus && (view !== 'sectiune' || p.at[2] <= zCut) && (view !== 'interior' || p.at[1] <= yCut || (props.vault && built.vault && p.at[2] <= built.vault.z))) : []), [built, pins, focus, view, props.vault, view === 'sectiune' && zCut, yCut, view === 'desfacuta' && made])
+  const shown = useMemo(() => (pins && view === 'desfacuta' ? built.pieces.filter(q => order.indexOf(stepOf({ layer: q.layer, upper: q.layer === 'pereti' && q.level > 0 })) <= made).map(q => ({ ...q, at: [q.at[0], q.at[1] + q.lift, q.at[2]] as Pin['at'] })) : pins && focus ? built.pins.filter(p => p.layer === focus && (view !== 'sectiune' || p.at[2] <= zCut) && (view !== 'interior' || p.at[1] <= yCut || (props.vault && built.vault && p.at[2] <= built.vault.z))) : []), [built, pins, focus, view, props.vault, view === 'sectiune' && zCut, yCut, view === 'desfacuta' && made])
   useEffect(() => setOpen(null), [focus, view])
   return <>
     <Canvas className="scene" shadows="soft" frameloop="demand" dpr={[1, 2]} camera={{ fov: FOV, near: 0.5, far: 200, position: [20, 14, 26] }} gl={GL} style={{ pointerEvents: props.interactive === false ? 'none' : 'auto' }}>
