@@ -6,7 +6,7 @@ import type { HouseLayer } from '../../content/types.ts'
 import { MODEL_HOUSE, type HouseParams } from '../../engine/params.ts'
 import { scaleOf, worldUv, type Built, type Mat } from '../../house/build.ts'
 import { FOV, shoot, type Shot } from '../../house/frame.ts'
-import HouseScene, { backdrop, Finish, GL, Studio, type View } from '../../house/HouseScene.tsx'
+import HouseScene, { backdrop, Finish, GL, SteadyControls, Studio, type View } from '../../house/HouseScene.tsx'
 import { solid, sunny } from '../../house/materials.ts'
 import { calm } from '../../lib/motion.ts'
 import type { PicProps } from './Pic.tsx'
@@ -71,7 +71,7 @@ function Look({ shot, bottom }: { shot: Shot; bottom: number }) {
   useLayoutEffect(() => { camera.setViewOffset(width, height, sx, sy, width, height); camera.updateProjectionMatrix() }, [camera, width, height, sx, sy])
   useEffect(() => { void ref.current?.setLookAt(x, y, z, tx, ty, tz, !first.current && !calm()); first.current = false; invalidate() }, [x, y, z, tx, ty, tz])
   useEffect(() => { const b = backdrop(false); scene.background = b; invalidate(); return () => b.dispose() }, [scene, invalidate])
-  return <CameraControls ref={ref} makeDefault maxPolarAngle={Math.PI * 0.54} smoothTime={0.45} draggingSmoothTime={0.12} mouseButtons={{ left: 1, middle: 0, right: 0, wheel: 0 }} />
+  return <CameraControls ref={ref} impl={SteadyControls} makeDefault maxPolarAngle={Math.PI * 0.54} smoothTime={0.45} draggingSmoothTime={0.12} mouseButtons={{ left: 1, middle: 0, right: 0, wheel: 0 }} />
 }
 
 export interface Scene {

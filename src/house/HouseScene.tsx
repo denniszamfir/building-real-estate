@@ -1,5 +1,5 @@
 import { ArrowArcLeft, ArrowArcRight, CrosshairSimple, MagnifyingGlassMinus, MagnifyingGlassPlus, MapTrifold } from '@phosphor-icons/react'
-import { CameraControls, ContactShadows, Environment, Lightformer } from '@react-three/drei'
+import { CameraControls, CameraControlsImpl, ContactShadows, Environment, Lightformer } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { EffectComposer, N8AO, SMAA } from '@react-three/postprocessing'
 import { memo, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref, type RefObject } from 'react'
@@ -132,6 +132,11 @@ const LayerGroup = memo(function LayerGroup({ layer, parts, params, on, xray, li
   </>
 })
 
+/** Scena se desenează doar când se schimbă ceva, deci primul cadru de după o pauză primește ca durată toată pauza. Cu ea, camera ar sări direct la capătul mișcării; aici pornește ca de la un cadru obișnuit. */
+export class SteadyControls extends CameraControlsImpl {
+  update(dt: number) { return super.update(dt > 0.1 ? 1 / 60 : dt) }
+}
+
 /** Ce pot face butoanele cu camera. `by` sub 1 apropie, peste 1 depărtează; `turn` e în radiani. */
 interface Nav { zoom: (by: number) => void; turn: (by: number) => void; top: () => void; home: () => void }
 
@@ -151,7 +156,7 @@ function Rig({ built, view, level, vault, west, inset, zoom, fit, nav, shot }: {
     }
   })
   useEffect(() => { home(!first.current && !calm()); first.current = false }, [x, y, z, tx, ty, tz, view, level, width, height, sx, sy])
-  return <CameraControls ref={ref} makeDefault minDistance={shot ? 1 : 8} maxDistance={Math.max(90, Math.hypot(x, y - ty, z) * 1.2)} maxPolarAngle={Math.PI * 0.56} smoothTime={0.45} draggingSmoothTime={0.12} mouseButtons={{ left: 1, middle: 2, right: 2, wheel: 8 }} />
+  return <CameraControls ref={ref} impl={SteadyControls} makeDefault minDistance={shot ? 1 : 8} maxDistance={Math.max(90, Math.hypot(x, y - ty, z) * 1.2)} maxPolarAngle={Math.PI * 0.56} smoothTime={0.45} draggingSmoothTime={0.12} mouseButtons={{ left: 1, middle: 2, right: 2, wheel: 8 }} />
 }
 
 /** Etichetele stau în DOM, peste pânză; aici doar le mutăm odată cu camera. */
