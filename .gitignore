@@ -5,3 +5,5 @@ dist-local
 # cărți cu drepturi de autor: rămân doar local
 resurse/*
 !resurse/README.md
+# cheia Stripe de test: rămâne doar local
+.env*

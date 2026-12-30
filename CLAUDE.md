@@ -22,6 +22,7 @@ Fără Linear, spune-mi și oprește-te.
 - Lecțiile plătite: `src/content/platite/`, câte un fișier de modul. Apar închise în listă, ca și laboratoarele plătite; `#lectii-verificare` arată butonul Gratuit/Plătit (`src/lib/plan.ts`). Ce se numără și ce urmează: `src/lib/drum.ts`. Desenele: fișierul modulului din `src/ui/desene/`, în `pics`, cu nume care încep cu id-ul modulului (`fundatie-beton`)
 - `src/engine/`: generatorul, planul, costurile. `src/house/`: casa 3D, planul cotat
 - `src/labs/`: laboratoarele. `src/pages/`, `src/ui/`: paginile, exercițiile
+- Plata: `server/plata.ts` (vorbește cu Stripe) și `src/lib/plata.ts` (pagina). Merge doar în `npm run dev`, cu `STRIPE_SECRET_KEY` de test în `.env.local`; cheile reale sunt refuzate
 - Adresa site-ului se schimbă doar în `src/lib/adresa.ts`. Titlul și descrierea fiecărei pagini: `src/lib/pagini.ts`; build-ul scrie câte un fișier pentru fiecare adresă și sitemap-ul
 - Imaginile materialelor: `src/lib/textures.ts`, `src/pages/materiale/looks.ts`
 

@@ -1,5 +1,6 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig, runnerImport, type Plugin } from 'vite'
+import { defineConfig, loadEnv, runnerImport, type Plugin } from 'vite'
+import { API, plata } from './server/plata.ts'
 import { BASE, IMAGINE, SITE } from './src/lib/adresa.ts'
 
 /** `npm run build:local`: totul într-un singur Prispa.html, care se deschide cu dublu clic, fără server. */
@@ -54,7 +55,21 @@ const pagini: Plugin = {
   },
 }
 
+/** `npm run dev` răspunde și ca server de plată, cu cheia Stripe de test din `.env.local`. Pe site va rula pe Cloudflare. */
+const plataLocal: Plugin = {
+  name: 'plata-local', apply: 'serve',
+  configureServer(server) {
+    const { STRIPE_SECRET_KEY } = loadEnv('development', server.config.root, 'STRIPE_')
+    server.middlewares.use(async (req, res, next) => {
+      const url = new URL(req.originalUrl ?? '/', `http://${req.headers.host}`)
+      if (url.pathname !== BASE + API) return next()
+      const r = await plata(new Request(url, { method: req.method, headers: { origin: req.headers.origin ?? '' } }), { STRIPE_SECRET_KEY })
+      res.writeHead(r.status, Object.fromEntries(r.headers)).end(await r.text())
+    })
+  },
+}
+
 // Fișierul local merge din orice folder; site-ul, doar la adresa din src/lib/adresa.ts
 export default defineConfig(({ mode }) => mode === 'fisier'
   ? { base: './', plugins: [react(), faraCrossorigin, unFisier], build: { outDir: 'dist-local', assetsInlineLimit: 1e8, cssCodeSplit: false, chunkSizeWarningLimit: 9000, rollupOptions: { output: { format: 'iife', inlineDynamicImports: true } } } }
-  : { base: BASE, plugins: [faraCrossorigin, react(), pagini], build: { chunkSizeWarningLimit: 1600 } })
+  : { base: BASE, plugins: [faraCrossorigin, react(), pagini, plataLocal], build: { chunkSizeWarningLimit: 1600 } })

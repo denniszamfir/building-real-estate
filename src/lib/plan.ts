@@ -2,8 +2,7 @@ import { create } from 'zustand'
 import type { LabId } from '../content/types.ts'
 import { go, VERIFICARE } from './router.ts'
 
-/** Varianta completă, în lei. */
-export const PRET = 149
+export { PRET } from './pret.ts'
 
 /**
  * Ce vede omul: varianta gratuită sau cea plătită. Nu există încă plată, deci vizitatorii văd mereu varianta gratuită.
