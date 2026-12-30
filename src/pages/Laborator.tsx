@@ -1,18 +1,18 @@
-import { ArrowLeft, ArrowUpRight, LockSimple } from '@phosphor-icons/react'
+import { ArrowLeft, ArrowUpRight, Check, LockSimple } from '@phosphor-icons/react'
 import { LABS, type LabId } from '../content/types.ts'
 import { Lab } from '../labs/index.tsx'
 import { Peek } from '../labs/Previzualizari.tsx'
 import { labOpen, usePlan } from '../lib/plan.ts'
 import { href, useRoute } from '../lib/router.ts'
 
-const INFO: Record<LabId, { title: string; nav: string; text: string }> = {
-  perete: { title: 'Construiește un perete', nav: 'Perete', text: 'Pui straturi, muți izolația și vezi unde se face apă.' },
-  incalzire: { title: 'Cât costă căldura în 20 de ani', nav: 'Încălzire', text: 'Compari sistemele la prețurile tale.' },
-  electric: { title: 'Împarte casa pe circuite', nav: 'Electric', text: 'Alegi cablul și siguranța, apoi pornești tot.' },
-  scurgere: { title: 'Panta care nu se înfundă', nav: 'Scurgere', text: 'Prea mică se depune, prea mare fuge apa.' },
-  beton: { title: 'Cât beton comanzi', nav: 'Beton', text: 'Volum, saci și ce strică un strop de apă în plus.' },
-  camera: { title: 'Încape mobila?', nav: 'Cameră', text: 'Tragi piesele și vezi pe unde mai treci.' },
-  plan: { title: 'Desenează un plan', nav: 'Plan', text: 'Tragi pereții pe caroiaj și afli pe loc ce ai greșit.' },
+const INFO: Record<LabId, { title: string; nav: string; can: string[] }> = {
+  perete: { title: 'Construiește un perete', nav: 'Perete', can: ['Pui straturile în ce ordine vrei', 'Muți izolația afară sau înăuntru', 'Vezi unde se face apă în zid'] },
+  incalzire: { title: 'Cât costă căldura în 20 de ani', nav: 'Încălzire', can: ['Alegi mărimea casei și izolația', 'Pui prețurile tale la energie', 'Compari costul total, an de an'] },
+  electric: { title: 'Împarte casa pe circuite', nav: 'Electric', can: ['Împarți aparatele pe circuite', 'Alegi cablul și siguranța', 'Pornești tot și vezi ce sare'] },
+  scurgere: { title: 'Panta care nu se înfundă', nav: 'Scurgere', can: ['Alegi țeava și îi schimbi panta', 'Vezi ce trece și ce se depune', 'Afli cât loc îți trebuie în podea'] },
+  beton: { title: 'Cât beton comanzi', nav: 'Beton', can: ['Pui cotele la talpă, placă sau stâlpi', 'Afli volumul și câți saci cumperi', 'Vezi ce strică apa în plus'] },
+  camera: { title: 'Încape mobila?', nav: 'Cameră', can: ['Pui mobila la mărimea ei reală', 'O muți și o rotești în cameră', 'Vezi pe unde mai ai loc să treci'] },
+  plan: { title: 'Desenează un plan', nav: 'Plan', can: ['Tragi pereții pe caroiaj', 'Pui uși, ferestre și nume', 'Afli pe loc ce ai greșit'] },
 }
 /** Pe laboratoarele închise: o întrebare la care răspunde laboratorul. */
 const HOOK: Partial<Record<LabId, string>> = {
@@ -28,15 +28,15 @@ function Index() {
   const paid = usePlan(s => s.paid)
   return <main className="page"><div className="wrap lab-index">
     <header><h1>Laborator</h1><p>Aici strici fără să coste nimic. Fiecare masă de lucru îți arată pe loc ce se întâmplă și de ce.</p>
-      {!paid && <p className="lab-index__plan">Primul laborator e gratuit. Celelalte șase vor fi în varianta completă.</p>}</header>
+      {!paid && <p className="lab-index__plan">Primul laborator e gratuit. Pe celelalte șase le deschizi cu varianta completă.</p>}</header>
     {(['perete', 'camera', 'scurgere', 'plan', 'beton', 'incalzire', 'electric'] as LabId[]).map(id => {
-      const open = labOpen(id, paid), { title, text } = INFO[id]
+      const open = labOpen(id, paid), { title, can } = INFO[id]
       return <a key={id} href={open ? href('lab', id) : href('preturi')} className={`lab-peek lab-peek--${id} ${open ? '' : 'is-locked'}`}>
-        <Peek id={id} />
-        {!open && <div className="lab-peek__lock"><p>{HOOK[id]}</p><span className="lab-peek__cta"><LockSimple size={17} aria-hidden />Vezi varianta completă</span></div>}
+        <div className="lab-peek__top"><Peek id={id} />
+          {!open && <div className="lab-peek__lock"><p>{HOOK[id]}</p><span className="lab-peek__cta"><LockSimple size={17} aria-hidden />Vezi varianta completă</span></div>}</div>
         {!paid && open && <span className="lab-peek__free">Laborator gratuit</span>}
-        <div className="lab-peek__text"><div><h2>{title}</h2>{open && <p>{text}</p>}</div>
-          {open ? !paid ? <span className="lab-peek__cta">Intră în laborator<ArrowUpRight size={18} aria-hidden /></span> : <span className="icon" aria-hidden><ArrowUpRight size={20} /></span> : <span className="lab-peek__soon">În curând</span>}</div>
+        <div className="lab-peek__text"><div><h2>{title}</h2><ul>{can.map(x => <li key={x}><Check size={15} weight="bold" aria-hidden />{x}</li>)}</ul></div>
+          {open && (paid ? <span className="icon" aria-hidden><ArrowUpRight size={20} /></span> : <span className="lab-peek__cta">Intră în laborator<ArrowUpRight size={18} aria-hidden /></span>)}</div>
       </a> })}
   </div></main>
 }
