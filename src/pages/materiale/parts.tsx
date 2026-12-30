@@ -76,7 +76,7 @@ export function CompareBar() {
     {!!ms.length && <aside className="mat-bar glass" aria-label="Materiale alese pentru comparație">
       <ul>{ms.map(m => <li key={m.id}><Tex id={m.id} texture={m.texture} size={110} className="mat-bar__tex" /><span>{m.name}</span><button type="button" className="mat-bar__x" aria-label={`Scoate ${m.name}`} title="Scoate" onClick={() => toggle(m.id)}><X size={15} weight="bold" /></button></li>)}</ul>
       {ms.length < 2 ? <span className="mat-bar__hint">Mai alege unul sau două</span>
-        : <Button kind="sun" onClick={() => go('comparatie', ownId(picked))}><ArrowsLeftRight size={19} />Compară {ms.length} materiale</Button>}
+        : <Button onClick={() => go('comparatie', ownId(picked))}><ArrowsLeftRight size={19} />Compară {ms.length} materiale</Button>}
       <button type="button" className="pill" onClick={() => set({ picked: [] })}>Golește</button>
     </aside>}
   </>

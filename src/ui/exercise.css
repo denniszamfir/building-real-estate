@@ -73,7 +73,7 @@
 @media (max-height: 840px) { .ex:has(> .foot--bun, > .foot--gresit) { padding-bottom: 44px; } }
 
 /* ---------- bara de răspuns, cardurile pline, scena ---------- */
-.foot__mark { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; color: #fff; background: radial-gradient(circle at 30% 20%, #59bd8a, var(--good) 70%); animation: mark-in .5s var(--ease) backwards; } .foot--gresit .foot__mark { background: radial-gradient(circle at 30% 20%, #ff9a5c, var(--ember) 45%, var(--brick)); } @keyframes mark-in { from { opacity: 0; transform: scale(.5); } }
+.foot__mark { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; color: #fff; background: radial-gradient(circle at 30% 20%, #59bd8a, var(--good) 70%); animation: mark-in .5s var(--ease) backwards; } .foot--gresit .foot__mark { background: radial-gradient(circle at 30% 20%, #e0694f, var(--bad) 70%); } @keyframes mark-in { from { opacity: 0; transform: scale(.5); } }
 .foot--bun .foot__in, .foot--gresit .foot__in { background: color-mix(in srgb, var(--card) 93%, transparent); }
 .foot--why .foot__in { width: min(100%, 1000px); gap: 20px; padding: 20px 20px 20px 22px; border-radius: 34px; }
 .foot--why .foot__say.foot__say { flex: 1; padding: 0 12px 0 0; } .foot--why .foot__say > b:first-child { display: block; margin: 0 0 3px; font-size: 21px; font-weight: 400; letter-spacing: -.015em; line-height: 1.25; } .foot--why .foot__say p { font-size: 15.5px; line-height: 1.5; color: var(--ink-2); }
