@@ -71,4 +71,3 @@
   .track__prog { margin-bottom: 14px; } .side { max-height: 340px; } .side__two { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; } .side__end { display: flex; align-items: flex-end; } .side__one { display: flex; flex-direction: column; justify-content: space-between; }
   .track .mod { height: 102px; padding: 12px 13px; grid-template: 'n dot' auto 't t' 1fr 'bar bar' auto / 1fr auto; } .mod__n { align-self: start; font-size: 30px; } .mod__dot { align-self: start; } .mod__t { font-size: 14px; } .mod__bar { margin-top: 8px; }
 }
-.recap { display: flex; flex-direction: column; padding-bottom: 130px; } .recap__meta { width: min(100%, 860px); margin: 0 auto; display: flex; justify-content: space-between; gap: 20px; font-size: 15px; }
