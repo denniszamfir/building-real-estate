@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { isExercise, MATERIALS, MODULES, PAID } from '../content/index.ts'
 import { LABS } from '../content/types.ts'
 import { FREE, nextLesson } from '../lib/drum.ts'
-import { usePlan } from '../lib/plan.ts'
+import { PRET, usePlan } from '../lib/plan.ts'
 import { href } from '../lib/router.ts'
 import { useStore } from '../lib/store.ts'
 import { LinkButton, PeekButton } from '../ui/kit.tsx'
@@ -56,14 +56,14 @@ function Offer() {
     </section>
     <section ref={full} className="plan plan--full glow" aria-labelledby="plan-complet">
       <h2 id="plan-complet">Complet</h2>
-      <div className="plan__price"><p className="big big--l">149<span className="big__unit">lei</span></p><p>Plătești o singură dată, fără abonament</p></div>
+      <div className="plan__price"><p className="big big--l">{PRET}<span className="big__unit">lei</span></p><p>Plătești o singură dată, fără abonament</p></div>
       <div className="plan__what"><Blocks label={`${MODULES.length} module, cu toate lecțiile deschise`} /><p>Toate cele {lessons(FREE.length + PAID.length)}</p></div>
       <div className="plan__buy"><PeekButton label="Cumpără" peek="varianta completă" joined enter={false} onClick={() => setAsked(true)} />
         <p role="status">{asked && <span>Plata nu e disponibilă încă. Nu ai plătit nimic.</span>}</p></div>
       <div className="plan__plus"><p><b>Tot ce e gratuit, plus:</b></p>
         <List items={[`Încă ${lessons(PAID.length)}, cu ${exercises(PAID)}`, `Încă ${say(LABS.length - 1, 'laborator', 'laboratoare')}: plan, mobilă, scurgere, beton, căldură și circuite`, 'Compari variantele de zid, acoperiș, izolație și încălzire', 'Împarți banii pe etape și știi ce să ceri meșterilor']} /></div>
     </section>
-    <p className="plans__safe"><b>Ce ține de siguranță rămâne gratuit:</b> ziduri portante, armătură, gaz, curent și azbest. <a href={href('despre')}>Despre Prispa</a></p>
+    <p className="plans__safe"><b>Ce ține de siguranță rămâne gratuit:</b> ziduri portante, armătură, gaz, curent și azbest. <a href={href('date-si-limite')}>Date și limite</a></p>
   </div></main>
 }
 

@@ -20,6 +20,8 @@ interface State extends Saved {
 
 function load(): Partial<Saved> { try { return JSON.parse(localStorage.getItem(KEY) ?? '{}') } catch { return {} } }
 const s0 = load()
+/** Omul a mai lucrat aici: are deja ceva salvat când se deschide pagina. */
+export const returning = !!s0.params
 const midnight = (t: number) => new Date(t).setHours(0, 0, 0, 0)
 
 export const useStore = create<State>((set, get) => ({
