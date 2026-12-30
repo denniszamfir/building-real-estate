@@ -1,0 +1,42 @@
+import { ArrowRight, Check, LockSimple } from '@phosphor-icons/react'
+import type { ReactNode } from 'react'
+import { isExercise, MATERIALS, MODULES, PAID } from '../content/index.ts'
+import { LABS } from '../content/types.ts'
+import { FREE, nextLesson } from '../lib/drum.ts'
+import { href } from '../lib/router.ts'
+import { useStore } from '../lib/store.ts'
+import { LinkButton } from '../ui/kit.tsx'
+import { track } from '../ui/light.ts'
+import { count as say } from './materiale/text.ts'
+import './preturi.css'
+
+const exercises = (ls: typeof PAID) => say(ls.reduce((a, l) => a + l.steps.filter(isExercise).length, 0), 'exercițiu', 'exerciții')
+const lessons = (n: number) => say(n, 'lecție', 'lecții')
+
+/** Câte o coloană de modul, cu lecția gratuită jos. */
+const Blocks = ({ label }: { label: string }) => <div className="plan__blocks" role="img" aria-label={label}>{MODULES.map(m => <span key={m.id}>{PAID.filter(l => l.module.id === m.id).map(l => <i key={l.id} />)}<i className="is-free" /></span>)}</div>
+const List = ({ items }: { items: ReactNode[] }) => <ul>{items.map((x, i) => <li key={i}><Check size={20} weight="bold" aria-hidden />{x}</li>)}</ul>
+
+/** Varianta de lansare: nu există plată, deci nici preț. Lista spune doar ce e închis acum. */
+export default function Preturi() {
+  const { done, at } = useStore(), next = nextLesson(done, at), begun = FREE.some(l => done[l.id] || at[l.id])
+  return <main className="page"><div className="wrap plans">
+    <header><h1>Începe gratuit. Continuă când alegi.</h1><p>Gratuit înveți cum funcționează o casă.<br />În varianta plătită înveți ce să alegi pentru a ta.</p></header>
+    <section className="plan glass" aria-labelledby="plan-gratuit">
+      <h2 id="plan-gratuit">Gratuit</h2>
+      <div className="plan__price"><p className="big big--l">0<span className="big__unit">lei</span></p><p>Fără cont și fără card</p></div>
+      <div className="plan__what"><Blocks label={`${MODULES.length} module, cu prima lecție deschisă în fiecare`} /><p>Prima lecție din fiecare modul</p></div>
+      {next ? <LinkButton kind="soft" href={href('lectie', next.id)}>{begun ? 'Continuă lecțiile' : 'Începe prima lecție'}<ArrowRight size={18} /></LinkButton> : <LinkButton kind="soft" href={href('lectii')}>Vezi lecțiile<ArrowRight size={18} /></LinkButton>}
+      <List items={[`${lessons(FREE.length)}, cu ${exercises(FREE)}`, 'Casa 3D, pe care o schimbi cum vrei', 'Laboratorul în care construiești un perete', `${say(MATERIALS.length, 'material', 'materiale')}, cu poză și ce sunt`, 'Comparații între materiale']} />
+    </section>
+    <section className="plan plan--full" aria-labelledby="plan-complet" onPointerMove={track}>
+      <h2 id="plan-complet">Complet</h2>
+      <div className="plan__price"><p className="big plan__soon">În curând</p><p>Vei plăti o singură dată, fără abonament</p></div>
+      <div className="plan__what"><Blocks label={`${MODULES.length} module, cu toate lecțiile deschise`} /><p>Toate cele {lessons(FREE.length + PAID.length)}</p></div>
+      <p className="plan__wait"><LockSimple size={18} aria-hidden />Încă nu se poate cumpăra</p>
+      <div className="plan__plus"><p><b>Tot ce e gratuit, plus:</b></p>
+        <List items={[`Încă ${lessons(PAID.length)}, cu ${exercises(PAID)}`, `Încă ${say(LABS.length - 1, 'laborator', 'laboratoare')}: plan, mobilă, scurgere, beton, căldură și circuite`, 'Compari variantele de zid, acoperiș, izolație și încălzire', 'Împarți banii pe etape și știi ce să ceri meșterilor']} /></div>
+    </section>
+    <p className="plans__safe"><b>Ce ține de siguranță rămâne gratuit:</b> ziduri portante, armătură, gaz, curent și azbest.</p>
+  </div></main>
+}
