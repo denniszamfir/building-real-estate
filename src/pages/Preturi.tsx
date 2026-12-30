@@ -4,6 +4,7 @@ import { isExercise, MATERIALS, MODULES, PAID } from '../content/index.ts'
 import { LABS } from '../content/types.ts'
 import { FREE, nextLesson } from '../lib/drum.ts'
 import { PRET, usePlan } from '../lib/plan.ts'
+import { confirma, cumpara, intors, PLATA, reverifica, type Stare } from '../lib/plata.ts'
 import { href } from '../lib/router.ts'
 import { useStore } from '../lib/store.ts'
 import { LinkButton, PeekButton } from '../ui/kit.tsx'
@@ -25,6 +26,7 @@ function Owned() {
   const { done, at } = useStore(), card = useRef<HTMLElement>(null), open = PAID.filter(l => l.steps.length)
   const next = open.find(l => at[l.id] && !done[l.id]) ?? nextLesson(done, at) ?? open.find(l => !done[l.id]), begun = [...FREE, ...open].some(l => done[l.id] || at[l.id])
   useEffect(() => follow(card.current!), [])
+  useEffect(() => { if (PLATA) void reverifica() }, [])
   return <main className="page"><div className="wrap plans">
     <header><h1>Ai varianta completă.</h1><p>Toate lecțiile și laboratoarele sunt deschise.<br />Nu mai ai nimic de plătit.</p></header>
     <section ref={card} className="plan plan--full plan--owned glow" aria-labelledby="plan-complet">
@@ -40,11 +42,33 @@ function Owned() {
   </div></main>
 }
 
-/** Prețul se vede, dar plata nu e legată: butonul doar spune asta. Lista spune doar ce e închis acum. */
+const SPUNE: Record<Stare, string> = {
+  nimic: '', deschid: 'Se deschide pagina de plată.', verific: 'Verificăm plata.',
+  indisponibila: 'Plata nu e disponibilă încă. Nu ai plătit nimic.',
+  anulata: 'Ai renunțat la plată. Nu ai plătit nimic.',
+  neplatita: 'Plata nu a fost făcută. Poți încerca din nou.',
+  stripe: 'Nu am putut vorbi cu serviciul de plată. Încearcă din nou.', cerere: 'Ceva nu a mers. Încearcă din nou.',
+  // astea două apar doar pe calculatorul de lucru
+  'fara-cheie': 'Lipsește cheia Stripe de test din .env.local.', 'cheie-reala': 'Cheia Stripe nu e de test. Folosește una din sandbox.',
+}
+
+/** Plata se face pe pagina Stripe. La întoarcere, serverul întreabă Stripe dacă s-a plătit. Lista spune doar ce e închis acum. */
 function Offer() {
   const { done, at } = useStore(), next = nextLesson(done, at), begun = FREE.some(l => done[l.id] || at[l.id])
-  const full = useRef<HTMLElement>(null), [asked, setAsked] = useState(false)
+  const full = useRef<HTMLElement>(null), [stare, setStare] = useState<Stare>(() => !PLATA || !intors() ? 'nimic' : intors() === 'anulata' ? 'anulata' : 'verific')
   useEffect(() => follow(full.current!), [])
+  useEffect(() => {
+    const id = PLATA && intors(); if (!id) return
+    // numărul plății nu rămâne în adresă decât dacă verificarea nu a mers, ca reîncărcarea să încerce din nou
+    const curat = () => history.replaceState(null, '', location.pathname)
+    if (id === 'anulata') return curat()
+    let on = true
+    void confirma(id).then(s => { if (s !== 'stripe' && intors() === id) curat(); if (on) setStare(s) })
+    return () => { on = false }
+  }, [])
+  // „înapoi” de pe pagina Stripe poate reda pagina așa cum era, cu butonul oprit
+  useEffect(() => { const f = (e: PageTransitionEvent) => { if (e.persisted) setStare('nimic') }; addEventListener('pageshow', f); return () => removeEventListener('pageshow', f) }, [])
+  const buy = () => { if (!PLATA) return setStare('indisponibila'); setStare('deschid'); void cumpara().then(setStare) }
   return <main className="page"><div className="wrap plans">
     <header><h1>Începe gratuit. Continuă când alegi.</h1><p>Gratuit înveți cum funcționează o casă.<br />În varianta plătită înveți ce să alegi pentru a ta.</p></header>
     <section className="plan glass" aria-labelledby="plan-gratuit">
@@ -58,8 +82,8 @@ function Offer() {
       <h2 id="plan-complet">Complet</h2>
       <div className="plan__price"><p className="big big--l">{PRET}<span className="big__unit">lei</span></p><p>Plătești o singură dată, fără abonament</p></div>
       <div className="plan__what"><Blocks label={`${MODULES.length} module, cu toate lecțiile deschise`} /><p>Toate cele {lessons(FREE.length + PAID.length)}</p></div>
-      <div className="plan__buy"><PeekButton label="Cumpără" peek="varianta completă" joined enter={false} onClick={() => setAsked(true)} />
-        <p role="status">{asked && <span>Plata nu e disponibilă încă. Nu ai plătit nimic.</span>}</p></div>
+      <div className="plan__buy"><PeekButton label="Cumpără" peek="varianta completă" joined enter={false} disabled={stare === 'deschid' || stare === 'verific'} onClick={buy} />
+        <p role="status">{SPUNE[stare] && <span key={stare}>{SPUNE[stare]}</span>}</p></div>
       <div className="plan__plus"><p><b>Tot ce e gratuit, plus:</b></p>
         <List items={[`Încă ${lessons(PAID.length)}, cu ${exercises(PAID)}`, `Încă ${say(LABS.length - 1, 'laborator', 'laboratoare')}: plan, mobilă, scurgere, beton, căldură și circuite`, 'Compari variantele de zid, acoperiș, izolație și încălzire', 'Împarți banii pe etape și știi ce să ceri meșterilor']} /></div>
     </section>
