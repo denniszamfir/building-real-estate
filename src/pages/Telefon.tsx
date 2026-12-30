@@ -20,7 +20,7 @@ export default function Telefon() {
       <h2>Deschide Prispa pe calculator</h2>
       <p>Casa 3D și lecțiile au nevoie de un ecran mare. Trimite-ți linkul și continuă de acolo.</p>
       {/* linkul de acum, cu tot cu lecția la care duce */}
-      <Button kind="sun" onClick={async () => setSt(await trimite(location.href, navigator))}><PaperPlaneTilt size={18} />Trimite-ți linkul</Button>
+      <Button onClick={async () => setSt(await trimite(location.href, navigator))}><PaperPlaneTilt size={18} />Trimite-ți linkul</Button>
       <p className="small" role="status">{SPUS[st]}</p>
       {st === 'de-mana' && <p className="small tel__url">{location.href}</p>}
     </section>

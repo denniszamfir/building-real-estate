@@ -1,9 +1,4 @@
 .casa { --dock: 216px; position: fixed; inset: 0; overflow: hidden; background: var(--studio); min-width: 1180px; }
-/* la hover, același gri ca în meniul de sus; negru rămâne doar ce e ales */
-.casa { --gri: color-mix(in srgb, var(--ink) 10%, var(--card)); }
-.casa .icon:hover:not(:disabled) { background: var(--gri); color: var(--ink); }
-.casa .pills--card .pill:hover:not([aria-checked=true]) { background: var(--gri); }
-.casa .btn--soft:hover:not(:disabled) { background: var(--gri); box-shadow: none; }
 .casa__scene, .casa__scene .scene { position: absolute; inset: 0; } .casa__scene { z-index: 0; } .casa__scene ~ * { z-index: 1; }
 .casa h2 { font-size: var(--t-m); font-weight: 500; letter-spacing: -.01em; }
 .casa__left { position: absolute; left: 28px; top: 88px; bottom: var(--dock); width: 320px; display: flex; flex-direction: column; gap: 18px; pointer-events: none; } .casa__left > * { pointer-events: auto; }

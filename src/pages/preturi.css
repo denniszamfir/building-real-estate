@@ -16,7 +16,7 @@
 
 /* sticla de pe „Scopul lecției”; lumina și conturul de sub cursor vin din light.css */
 .plan--full { padding: 34px 34px 38px; background: var(--glass); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7), var(--shadow); }
-.plan--full .plan__blocks i { background: #ff8a3d; } .plan--full .plan__blocks .is-free { background: var(--ember); } .plan--full li svg { color: var(--ember); }
+.plan--full .plan__blocks i { background: #ff8a3d; } .plan--full .plan__blocks .is-free { background: var(--ember); }
 
 /* planul plătit: un singur card, cu ce ai în dreapta */
 .plan--owned { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 72px; align-items: center; } .plan__side { display: flex; flex-direction: column; gap: 26px; }
