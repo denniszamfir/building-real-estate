@@ -84,7 +84,7 @@ export default function Fisa({ id }: { id: string }) {
           <ul className="mat-diff">{diffs(m, a).map(d => <li key={d.text} className={d.good ? 'is-good' : ''}>{d.text}</li>)}{!diffs(m, a).length && <li>Note egale la toate criteriile</li>}</ul></div></li>)}</ul></section>}
 
     <section className="mat-more">
-      <div><h2>{found ? 'Lecții în care apare' : 'Începe cu lecțiile astea'}</h2><ul className="mat-links">{lessons.map(l => <li key={l.id}><a href={href('lectie', l.id)}><b>{l.title}</b><span className="mute small">{l.module.title}, {count(l.minutes, 'minut', 'minute')}</span></a></li>)}</ul></div>
+      <div><h2>{found ? 'Lecții în care apare' : 'Începe cu lecția asta'}</h2><ul className="mat-links">{lessons.map(l => <li key={l.id}><a href={href('lectie', l.id)}><b>{l.title}</b><span className="mute small">{l.module.title}, {count(l.minutes, 'minut', 'minute')}</span></a></li>)}</ul></div>
       {!!comps.length && <div><h2>Comparat cu altele</h2><ul className="mat-links">{comps.map(c => <li key={c.id}><a href={href('comparatie', c.id)}><b>{c.question}</b><span className="mute small">{c.options.map(o => o.name).join(', ')}</span></a></li>)}</ul></div>}
       <div><h2>Surse</h2><ul className="mat-sources">{m.sources.map(s => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.title}<ArrowSquareOut size={15} aria-label="se deschide în filă nouă" /></a></li>)}
         {foto && 'ai' in foto && <li className="mat-gen small mute">Imagine generată cu AI, orientativă</li>}
