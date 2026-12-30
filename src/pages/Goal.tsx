@@ -5,7 +5,7 @@ import type { Lesson } from '../content/types.ts'
 import { calm } from '../lib/motion.ts'
 import { Rich } from '../ui/kit.tsx'
 import { follow } from '../ui/light.ts'
-import { PeekButton } from '../ui/Peek.tsx'
+import { PeekButton } from '../ui/kit.tsx'
 import './goal.css'
 
 /** O cifră care crește de la 1. `i` e locul ei în rând: fiecare pornește și ajunge după cea dinainte. */

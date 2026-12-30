@@ -1,4 +1,4 @@
-import { ArrowCounterClockwise, BookOpen, Cube, DiceFive, House, Lightning, Pause, Play, Ruler, SquareSplitVertical, Stack } from '@phosphor-icons/react'
+import { ArrowCounterClockwise, ArrowRight, BookOpen, Cube, DiceFive, House, Lightning, Pause, Play, Ruler, SquareSplitVertical, Stack } from '@phosphor-icons/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import energie from '../content/energie.json'
 import { moduleOf } from '../content/index.ts'
@@ -70,14 +70,14 @@ export default function Casa({ onDark }: { onDark: (d: boolean) => void }) {
 
       {start && mode !== 'plan' && <section className="casa__start" aria-label="De unde începi">
         <p>Prispa te învață cum se construiește o casă, de la teren la mobilă.</p>
-        <LinkButton kind="sun" href={href('lectie', start.id)}><BookOpen size={18} />{saved[start.id] ? 'Continuă lecția' : 'Începe prima lecție'}</LinkButton>
+        <LinkButton className="peekbtn" href={href('lectie', start.id)}>{saved[start.id] ? 'Continuă lecția' : 'Începe prima lecție'}<ArrowRight size={17} weight="bold" /></LinkButton>
       </section>}
 
       <section className="casa__left" aria-label="Setările casei">
         <div className="casa__title">
           <h1>Casa {p.seed}</h1>
           <p className="small">{p.floors === 2 ? 'Parter și etaj' : 'Doar parter'}, {plan.rooms.filter(r => r.kind === 'dormitor').length} dormitoare, {LABELS.roof[p.roof].toLowerCase()}</p>
-          <div className="casa__gen"><Button onClick={() => { generate(); setExplain(false); setPlaying(false); setStep(99); setMode(m => (m === 'plan' || m === 'desfacuta' ? m : 'exterior')) }}><DiceFive size={20} />Generează altă casă</Button><IconButton label="Înapoi la casa anterioară" disabled={!past.length} onClick={back}><ArrowCounterClockwise size={19} /></IconButton></div>
+          <div className="casa__gen"><Button kind="soft" onClick={() => { generate(); setExplain(false); setPlaying(false); setStep(99); setMode(m => (m === 'plan' || m === 'desfacuta' ? m : 'exterior')) }}><DiceFive size={20} />Generează altă casă</Button><IconButton label="Înapoi la casa anterioară" disabled={!past.length} onClick={back}><ArrowCounterClockwise size={19} /></IconButton></div>
         </div>
         <div className="panel glass casa__config">
           <div className="casa__tabs" role="tablist" aria-label="Ce modifici">{TABS.map(t => <button key={t} role="tab" aria-selected={t === tab} onClick={() => setTab(t)}>{t}</button>)}</div>
@@ -156,7 +156,7 @@ export default function Casa({ onDark }: { onDark: (d: boolean) => void }) {
         </div>
         <div className="casa__track">
           <div className="casa__trackhead">
-            <Button kind={playing && explain ? 'line' : start ? 'soft' : 'sun'} onClick={play}>{playing && explain ? <Pause size={17} weight="fill" /> : <Play size={17} weight="fill" />}{playing && explain ? 'Oprește' : 'Construiește'}</Button>
+            <Button kind={playing && explain ? 'line' : start ? 'soft' : 'solid'} onClick={play}>{playing && explain ? <Pause size={17} weight="fill" /> : <Play size={17} weight="fill" />}{playing && explain ? 'Oprește' : 'Construiește'}</Button>
             {/* cât timp mouse-ul sau tastatura e pe legătură, șantierul așteaptă: altfel lecția s-ar schimba sub deget */}
             {learn && <span className="casa__learn" onPointerEnter={() => setHold(true)} onPointerLeave={e => setHold(!!e.currentTarget.querySelector(':focus-visible'))} onFocus={() => setHold(true)} onBlur={e => setHold(e.currentTarget.matches(':hover'))}><LinkButton kind="line" href={learn.to}><BookOpen size={18} /><span>{learn.text}</span></LinkButton></span>}
             <span className="small mute num casa__week">Săptămâna {weeks} din {phases.reduce((s, f) => s + f.weeks, 0)}</span>
