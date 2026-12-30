@@ -11,7 +11,7 @@ const lectii: Paid = mods => {
   const P = 'finisaje-sapa-si-pardoseala', B = 'finisaje-baie-si-ordine', T = 'finisaje-ce-tencuiala', G = 'finisaje-glet-si-vopsea'
   const C = 'interior-culoare-si-stil', L = 'interior-lumina', M = 'interior-prize-mobila-buget', D = 'interior-spatiu-si-circulatie'
   const furtun = S(P, 7, 'choice'), camere = S(P, 5, 'match'), cm = S(P, 3, 'choice'), parchet = S(P, 8, 'scenario'), baie = S(B, 8, 'scenario')
-  const finisaj = S(G, 5, 'match'), verde = S(C, 7, 'scenario'), distante = S(D, 7, 'match'), lampi = S(L, 8, 'scenario')
+  const finisaj = S(G, 5, 'match'), verde = S(C, 7, 'scenario'), distante = S(D, 7, 'match'), lampi = S(L, 8, 'scenario'), lumeni = S(L, 4, 'estimate')
   return [
     {
       id: 'finisaje-ce-pardoseala', title: 'Ce pardoseală pui în fiecare cameră?', minutes: 12,
@@ -85,7 +85,7 @@ const lectii: Paid = mods => {
       id: 'finisaje-lumina-prize-mobila', title: 'Unde pui mobila, lumina și prizele?', minutes: 13,
       goal: 'La final știi cât loc lași în jurul mobilei, câtă lumină pui în fiecare loc și ce îi dai electricianului înainte să înceapă.',
       steps: [
-        { ...S(D, 1, 'estimate'), pic: 'finisaje-scaun' },
+        { ...S(D, 1, 'estimate'), max: 200, pic: 'finisaje-scaun' },
         { type: 'text', title: 'Întâi drumul, apoi mobila', pic: 'finisaje-treceri', body: [
           'Desenezi întâi pe unde mergi: de la ușă la fereastră, la canapea, la pat. Mobila intră în ce rămâne. Un drum folosit des are 80-90 cm. Unul rar poate avea 60 cm.',
           'Lângă pat lași cam 70 cm, iar în fața dulapului 90. Măsuța stă la vreo 40 cm de canapea, ca să ajungi la cană. Între două rânduri de dulapuri de bucătărie lași 120 cm. În fața vasului de toaletă, cel puțin 60.',
@@ -98,7 +98,7 @@ const lectii: Paid = mods => {
           '**Lumenii** spun câtă lumină dă becul. **Lucșii** spun câtă ajunge pe o suprafață: un lux e un lumen pe un metru pătrat. În living ajung cam 150 de lucși, pe blat vrei cam 500.',
           '**Kelvinii** spun culoarea: 2.700 K e caldă, 4.000 K e neutră, peste 5.000 K e rece. **CRI** spune cât de corect se văd culorile, din 100. La blat și la oglindă cauți peste 90.',
         ] },
-        { ...S(L, 4, 'estimate'), pic: 'finisaje-lumeni' },
+        { ...lumeni, pic: 'finisaje-lumeni', question: lumeni.question.replace('însumează toate corpurile', 'dau împreună toate lămpile') },
         { ...S(L, 6, 'choice'), pic: 'finisaje-doua-lumini' },
         { type: 'text', title: 'Mobila hotărăște prizele și lămpile', pic: 'finisaje-prize', body: [
           'În bucătărie, prizele de lucru stau la 105-110 cm, adică la 15-20 cm peste blat. Pui cam una dublă la fiecare 1,5 m, departe de chiuvetă și de plită. Priza hotei stă ascunsă în dulap, pe la 180-200 cm.',
