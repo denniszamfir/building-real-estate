@@ -9,7 +9,7 @@ import { Mark } from './Mark.tsx'
 
 const NAV: { page: Route['page']; label: string; also?: Route['page'][] }[] = [
   { page: 'casa', label: 'Casa' }, { page: 'lectii', label: 'Lecții', also: ['lectie', 'recapitulare'] }, { page: 'materiale', label: 'Materiale', also: ['material', 'comparatii', 'comparatie'] },
-  { page: 'laborator', label: 'Laborator', also: ['lab'] }, { page: 'dictionar', label: 'Dicționar' },
+  { page: 'laborator', label: 'Laborator', also: ['lab'] }, { page: 'dictionar', label: 'Dicționar' }, { page: 'preturi', label: 'Prețuri' },
 ]
 
 export function Shell({ children, dark }: { children: ReactNode; dark?: boolean }) {
