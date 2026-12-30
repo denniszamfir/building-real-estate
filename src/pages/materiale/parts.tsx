@@ -55,7 +55,7 @@ export function Tex({ id, texture, size = 300, className, style, children }: { i
   </div>
 }
 export const Head = ({ here, title }: { here: 'materiale' | 'comparatii'; title: string }) => <header className="mat-head">
-  <h1>{title}</h1>
+  <h1 className="h1--l">{title}</h1>
   <nav className="pills pills--bar mat-switch" aria-label="Materiale sau comparații">
     <a className="pill" href={href('materiale')} aria-current={here === 'materiale' ? 'page' : undefined}>Materiale</a>
     <a className="pill" href={href('comparatii')} aria-current={here === 'comparatii' ? 'page' : undefined}>Comparații</a>

@@ -36,7 +36,7 @@ function Choice({ step, onResult, onNext, nextLabel = 'Continuă', peek, first }
     {step.pic ? <div className="ex__scene"><Ask text={step.question} first={first} /><Pic name={step.pic} /></div> : <Ask text={step.question} first={first} />}
     <div className="ex__opts" role="radiogroup" aria-label={step.question}>{opts.map((o, i) => {
       const st = !shown ? (i === pick ? 'is-pick' : '') : o.correct ? 'is-good' : i === pick ? 'is-bad' : 'is-off'
-      return <button key={o.text} role="radio" aria-checked={i === pick} aria-disabled={shown} className={`opt ${st}`} onPointerMove={track} onClick={e => { if (shown) return; press(e); setPick(i) }}>
+      return <button key={o.text} role="radio" aria-checked={i === pick} aria-disabled={shown} className={`opt lit ${st}`} onPointerMove={track} onClick={e => { if (shown) return; press(e); setPick(i) }}>
         <span className="opt__mark">{shown && o.correct ? <Check size={17} weight="bold" /> : shown && i === pick ? <X size={17} weight="bold" /> : i + 1}</span>
         <span><span className="opt__text">{o.text}</span>{shown && <Reveal><span className="opt__why"><Rich text={o.why} /></span></Reveal>}</span>
       </button>
@@ -53,7 +53,7 @@ function Scenario({ step, onResult, onNext, nextLabel = 'Continuă', peek, first
     <Ask text={step.question} first={opening} /></div>{step.pic && <Pic name={step.pic} />}</div>
     <div className="ex__fork">{opts.map((o, i) => {
       const on = open.includes(i)
-      return <div key={o.text} onPointerEnter={() => setHot(i)} onPointerLeave={() => setHot(-1)}><button aria-expanded={on} className={`fork ${on ? 'fork--' + o.result : ''}`} onPointerMove={e => tilt(e, on ? 4 : 7)} onPointerLeave={untilt} onClick={e => { if (on) return; press(e); untilt(e); choose(i) }}>
+      return <div key={o.text} onPointerEnter={() => setHot(i)} onPointerLeave={() => setHot(-1)}><button aria-expanded={on} className={`fork lit ${on ? 'fork--' + o.result : ''}`} onPointerMove={e => tilt(e, on ? 4 : 7)} onPointerLeave={untilt} onClick={e => { if (on) return; press(e); untilt(e); choose(i) }}>
         <span className="fork__text">{o.text}</span>{on ? <Reveal><span className="fork__out"><b>{RESULT[o.result]}</b><Rich text={o.outcome} /></span></Reveal> : <span className="fork__go small mute">Vezi ce urmează<i><ArrowRight size={17} /></i></span>}
       </button></div>
     })}</div>

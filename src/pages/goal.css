@@ -4,10 +4,10 @@
 .goal-stage { width: min(100%, 900px); perspective: 1400px; animation: step-in .65s var(--ease) backwards; }
 .goal--card { padding: 48px 52px 40px; border-radius: 44px; background: var(--glass); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7), var(--shadow); transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); will-change: transform; }
 .lesson .goal--card h1 { display: flex; gap: 8px; align-items: center; font-size: 14.5px; font-weight: 400; letter-spacing: 0; color: var(--mute); }
-.goal--card p { margin: 20px 0 44px; font-size: 42px; font-weight: 300; line-height: 1.16; letter-spacing: -.03em; text-wrap: balance; }
+.goal--card p { margin: 20px 0 44px; font-size: 42px; font-weight: 250; line-height: 1.16; letter-spacing: -.03em; text-wrap: balance; }
 .goal__end { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-top: 28px; border-top: 1px solid var(--line); } .goal__end .btn.peekbtn { min-height: 60px; padding: 0 28px; font-size: 17px; }
 .goal dl { display: flex; gap: 46px; } .goal dl > div { display: flex; flex-direction: column-reverse; animation: step-in .6s var(--ease) var(--wait, 0ms) backwards; } .goal dt { margin-top: 5px; font-size: 13.5px; color: var(--mute); }
-.goal dd { display: grid; font-size: 56px; font-weight: 200; line-height: 1; letter-spacing: -.05em; } .goal dd > :not(.sr) { grid-area: 1 / 1; } .goal__hold { visibility: hidden; }
+.goal dd { display: grid; font-size: 56px; font-weight: 250; line-height: 1; letter-spacing: -.05em; } .goal dd > :not(.sr) { grid-area: 1 / 1; } .goal__hold { visibility: hidden; }
 
 /* trecerea dintre scop și primul pas */
 ::view-transition-group(goal) { animation-duration: .75s; animation-timing-function: cubic-bezier(.3, .9, .25, 1); }

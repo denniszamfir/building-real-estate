@@ -1,5 +1,5 @@
-import { ArrowRight } from '@phosphor-icons/react'
-import { Fragment, useContext, useEffect, useRef, type ButtonHTMLAttributes, type CSSProperties, type ReactNode, type Ref } from 'react'
+import { ArrowRight, MagnifyingGlass, X } from '@phosphor-icons/react'
+import { Fragment, useContext, useEffect, useRef, type ButtonHTMLAttributes, type CSSProperties, type ReactNode, type Ref, type RefObject } from 'react'
 import type { Texture } from '../content/types.ts'
 import { textureUrl } from '../lib/textures.ts'
 import { mark, TermsCtx } from './Terms.tsx'
@@ -26,6 +26,12 @@ export function PeekButton({ label, peek, joined, arrow = true, enter = true, di
 /** Buton rotund; `label` e obligatoriu, fiindcă nu are text. */
 export const IconButton = ({ label, badge, clear, className, children, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string; badge?: number; clear?: boolean }) =>
   <button type="button" className={cx('icon', clear && 'icon--clear', className)} aria-label={label} title={label} {...p}>{children}{!!badge && <span className="icon__badge">{badge}</span>}</button>
+
+/** Câmpul de căutare. Escape sau X îl golesc. */
+export const SearchField = ({ ref, value, onChange, label, placeholder }: { ref: RefObject<HTMLInputElement | null>; value: string; onChange: (v: string) => void; label: string; placeholder: string }) =>
+  <div className="search" role="search"><MagnifyingGlass size={21} aria-hidden="true" />
+    <input ref={ref} type="text" value={value} placeholder={placeholder} aria-label={label} onChange={e => onChange(e.target.value)} onKeyDown={e => e.key === 'Escape' && onChange('')} />
+    {value && <button type="button" aria-label="Șterge căutarea" onClick={() => { onChange(''); ref.current?.focus() }}><X size={17} weight="bold" /></button>}</div>
 
 /** Alege una din mai multe variante. */
 export function Pills<T extends string | number>({ label, value, options, onChange, small, className }: { label: string; value: T; options: { value: T; label: ReactNode }[]; onChange: (v: T) => void; small?: boolean; className?: string }) {
