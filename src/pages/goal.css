@@ -1,9 +1,4 @@
-.goal { position: relative; isolation: isolate; view-transition-name: goal; }
-/* lumina de sub cursor și conturul ei (--mx, --my) */
-.goal::before, .goal::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .4s; }
-.goal::before { z-index: -1; background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--sun) 34%, transparent), color-mix(in srgb, var(--ember) 8%, transparent) 55%, transparent 76%); }
-.goal::after { padding: 1.5px; background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), var(--ember), var(--sun) 45%, transparent 75%); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-.goal--card.is-live::before, .goal--card.is-live::after { opacity: 1; }
+.goal { view-transition-name: goal; }
 .goal > svg, .goal h1 svg { flex: none; color: var(--ember); }
 
 .goal-stage { width: min(100%, 900px); perspective: 1400px; animation: step-in .65s var(--ease) backwards; }

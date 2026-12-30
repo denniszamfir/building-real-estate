@@ -25,7 +25,7 @@ function Stat({ n, name, i }: { n: number; name: string; i: number }) {
 export function GoalCard({ lesson, onStart }: { lesson: Lesson; onStart: () => void }) {
   const card = useRef<HTMLDivElement>(null), ex = lesson.steps.filter(isExercise).length
   useEffect(() => follow(card.current!), [])
-  return <section className="goal-stage"><div ref={card} className="goal goal--card">
+  return <section className="goal-stage"><div ref={card} className="goal goal--card glow">
     <h1><Target size={19} />Scopul lecției</h1>
     <p><Rich text={lesson.goal} /></p>
     <div className="goal__end">
