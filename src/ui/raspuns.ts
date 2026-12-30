@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type HTMLAttribu
 import type { Step } from '../content/types.ts'
 import { calm } from '../lib/motion.ts'
 
-/** Cum se răspunde la fiecare fel de exercițiu, fără aspect. Lecția (Exercise.tsx) și recapitularea (pages/Intrebare.tsx) arată diferit, dar judecă la fel. */
+/** Cum se răspunde la fiecare fel de exercițiu, fără aspect. Aspectul e în Exercise.tsx. */
 export type Ex<T extends Step['type']> = Extract<Step, { type: T }>
 export type ExerciseStep = Ex<'choice' | 'order' | 'match' | 'estimate' | 'scenario'>
 type Told = (ok: boolean) => void

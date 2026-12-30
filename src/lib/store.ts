@@ -1,9 +1,9 @@
 import { create } from 'zustand'
 import { DEFAULT_PARAMS, normalize, randomHouse, type HouseParams } from '../engine/params.ts'
-import type { Card, Saved } from './progres.ts'
+import type { Saved } from './progres.ts'
 
 const KEY = 'temelie.v1', DAY = 864e5
-/** După câte zile revine un exercițiu, pe cutii (repetiție spațiată). */
+/** După câte zile revine un exercițiu, pe cutii (repetiție spațiată). Pagina de recapitulare e scoasă, dar fișele se salvează mai departe. */
 const GAPS = [1, 3, 7, 16, 35]
 interface State extends Saved {
   past: HouseParams[]
@@ -39,5 +39,3 @@ export const useStore = create<State>((set, get) => ({
   restore: ({ params, done, cards, at }) => set({ params, done, cards, at, past: [] }),
 }))
 useStore.subscribe(({ params, done, cards, at }) => { try { localStorage.setItem(KEY, JSON.stringify({ params, done, cards, at })) } catch { /* fără stocare: merge fără progres salvat */ } })
-
-export const dueCards = (cards: Record<string, Card>, now = Date.now()) => Object.entries(cards).filter(([, c]) => c.due <= now).sort((a, b) => a[1].due - b[1].due).map(([k]) => k)
