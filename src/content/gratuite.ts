@@ -68,7 +68,7 @@ function proiect(mods: Module[]): Lesson {
       { ...S(U, 9, 'match'), icons: ['sim-usa', 'sim-fereastra', 'sim-trecere', 'sim-scara'] },
       { type: 'text', title: 'Cât de mare e, de fapt', pic: 'masuri', body: [
         '**Scara desenului** spune de câte ori e micșorată casa. La 1:50, 1 cm pe hârtie înseamnă 50 cm în realitate.',
-        '**Secțiunea** e alt desen: taie casa de sus în jos și arată înălțimile. Săgeata cu N arată **nordul**. Un proiect se citește de la mare la mic, cu detaliile la urmă.',
+        '**Secțiunea** e alt desen: taie casa de sus în jos și arată înălțimile. Acolo verifici că treptele scării sunt egale: pe una mai înaltă cu 2 cm te împiedici. Săgeata cu N arată **nordul**. Un proiect se citește de la mare la mic, cu detaliile la urmă.',
       ] },
       { ...S(P, 1, 'estimate'), pic: 'perete' },
       (c => ({ ...c, question: c.question.replace('Casa-model are', 'O casă are'), pic: 'pereti' as const }))(S('proiect-pereti-in-plan', 4, 'choice')),
@@ -83,7 +83,7 @@ function proiect(mods: Module[]): Lesson {
       { ...baie, pic: 'baie', options: baie.options.map(o => ({ ...o, outcome: o.outcome.replace('cu buiandrug și țevi lângă ea', 'cu buiandrug, adică grinda mică de deasupra ei, și țevi lângă ea') })) },
     ],
     remember: ['La 1:50, un centimetru pe hârtie înseamnă jumătate de metru în casă.', 'Arcul ușii arată locul care trebuie să rămână liber.', 'Livingul spre sud, dormitoarele spre est, spațiile tehnice spre nord, umbrire afară la vest.'],
-    sources: [...src(P, 'OAR', 'Planex', 'Proiect de rezistență'), ...src(O, 'Atecton', 'Radu Negoiță')],
+    sources: [...src(P, 'OAR', 'Planex', 'Proiect de rezistență'), ...src('proiect-prima-casa', 'NP 063-2002'), ...src(O, 'Atecton', 'Radu Negoiță')],
   }
 }
 
@@ -103,7 +103,7 @@ function fundatie(mods: Module[]): Lesson {
       { ...S(C, 3, 'choice'), pic: 'fisura' },
       { type: 'text', title: 'De ce sapi mai jos decât îngheață pământul', pic: 'inghet', body: [
         'Apa din pământ își mărește volumul când îngheață. O talpă pusă prea sus e ridicată iarna și lăsată primăvara, inegal, an de an.',
-        'Așa că talpa coboară sub **adâncimea de îngheț**, până în pământ curat, neatins de săpături. În România, gerul ajunge cam la 70-\u2060110\u00a0cm, după zonă. Cota exactă o dau geotehnicianul, adică specialistul în pământuri, și inginerul de structură.',
+        'Așa că talpa coboară sub **adâncimea de îngheț**, până în pământ curat, neatins de săpături. În România, gerul ajunge cam la 70-\u2060110\u00a0cm, după zonă. Cota exactă o dau geotehnicianul, adică specialistul în pământuri, și inginerul de structură. Tubul de drenaj, care duce apa departe de casă, stă lângă talpă, niciodată mai jos decât ea.',
       ] },
       { type: 'facts', title: 'Patru feluri de fundație', pic: 'fundatii', rows: [
         { label: 'Tălpi continue', value: 'Fâșii de beton sub pereți', note: 'Pentru teren bun, aproape de suprafață. Pe talpă urcă elevația, peretele de fundație, legat sus cu o centură de beton armat.' },
@@ -112,11 +112,11 @@ function fundatie(mods: Module[]): Lesson {
         { label: 'Fundații izolate', value: 'Câte un bloc sub fiecare stâlp', note: 'Pentru construcții ușoare, pe stâlpi.' },
       ] },
       { ...S(T, 6, 'match'), icons: ['tare', 'moale', 'straturi', 'pergola'] },
-      { ...S(T, 9, 'order'), icons: ['limita', 'sapa', 'lupa', 'armatura', 'beton'] },
+      { ...S(T, 9, 'order'), icons: ['limita', 'sapa', 'lupa', 'armatura', 'beton'], why: 'Terenul se verifică înainte de beton, cât se mai vede. **Popii**, stâlpii provizorii de sub o placă, stau până confirmă inginerul că betonul e întărit. Altfel, placa poate ceda.' },
       { ...S(C, 9, 'scenario'), pic: 'colt' },
     ],
     remember: ['Fundația împarte greutatea casei pe destul pământ, iar terenul decide felul ei.', 'Talpa coboară sub adâncimea de îngheț și stă pe pământ natural, nu pe umplutură.', 'Tasarea inegală crapă casa, nu tasarea în sine.'],
-    sources: [...src(C, 'Studiu despre', 'Metodic', 'Assessment', 'Ce află'), ...src(T, 'Tipuri de sol', 'Îndrumar de proiectare: fundații pe piloți', 'Îndrumar de proiectare: radiere')],
+    sources: [...src(C, 'Studiu despre', 'Metodic', 'Assessment', 'Ce află'), ...src(T, 'Tipuri de sol', 'Îndrumar de proiectare: fundații pe piloți', 'Îndrumar de proiectare: radiere'), ...src('fundatie-apa-si-soclu', 'Tipuri de drenaj')],
   }
 }
 
@@ -143,9 +143,9 @@ function structura(mods: Module[]): Lesson {
       { ...fier, pic: 'armatura', situation: fier.situation + ' Dirigintele de șantier verifică lucrarea pentru tine, iar inginerul structurist a calculat armătura.' },
       { type: 'text', title: 'Semnele unui zid portant', pic: 'portant', body: [
         'Un zid **portant** duce greutatea casei. Bănuiește-l dacă are 20-25 cm sau mai mult, dacă e în același loc la toate nivelurile sau dacă planșeul se sprijină pe el.',
-        'Niciun semn nu e dovadă: și un zid subțire poate susține ceva. Răspunsul sigur vine din **planul de structură** și de la inginer.',
+        'Niciun semn nu e dovadă: și un zid subțire poate susține ceva. Răspunsul sigur vine din **planul de structură** și de la inginer. Un gol nou are o ordine: expertiză, proiect de întărire, autorizație, sprijinirea planșeului și abia apoi tăiatul.',
       ] },
-      { ...S(N, 3, 'match'), icons: ['stalp', 'centura', 'usa', 'grinda'] },
+      { ...S(N, 3, 'match'), icons: ['stalp', 'centura', 'usa', 'grinda'], why: 'Toate lucrează încordate și nu se vede. Casa poate sta ani întregi, până la primul cutremur mare. Un șanț orizontal adânc subțiază zidul portant, deci cablurile merg pe verticală. O gaură în placă, lângă un stâlp, poate tăia armătura: locul ei îl aprobă inginerul.' },
       { ...S(N, 8, 'choice'), pic: 'fisura' },
       { ...S(N, 1, 'scenario'), pic: 'zid' },
     ],
@@ -156,7 +156,7 @@ function structura(mods: Module[]): Lesson {
 
 function acoperis(mods: Module[]): Lesson {
   const { S, src } = from(mods)
-  const A = 'acoperis-unde-intra-apa', P = 'acoperis-sarpanta-sau-terasa', V = 'acoperis-straturi-ventilate'
+  const A = 'acoperis-unde-intra-apa', P = 'acoperis-sarpanta-sau-terasa', V = 'acoperis-straturi-ventilate', pata = S(A, 5, 'choice')
   return {
     id: 'acoperis-gratuit', title: 'Cum te apără acoperișul de apă?', minutes: 11, hook: 'Țiglă, tablă sau șindrilă?',
     goal: 'La final știi din ce e făcut un acoperiș, pe unde intră apa și ce verifici înainte de ultima plată.',
@@ -176,13 +176,14 @@ function acoperis(mods: Module[]): Lesson {
       { ...S(A, 2, 'text'), pic: 'margini', body: [
         'În mijlocul unei fețe de acoperiș, apa curge peste țigle identice. Rareori apar probleme acolo. Ele apar unde acoperișul **se întrerupe**: la coș, la perete, la fereastra de mansardă, în dolie.',
         'Acolo lucrează **tinichigeria**, adică tabla îndoită care face legătura. Tabla dintre acoperiș și zid se numește **șorț** sau racord. Marginea ei intră într-un șliț din zid sau sub un profil.',
+        'Coșul are și reguli de foc. Lemnul stă la distanța din fișa coșului, de exemplu cel puțin 5 cm la unul ceramic. La mai puțin de 1,50 m de coamă, coșul o depășește cu cel puțin 50 cm, iar dacă învelitoarea arde, cu 1 m. Mai departe, urcă cel puțin 1 m peste învelitoare.',
       ] },
       { ...S(A, 3, 'match'), icons: ['dolie', 'sus', 'jos', 'tabla'] },
-      { ...S(A, 5, 'choice'), pic: 'pata' },
+      { ...pata, pic: 'pata', options: pata.options.map(o => (o.correct ? { ...o, why: o.why + ' Nu urca tu să te uiți: pe acoperiș lucrează doar cineva cu ham și echipament.' } : o)) },
       { ...S(A, 9, 'scenario'), pic: 'silicon' },
     ],
     remember: ['Apa intră la întreruperi: coș, dolie, perete, fereastră. Rareori în mijloc.', 'Pata de pe tavan e mai jos decât gaura din acoperiș.', 'Tabla de la coș intră în zidărie sau sub profil. Siliconul singur nu e o soluție.'],
-    sources: [...src(A, 'Ghid de montaj', 'Ghid de instalare', 'Motive pentru'), ...src(P, 'Panta minimă', 'Proiectarea izolației'), ...src(V, 'Fișă tehnică membrană', 'Importanța foliei', 'Țiglă ceramică')],
+    sources: [...src(A, 'Ghid de montaj', 'Ghid de instalare', 'Ordinul 170/2023', 'Motive pentru'), ...src(P, 'Panta minimă', 'Proiectarea izolației'), ...src(V, 'Fișă tehnică membrană', 'Importanța foliei', 'Țiglă ceramică')],
   }
 }
 
@@ -208,17 +209,17 @@ function ferestre(mods: Module[]): Lesson {
       ] },
       { ...S(G, 7, 'choice'), pic: 'tripan' },
       { ...S(V, 7, 'match'), icons: ['condens', 'ploaie', 'apa', 'teava'] },
-      { ...S(M, 5, 'order'), icons: ['rigla', 'nivel', 'surub', 'spuma', 'straturi', 'pensula'] },
+      { ...S(M, 5, 'order'), icons: ['rigla', 'nivel', 'surub', 'spuma', 'straturi', 'pensula'], why: 'Izolația acoperă tocul, altfel rămâne o dungă rece. Polistirenul arde: cere și fâșii de vată bazaltică de 60 cm. Cu fotovoltaice, toată fațada se face din material care nu arde.' },
       { ...S(P, 10, 'scenario'), pic: 'izolatie' },
     ],
     remember: ['Suprafețele mari pierd cel mai mult: întâi pereții și podul, apoi ferestrele.', 'Umbrirea de afară oprește căldura înainte de geam.', 'Condensul apare unde aerul umed atinge o suprafață rece.'],
-    sources: [...src(U, 'AIVC', 'Penn State'), ...src(C, 'Isover', 'CPE Proiect', 'Fișa tehnică'), ...src(V, 'Rockwool', 'Schöck', 'Velux'), ...src(M, 'Hornbach'), ...src(P, 'Fișă tehnică Porotherm')],
+    sources: [...src(U, 'AIVC', 'Penn State'), ...src(C, 'Isover', 'CPE Proiect', 'Fișa tehnică'), ...src(V, 'Rockwool', 'Schöck', 'Velux'), ...src(M, 'Hornbach'), ...src(P, 'Fișă tehnică Porotherm'), ...src('izolatii-ce-material', 'Rockwool: securitatea', 'Normativul P118')],
   }
 }
 
 function electric(mods: Module[]): Lesson {
   const { S, src } = from(mods)
-  const D = 'electric-de-la-stalp-la-priza', C = 'electric-circuite-si-protectii', A = 'sanitare-scurgere-si-panta'
+  const D = 'electric-de-la-stalp-la-priza', C = 'electric-circuite-si-protectii', A = 'sanitare-scurgere-si-panta', rol = S(C, 6, 'choice')
   return {
     id: 'electric-gratuit', title: 'Cum ajung curentul și apa în casă?', minutes: 11, hook: 'Câte prize și ce țevi îți trebuie?',
     goal: 'La final știi pe unde vine curentul, ce te apără de el și cum pleacă apa folosită fără să miroasă.',
@@ -230,13 +231,13 @@ function electric(mods: Module[]): Lesson {
       ] },
       { type: 'facts', title: 'Trei paznici, trei treburi', pic: 'protectii', rows: [
         { label: 'Siguranța', value: 'Apără cablul', note: 'Oprește circuitul când trece prea mult curent. Cablul mai gros duce mai mult, deci siguranța se alege după cablu.' },
-        { label: 'Diferențialul', value: 'Te apără pe tine', note: 'Oprește curentul când lipsesc 30 de miliamperi, care pot trece prin corpul tău.' },
+        { label: 'Diferențialul', value: 'Te apără pe tine', note: 'Oprește curentul când lipsesc 30 de miliamperi, care pot trece prin corpul tău. Apasă butonul T de câteva ori pe an: dacă nu cade, chemi electricianul.' },
         { label: 'Împământarea', value: 'Duce defectul în pământ', note: 'Firul verde-galben leagă carcasa aparatului de un metal îngropat.' },
         { label: 'Cine lucrează la tablou', value: 'Electricianul autorizat', note: 'El face și verifică tabloul și circuitele. Nu lucrezi singur la ele.' },
       ] },
       { ...S(D, 6, 'order'), icons: ['retea', 'contor', 'general', 'scut', 'siguranta', 'priza'] },
-      { ...S(C, 3, 'match'), icons: ['bec', 'priza', 'masina', 'plita'] },
-      { ...S(C, 6, 'choice'), pic: 'masina', question: 'Carcasa mașinii de spălat e sub tensiune dintr-un defect. Ce rol are firul verde-galben al împământării?' },
+      { ...S(C, 3, 'match'), icons: ['bec', 'priza', 'masina', 'plita'], why: 'Sunt valori de pornire, nu proiect. Pe trasee lungi sau prin izolație firul se răcește mai greu, iar electricianul alege un cablu mai gros sau o siguranță mai mică. În baie, prizele și mașina de spălat stau la peste 60 cm de cadă sau de cădiță, iar la dușul fără cădiță, și mai departe.' },
+      { ...rol, pic: 'masina', options: rol.options.map(o => (o.correct ? { ...o, why: o.why + ' O casă din 1985 poate să nu aibă nici împământare, nici diferențial: refaci instalația înainte de tencuieli.' } : o)), question: 'Carcasa mașinii de spălat e sub tensiune dintr-un defect. Ce rol are firul verde-galben al împământării?' },
       { type: 'text', title: 'Apa pleacă singură, în pantă', chapter: 'sanitare', pic: 'scurgere', body: [
         'Scurgerea merge fără pompă. Țeava coboară ușor, cam 3,5 cm pe metru la lavoar și 2 cm la WC. Cu cât curge mai mult prin ea, cu atât e mai groasă. Toate ajung în **coloană**, țeava verticală a casei.',
         '**Sifonul** e cotul de sub chiuvetă. Păstrează câțiva centimetri de apă, iar dopul acela oprește mirosul. Coloana urcă peste acoperiș ca să tragă aer. Altfel, apa care coboară ar suge aerul prin sifoane.',
@@ -246,7 +247,7 @@ function electric(mods: Module[]): Lesson {
       { ...S(C, 1, 'scenario'), pic: 'siguranta' },
     ],
     remember: ['Siguranța apără cablul. Diferențialul de 30 mA te apără pe tine.', 'Nu pui niciodată o siguranță mai mare pe același cablu.', 'Sifonul ține mirosul afară, iar aerul din coloană ține apa în sifon.'],
-    sources: [...src(D, 'Branșament', 'Schema instalației'), ...src(C, 'Normativul I7-2011', 'Types of RCDs', 'Ce secțiune', 'Ce aparate'), ...src(A, 'Normativul I9', 'Cum se face')],
+    sources: [...src(D, 'Branșament', 'Schema instalației'), ...src(C, 'Normativul I7-2011', 'Types of RCDs', 'Ce secțiune', 'Ce aparate'), ...src('electric-plan-pe-camere', 'Bathroom electrical', 'Volumele din baie'), ...src(A, 'Normativul I9', 'Cum se face')],
   }
 }
 
@@ -272,20 +273,21 @@ function incalzire(mods: Module[]): Lesson {
       { type: 'text', title: 'Casa are nevoie și de aer', pic: 'aer', body: [
         'O casă bine închisă ține căldura, dar ține și aerul folosit. Fiecare om are nevoie de cam **30 m³ de aer proaspăt pe oră**. Cu mai puțin, te trezești cu capul greu.',
         'Umiditatea stă bine între 40 și 60%. Peste 60% mult timp apare mucegaiul. O **ventilație** cu tuburi schimbă aerul singură, fără să deschizi fereastra.',
+        'Unde arde gaz sau lemn poate apărea **monoxid de carbon**, un gaz fără miros care omoară. Pune un detector lângă dormitor. Lângă aparatul pe gaz, dacă ai geam termopan, norma cere și un **detector de gaze** care închide singur robinetul.',
       ] },
       { ...S(V, 3, 'estimate'), pic: 'dormitor', max: 2000 },
       { ...S(N, 7, 'order'), icons: ['casa', 'straturi', 'calcul', 'randuri', 'foc'], why: S(N, 7, 'order').why.replace('dimensionează pe ghicite', 'alege mărimea pe ghicite') },
       { ...S(N, 9, 'scenario'), pic: 'oferte' },
     ],
     remember: ['Întâi micșorezi pierderile, apoi alegi sursa de căldură.', 'O casă nouă cere cam 30-50 W pe metru pătrat. Una veche, neizolată, poate trece de 100.', 'Nu semna o ofertă fără calculul făcut pe camere.'],
-    sources: [...src(N, 'Calculează necesarul', 'Cum dimensionezi', 'Casa nZEB'), ...src(D, 'Centrala pe gaz', 'Temperatura ideală', 'Uponor Classic'), ...src(V, 'Passipedia', 'Ventilație cu recuperare')],
+    sources: [...src(N, 'Calculează necesarul', 'Cum dimensionezi', 'Casa nZEB'), ...src(D, 'Centrala pe gaz', 'Temperatura ideală', 'Uponor Classic'), ...src(V, 'Passipedia', 'Ventilație cu recuperare'), ...src('incalzire-surse-de-caldura', 'Când e obligatoriu')],
   }
 }
 
 function finisaje(mods: Module[]): Lesson {
   const { S, src } = from(mods)
   const G = 'finisaje-glet-si-vopsea', T = 'finisaje-ce-tencuiala', P = 'finisaje-sapa-si-pardoseala', B = 'finisaje-baie-si-ordine', L = 'interior-lumina', M = 'interior-prize-mobila-buget'
-  const sapa = S(P, 1, 'estimate')
+  const sapa = S(P, 1, 'estimate'), becuri = S(L, 7, 'match')
   return {
     id: 'finisaje-gratuit', title: 'În ce ordine se termină casa?', minutes: 11, hook: 'Ce pardoseală pui în fiecare cameră?',
     goal: 'La final știi ce strat vine după care, de ce aștepți să se usuce și cum pregătești lumina și prizele.',
@@ -307,7 +309,7 @@ function finisaje(mods: Module[]): Lesson {
         '**Lumina generală** te ajută să mergi fără să te împiedici. **Lumina de lucru** cade exact unde citești sau gătești. **Lumina de accent** scoate în evidență un raft sau un perete. Pune fiecare fel pe alt întrerupător.',
         'Pe cutia becului, **K** arată culoarea: 2.700 K e caldă, 4.000 K e neutră. **CRI** arată cât de corect se văd culorile. Maximul e 100.',
       ] },
-      { ...S(L, 7, 'match'), icons: ['baie', 'veioza', 'santier', 'plita'] },
+      { ...becuri, icons: ['baie', 'veioza', 'santier', 'plita'], why: becuri.why + ' La blat, prizele stau departe de chiuvetă și de plită.' },
       { ...S(M, 1, 'scenario'), pic: 'prize' },
     ],
     remember: ['Mergi de la ud la uscat și de la murdar la curat.', 'Șapa e gata când o spune măsurătoarea, nu calendarul.', 'Planul de mobilă vine înaintea prizelor și a țevilor.'],
@@ -332,6 +334,7 @@ function renovare(mods: Module[]): Lesson {
       { type: 'text', title: 'Un perete ține greutate și ține cutremur', pic: 'tine', body: [
         'Un **perete portant**, sau structural, duce greutatea planșeelor. Mai are o treabă: ține clădirea să nu se încline la cutremur. De aceea contează și un gol de ușă tăiat în el.',
         'Un perete care doar desparte poate fi și el cu surprize: țevi, cabluri sau un planșeu care s-a lăsat pe el în timp. Nu tai nimic fără **planul de structură** și fără inginer.',
+        'Întreabă și de **bulina roșie**. Ea arată clasa RsI: clădirea se poate prăbuși la un cutremur puternic. Lipsa bulinei nu e o garanție, poate clădirea nu a fost expertizată. Cauți adresa în lista primăriei și clasa de risc în cartea funciară.',
       ] },
       { ...S(V, 1, 'choice'), pic: 'grosime' },
       { ...S(V, 7, 'choice'), pic: 'gaz' },
@@ -339,11 +342,11 @@ function renovare(mods: Module[]): Lesson {
         '**De la structură spre suprafață**: nu pui faianță pe un perete care se mișcă. **De sus în jos**: acoperișul vine înaintea tavanului. **De la murdar la curat**: spargi pentru țevi înainte de parchet.',
         'Dacă o lucrare te obligă să strici una deja plătită, ordinea e greșită.',
       ] },
-      { ...S(O, 1, 'order'), question: 'Ordonează renovarea unei case vechi.', icons: ['proiect', 'santier', 'tigla', 'usa', 'teava', 'pensula'] },
+      { ...S(O, 1, 'order'), question: 'Ordonează renovarea unei case vechi.', icons: ['proiect', 'santier', 'tigla', 'usa', 'teava', 'pensula'], why: 'Întâi structura și apa, care strică tot ce pui după ele. Apoi instalațiile, înaintea tencuielii. Circuitele le face un electrician autorizat **ANRE**, autoritatea pentru energie.' },
       { ...S(O, 8, 'scenario'), pic: 'casaveche' },
     ],
     remember: ['Fisurile diagonale, în trepte sau care cresc cer un inginer structurist.', 'Plăcile de azbociment nu se taie, nu se găuresc și nu se spală cu jet.', 'Întâi oprești apa și asiguri structura, apoi restul.'],
-    sources: [...src(A, 'Hornbach: membrană'), ...src(D, 'EVZ', 'Newsweek', 'Inspecția Muncii', 'Orașul Nürnberg'), ...src(V, 'Legea 169/2026', 'DeFapt', 'Condoflow'), ...src(O, 'EVZ', 'Playtech')],
+    sources: [...src(A, 'Hornbach: membrană'), ...src(D, 'EVZ', 'Newsweek', 'Inspecția Muncii', 'Orașul Nürnberg', 'Legea 212/2022'), { title: 'Guvernul României: clădirile cu bulină roșie, clasa I de risc seismic', url: 'https://www.gov.ro/ro/guvernul/sedinte-guvern/programul-de-actiuni-pentru-2015-privind-consolidarea-cladirilor-cu-bulina-ro-ie-aprobat-de-guvern1427969046' }, ...src(V, 'Legea 169/2026', 'DeFapt', 'Condoflow'), ...src(O, 'EVZ', 'Playtech')],
   }
 }
 
