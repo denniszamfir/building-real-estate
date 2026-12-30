@@ -1,4 +1,9 @@
 .casa { --dock: 216px; position: fixed; inset: 0; overflow: hidden; background: var(--studio); min-width: 1180px; }
+/* la hover, același gri ca în meniul de sus; negru rămâne doar ce e ales */
+.casa { --gri: color-mix(in srgb, var(--ink) 10%, var(--card)); }
+.casa .icon:hover:not(:disabled) { background: var(--gri); color: var(--ink); }
+.casa .pills--card .pill:hover:not([aria-checked=true]) { background: var(--gri); }
+.casa .btn--soft:hover:not(:disabled) { background: var(--gri); box-shadow: none; }
 .casa__scene, .casa__scene .scene { position: absolute; inset: 0; } .casa__scene { z-index: 0; } .casa__scene ~ * { z-index: 1; }
 .casa h2 { font-size: var(--t-m); font-weight: 500; letter-spacing: -.01em; }
 .casa__left { position: absolute; left: 28px; top: 88px; bottom: var(--dock); width: 320px; display: flex; flex-direction: column; gap: 18px; pointer-events: none; } .casa__left > * { pointer-events: auto; }
@@ -33,10 +38,10 @@
 .casa__track { display: flex; flex-direction: column; justify-content: space-between; } .casa__trackhead { display: flex; align-items: center; gap: 8px; } .casa__trackhead .btn { min-height: 42px; padding: 0 18px; font-size: 15px; } .casa__week { margin-left: auto; white-space: nowrap; }
 .casa__learn { display: flex; } .casa__learn .btn { max-width: 100%; } .casa__learn .btn > span { overflow: hidden; text-overflow: ellipsis; }
 .casa__ruler { display: flex; } .casa__ruler li { flex: 1 1 0; }
-.casa__ruler button { display: block; width: 100%; padding: 0; font-size: 13.5px; color: var(--mute); border-radius: 10px; } .casa__ruler button:hover { color: var(--ink); }
+.casa__ruler button { display: block; width: 100%; padding: 0; font-size: 13.5px; color: var(--mute); border-radius: 10px; }
 .casa__ruler button::before { content: ''; display: block; height: 26px; transition: background-color .3s;
   background: repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px calc((100% - 1px) / 6)) 0 100% / 100% 9px no-repeat, linear-gradient(currentColor, currentColor) 0 100% / 1.5px 20px no-repeat; }
-.casa__ruler span { display: block; padding: 8px 0 10px; white-space: nowrap; }
+.casa__ruler span { display: block; width: fit-content; margin: 5px 0 7px -9px; padding: 3px 9px; border-radius: 99px; white-space: nowrap; transition: background .18s; } .casa__ruler button:hover span { background: var(--hover); }
 .casa__ruler .is-past button { color: var(--ink); }
 .casa__ruler .is-now button { color: var(--ink); font-weight: 600; position: relative; } .casa__ruler .is-now button::before { background: repeating-linear-gradient(90deg, var(--ember) 0 2px, transparent 2px calc((100% - 2px) / 6)) 0 100% / 100% 20px no-repeat; }
 .casa__ruler .is-now button::after { content: ''; position: absolute; top: -9px; left: -4px; width: 11px; height: 11px; border-radius: 50%; background: var(--ember); }
