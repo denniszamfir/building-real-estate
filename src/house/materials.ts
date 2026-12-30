@@ -78,6 +78,8 @@ export const count = (side: typeof THREE.FrontSide | typeof THREE.BackSide) => {
 }
 /** Fața tăiată stă chiar în planul de tăiere, deci nu are cu ce strat vecin să se bată. */
 export const cut = (mat: Mat, on = false) => new THREE.MeshBasicMaterial({ color: on ? SUN : CUT[mat] ?? (BETOANE.includes(mat) ? CUT.concrete : '#8d9194'), toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4, stencilWrite: true, stencilFunc: THREE.NotEqualStencilFunc, stencilRef: 0 })
+/** Aceeași culoare, pentru interiorul unui corp care încă se ridică (vezi site.ts). */
+export const core = (mat: Mat) => new THREE.Color(CUT[mat] ?? (BETOANE.includes(mat) ? CUT.concrete : '#8d9194'))
 /** Unde două corpuri se întrepătrund, se vede cel desenat ultimul: zidul peste vopseaua care îl îmbracă, betonul peste zid, fierul peste beton. */
 const CUT_ORDER: string[] = ['teren', 'capac', 'trasare', 'mobilier', 'finisaje', 'izolatie', 'acoperis', 'pereti', 'plansee', 'fundatie', 'structura', 'ferestre', 'electric', 'sanitare', 'incalzire', 'ventilatie']
 export const cutOrder = (layer: string, mat: Mat) => 1 + CUT_ORDER.indexOf(layer) * 4 + (['soil', 'sand', 'gravel', 'mineralwool'].includes(mat) ? 0 : mat === 'steel' ? 2 : 1)

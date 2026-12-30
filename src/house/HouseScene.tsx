@@ -13,7 +13,8 @@ import { IconButton } from '../ui/kit.tsx'
 import { buildHouse, GROUND, stepOf, type Built, type Part, type Pin } from './build.ts'
 import { FOV, frame, shoot, spread, type Shot } from './frame.ts'
 import type { Piece } from './pieces.ts'
-import { count, cut, cutOrder, ghost, glow, solid, sunny } from './materials.ts'
+import { core, count, cut, cutOrder, ghost, glow, solid, sunny } from './materials.ts'
+import { AWAY, DIG, HOLD, HURRY, LASTS, moving } from './site.ts'
 import './house.css'
 
 export type View = 'exterior' | 'desfacuta' | 'sectiune' | 'interior' | 'raze'
@@ -24,6 +25,8 @@ export interface SceneProps {
   view: View
   /** stratul explicat: primește etichete, iar în raze X luminează */
   focus?: HouseLayer | null
+  /** se schimbă când omul cere din nou aceeași etapă, ca ea să se construiască iar */
+  take?: number
   /** 0..1, poziția tăieturii verticale */
   cutAt?: number
   level?: number
@@ -66,19 +69,23 @@ const wipe = (gl: THREE.WebGLRenderer) => gl.clearStencil(), keep = () => {}
 /** Stratul de cameră al secțiunii: umbra de sub casă are camera ei și nu trebuie să vadă foile. */
 const CUTS = 1
 
-const LayerGroup = memo(function LayerGroup({ layer, parts, params, on, xray, lit, planes, both, pieces, apart, hot }: { /** piesele galbene, despărțite prin virgulă */ hot: string; layer: HouseLayer; parts: Part[]; pieces: Piece[]; /** casa e desfăcută pe bucăți */ apart: boolean; params: HouseParams; on: boolean; xray: boolean; lit: boolean; planes: THREE.Plane[] | null; /** dispare doar ce taie ambele plane */ both: boolean }) {
-  const ref = useRef<THREE.Group>(null), capsRef = useRef<THREE.Group>(null), t = useRef(on ? 1 : 0), open = useRef(apart ? 1 : 0), invalidate = useThree(s => s.invalidate)
+const LayerGroup = memo(function LayerGroup({ layer, parts, params, on, xray, lit, planes, both, pieces, apart, hot, turn, take }: { /** e etapa explicată acum: se construiește pe îndelete, de la început */ turn: boolean; take?: number; /** piesele galbene, despărțite prin virgulă */ hot: string; layer: HouseLayer; parts: Part[]; pieces: Piece[]; /** casa e desfăcută pe bucăți */ apart: boolean; params: HouseParams; on: boolean; xray: boolean; lit: boolean; planes: THREE.Plane[] | null; /** dispare doar ce taie ambele plane */ both: boolean }) {
+  const ref = useRef<THREE.Group>(null), capsRef = useRef<THREE.Group>(null), t = useRef(on ? 1 : 0), time = useMemo(() => ({ value: 1 }), []), was = useRef({ turn, take }), open = useRef(apart ? 1 : 0), invalidate = useThree(s => s.invalidate)
   const system = SYSTEMS.includes(layer)
+  // cât se construiește, stratul e desenat cu materialele din `site`; la sfârșit se întorc cele obișnuite
   const mats = useMemo(() => parts.map(p => {
     const sun = hot.split(',').some(q => q === layer || q === p.key)
     const m = xray ? (system ? glow(p.mat, lit) : ghost()) : sun ? sunny() : solid(p.mat, params)
-    if (!planes) return { m, count: [], caps: [] }
+    const make = () => (xray ? (system ? glow(p.mat, lit) : ghost()) : sun ? sunny() : solid(p.mat, params)), site = moving(make(), time, core(p.mat)), shade = moving(new THREE.MeshDepthMaterial(), time)
+    // un zid pe jumătate ridicat e deschis sus: se vede miezul lui, nu golul
+    if (!xray && p.mat !== 'pane') { site.side = THREE.DoubleSide; site.shadowSide = THREE.BackSide }
+    if (!planes) return { m, site, shade, count: [], caps: [] }
     // fiecare plan umple doar partea lui: cu două plane, tăietura unuia se oprește la celălalt
     const counters = p.mat === 'pane' ? [] : [count(THREE.BackSide), count(THREE.FrontSide)], caps = p.mat === 'pane' ? [] : planes.map((_, i) => { const c = cut(p.mat, sun); c.clippingPlanes = planes.filter((_, j) => j !== i).map(q => q.clone().negate()); return c })
-    for (const x of [m, ...counters]) { x.clippingPlanes = planes; x.clipIntersection = both }
-    return { m, count: counters, caps }
+    for (const x of [m, site, ...counters]) { x.clippingPlanes = planes; x.clipIntersection = both }
+    return { m, site, shade, count: counters, caps }
   }), [parts, params.facade, params.interior, params.roof, params.cover, xray, lit, planes, both, system, hot])
-  useEffect(() => () => mats.forEach(x => [x.m, ...x.count, ...x.caps].forEach(m => m.dispose())), [mats])
+  useEffect(() => () => mats.forEach(x => [x.m, x.site, x.shade, ...x.count, ...x.caps].forEach(m => m.dispose())), [mats])
   // întreaga casă are un singur corp de fiecare material; ca să se desfacă, fiecare bucată desenează doar partea ei din el
   const whole = xray || !!planes
   const slices = useMemo(() => parts.map(p => p.slices.map(({ piece, start, count }) => { const g = new THREE.BufferGeometry(); g.attributes = p.geometry.attributes; g.setDrawRange(start, count); return { g, piece } })), [parts])
@@ -86,22 +93,32 @@ const LayerGroup = memo(function LayerGroup({ layer, parts, params, on, xray, li
   const edges = useMemo(() => (xray && ['pereti', 'acoperis', 'ferestre', 'fundatie', 'plansee'].includes(layer) ? parts.filter(p => !['rooftile', 'membrane', 'wood', 'gravel', 'xps', 'steel', 'lining'].includes(p.mat)).map(p => new THREE.EdgesGeometry(p.geometry, 30)) : []), [xray, parts, layer])
   useEffect(() => () => edges.forEach(e => e.dispose()), [edges])
   useEffect(() => { invalidate() }, [on, apart, xray, mats, invalidate])
-  /** pereții etajului cresc de pe planșeu, după ce el a ajuns la locul lui */
-  const upper = parts[0].upper
-  const grow = layer === 'pereti' || layer === 'structura' || layer === 'fundatie'
-  const drop = { acoperis: 2.2, plansee: 1.4, ferestre: 0.5, mobilier: 0.8 }[layer as string] ?? 0
+  const dug = (layer as string) === 'capac', lasts = LASTS[(layer as string) === 'trasare' ? 'teren' : stepOf(parts[0])] ?? HURRY
+  useEffect(() => {
+    // groapa se sapă în etapa fundației, deci pământul trebuie să fie întâi la loc
+    if (turn && (!was.current.turn || was.current.take !== take) && !calm()) t.current = dug ? 1 : -HOLD / lasts
+    was.current = { turn, take }; invalidate()
+  }, [turn, take])
   useFrame((_, dt) => {
-    const g = ref.current; if (!g) return
     // după o pauză primul cadru vine cu o întârziere mare și ar sări peste mișcare
     const step = Math.min(dt, 0.05), still = calm()
     const ease = (r: RefObject<number>, goal: number, speed: number) => { const d = goal - r.current; if (Math.abs(d) > 0.002 && !still) { r.current += d * step * speed; invalidate() } else r.current = goal; return r.current }
-    const v = ease(t, on ? 1 : 0, !on ? 11 : upper ? 2.5 : 5), w = ease(open, apart ? 1 : 0, 4)
+    const secs = on ? (turn ? lasts : HURRY) : turn && dug ? DIG : AWAY
+    if (t.current !== +on) { t.current = still ? +on : on ? Math.min(1, t.current + step / secs) : Math.max(0, t.current - step / secs); invalidate() }
+    const g = ref.current; if (!g) return
+    const w = ease(open, apart ? 1 : 0, 4), done = t.current >= 1
+    time.value = t.current
     if (!whole) g.children.forEach((c, i) => c.children.forEach((o, j) => { o.position.y = pieces[slices[i][j].piece].lift * w }))
-    g.visible = v > 0.01
-    if (grow) { const y0 = layer === 'fundatie' ? GROUND - 1.25 : upper ? STOREY : -0.12; g.scale.y = Math.max(0.001, v); g.position.y = y0 * (1 - v) } else g.position.y = drop * (1 - v)
-    // fețele tăiate stau în planul de tăiere, nu urcă odată cu stratul
+    g.visible = t.current > 0
+    parts.forEach((p, i) => g.children[i].children.forEach((o, j, all) => {
+      const mesh = o as THREE.Mesh
+      if (j >= all.length - mats[i].count.length) o.visible = done
+      else { mesh.material = done ? mats[i].m : mats[i].site; mesh.customDepthMaterial = done ? undefined : mats[i].shade }
+    }))
+    for (let i = parts.length; i < g.children.length; i++) g.children[i].visible = done
+    // tăietura se umple doar la corpurile întregi
     const caps = capsRef.current; if (!caps || !planes) return
-    caps.visible = g.visible; g.updateMatrixWorld()
+    caps.visible = done; g.updateMatrixWorld(); if (!done) return
     parts.forEach((p, i) => {
       if (!p.geometry.boundingBox) p.geometry.computeBoundingBox()
       BOX.copy(p.geometry.boundingBox!).applyMatrix4(g.matrixWorld)
@@ -204,7 +221,7 @@ export const Finish = () => <EffectComposer multisampling={0} stencilBuffer><N8A
 export const GL = { antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05, preserveDrawingBuffer: false }
 
 function World(props: Omit<SceneProps, 'nav'> & { nav: Ref<Nav>; built: Built; shown: Pin[]; box: RefObject<HTMLDivElement | null> }) {
-  const { params, upTo, view, focus = null, cutAt = 0.5, level = 0, inset = {}, zoom = 1, built, shown, box } = props
+  const { params, upTo, view, focus = null, take, cutAt = 0.5, level = 0, inset = {}, zoom = 1, built, shown, box } = props
   const { gl, scene, invalidate } = useThree()
   const vault = !!props.vault && view === 'interior' && !!built.vault
   const order = useMemo(() => phasesFor(params).map(p => p.layer), [params])
@@ -223,7 +240,7 @@ function World(props: Omit<SceneProps, 'nav'> & { nav: Ref<Nav>; built: Built; s
   return <>
     <Rig nav={props.nav} built={built} view={view} level={level} vault={vault} west={(glassGable(params) || hasBalcony(params) || (params.stone && params.annex !== 'garaj')) && !props.fitPins} inset={inset} zoom={zoom} fit={props.fitPins ? shown : undefined} shot={props.shot} />
     <Studio far={built.outer.x + 8} />
-    {groups.map(([id, parts]) => <LayerGroup key={id} layer={parts[0].layer} parts={parts} params={params} on={visible(stepOf(parts[0]))} xray={xray} lit={!focus || !SYSTEMS.includes(focus) || focus === parts[0].layer} planes={planes} both={vault} pieces={built.pieces} apart={apart} hot={props.hot?.join() ?? ''} />)}
+    {groups.map(([id, parts]) => <LayerGroup key={id} layer={parts[0].layer} parts={parts} params={params} on={visible(stepOf(parts[0]))} xray={xray} lit={!focus || !SYSTEMS.includes(focus) || focus === parts[0].layer} planes={planes} both={vault} pieces={built.pieces} apart={apart} hot={props.hot?.join() ?? ''} take={take} turn={focus === upTo && (id.startsWith('trasare') ? upTo === 'teren' : id.startsWith('capac') ? upTo === 'fundatie' : id.startsWith('teren') ? false : stepOf(parts[0]) === upTo)} />)}
     {props.extra?.(built)}
     {!xray && <ContactShadows position={[0, GROUND - 2.12, 0]} scale={60} far={6} blur={2.6} opacity={0.42} resolution={512} frames={1} color="#2c3335" />}
     <PinTracker pins={shown} box={box} right={inset.right ?? 0} side={apart} />

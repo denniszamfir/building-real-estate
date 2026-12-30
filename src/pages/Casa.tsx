@@ -31,7 +31,7 @@ export default function Casa({ onDark }: { onDark: (d: boolean) => void }) {
   const { params: p, set, generate, back, past, done, at: saved } = useStore()
   const phases = useMemo(() => phasesFor(p), [p.wall, p.ventilation, p.floors]), last = phases.length - 1
   const intro = useRef(!calm() && !sessionStorage.getItem('intro')).current
-  const [step, setStep] = useState(intro ? 0 : last), [playing, setPlaying] = useState(intro), [explain, setExplain] = useState(false), [hold, setHold] = useState(false)
+  const [step, setStep] = useState(intro ? 0 : last), [playing, setPlaying] = useState(intro), [explain, setExplain] = useState(false), [hold, setHold] = useState(false), [take, setTake] = useState(0)
   const [mode, setMode] = useState<Mode>('exterior'), [cutAt, setCut] = useState(0.5), [level, setLevel] = useState(0), [ceiling, setCeiling] = useState(false), [tab, setTab] = useState<(typeof TABS)[number]>('Formă')
   const at = Math.min(step, last), phase = phases[at], lv = Math.min(level, p.floors - 1), dark = mode === 'raze'
   // terasa are tavan drept, deci nu are ce arăta
@@ -43,10 +43,10 @@ export default function Casa({ onDark }: { onDark: (d: boolean) => void }) {
     if (!playing || hold) return
     if (at >= last) { const t = setTimeout(() => { setPlaying(false); setMode('exterior'); setExplain(false); try { sessionStorage.setItem('intro', '1') } catch { /* fără stocare */ } }, explain ? 2200 : 500); return () => clearTimeout(t) }
     // intro-ul trece repede peste etape; „Construiește” se oprește la fiecare
-    const t = setTimeout(() => { const n = at + 1; setStep(n); if (explain) setMode(viewFor(phases[n].layer)) }, explain ? 3400 : 430)
+    const t = setTimeout(() => { const n = at + 1; setStep(n); if (explain) setMode(viewFor(phases[n].layer)) }, explain ? 4000 : 430)
     return () => clearTimeout(t)
   }, [playing, hold, at, last, explain, phases])
-  const pick = (i: number) => { setPlaying(false); setExplain(true); setStep(i); setMode(viewFor(phases[i].layer)) }
+  const pick = (i: number) => { setPlaying(false); setExplain(true); setTake(n => n + 1); setStep(i); setMode(viewFor(phases[i].layer)) }
   const play = () => { setHold(false); if (playing) return setPlaying(false); setExplain(true); if (at >= last) { setStep(0); setMode('exterior') } setPlaying(true) }
 
   const sys = energie.sisteme.find(s => SYSTEM_ID[p.heating].test(s.id) && !/sol/.test(s.id))
@@ -65,7 +65,7 @@ export default function Casa({ onDark }: { onDark: (d: boolean) => void }) {
       <div className="casa__scene">
         {mode === 'plan'
           ? <div className="casa__plan"><Plan2D params={p} level={lv} /></div>
-          : <HouseScene params={p} upTo={phase.layer} view={mode} focus={explain ? phase.layer : null} cutAt={cutAt} level={vault ? p.floors - 1 : lv} vault={vault} nav inset={{ left: 348, right: 376, top: start ? 156 : 84, bottom: mode === 'desfacuta' ? 280 : 206 }} />}
+          : <HouseScene params={p} upTo={phase.layer} view={mode} focus={explain ? phase.layer : null} take={take} cutAt={cutAt} level={vault ? p.floors - 1 : lv} vault={vault} nav inset={{ left: 348, right: 376, top: start ? 156 : 84, bottom: mode === 'desfacuta' ? 280 : 206 }} />}
       </div>
 
       {start && mode !== 'plan' && <section className="casa__start" aria-label="De unde începi">
