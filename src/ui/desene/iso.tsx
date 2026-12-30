@@ -17,7 +17,6 @@ export function Box({ x, y, w, d, h, z = 0, top, left, right, line, o = 1 }: { x
   const X = x + w, Y = y + d, H = z + h
   return <g fillOpacity={o} stroke={line} strokeWidth={line ? .14 : 0} strokeLinejoin="round"><polygon points={poly([x, Y, z], [X, Y, z], [X, Y, H], [x, Y, H])} fill={left} /><polygon points={poly([X, Y, z], [X, y, z], [X, y, H], [X, Y, H])} fill={right} /><polygon points={rect(x, y, w, d, H)} fill={top} /></g>
 }
-export const SUN = { top: '#ffd766', left: '#ffb52e', right: '#f98a2b' }
 export function Line({ a, b, ...p }: { a: [number, number, number?]; b: [number, number, number?]; stroke?: string; strokeWidth?: number; strokeDasharray?: string }) { const [x1, y1] = xy(...a), [x2, y2] = xy(...b); return <line {...{ x1, y1, x2, y2 }} stroke="#15181a" strokeWidth={.18} strokeLinecap="round" {...p} /> }
 /** Măsură cu capete; textul stă pe un fond alb. */
 export function Dim({ a, b, text, off = 0, k }: { a: [number, number, number?]; b: [number, number, number?]; text: string; off?: number; k?: number }) {
@@ -26,7 +25,6 @@ export function Dim({ a, b, text, off = 0, k }: { a: [number, number, number?]; 
 }
 export function Tag({ x, y, text, sun, k = 1 }: { x: number; y: number; text: string; sun?: boolean; k?: number }) { const w = Math.max(2.5, text.length * .78 + 1.8); return <g transform={`translate(${x} ${y}) scale(${k})`}><rect x={-w / 2} y={-1.25} width={w} height={2.5} rx={1.25} fill={sun ? '#ffc93c' : '#fff'} /><text y={.5} textAnchor="middle">{text}</text></g> }
 export const Fence = ({ w, d }: { w: number; d: number }) => <g><polygon points={rect(0, 0, w, d, .15)} fill="none" stroke="#ff6a24" strokeWidth={.34} strokeDasharray="1.1 .8" />{([[0, 0], [w, 0], [w, d], [0, d]] as const).map(([x, y]) => <g key={`${x}-${y}`}><Line a={[x, y]} b={[x, y, 2]} strokeWidth={.42} stroke="#7a4a2a" /><circle cx={xy(x, y, 2)[0]} cy={xy(x, y, 2)[1]} r={.62} fill="#ff6a24" /></g>)}</g>
-export const Pole = ({ x, y }: { x: number; y: number }) => <g><Line a={[x, y]} b={[x, y, 9]} strokeWidth={.5} stroke="#5b6266" /><Line a={[x - 1.4, y, 8.2]} b={[x + 1.4, y, 8.2]} strokeWidth={.4} stroke="#5b6266" /></g>
 export const Svg = ({ box, label, children }: { box: string; label: string; children: ReactNode }) => <svg viewBox={box} role="img" aria-label={label}>{children}</svg>
 export const T = ({ x, y, s, children, fill = '#15181a', w = 500 }: { x: number; y: number; s: number; children: ReactNode; fill?: string; w?: number }) => <text x={x} y={y} textAnchor="middle" style={{ fontSize: s, fill, fontWeight: w }}>{children}</text>
 
