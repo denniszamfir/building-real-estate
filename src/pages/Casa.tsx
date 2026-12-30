@@ -1,7 +1,7 @@
 import { ArrowCounterClockwise, BookOpen, Cube, DiceFive, House, Lightning, Pause, Play, Ruler, SquareSplitVertical, Stack } from '@phosphor-icons/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import energie from '../content/energie.json'
-import { LESSONS, moduleOf } from '../content/index.ts'
+import { moduleOf } from '../content/index.ts'
 import { estimate, LAMBDA, WALL_T } from '../engine/estimate.ts'
 import { LABELS, LIMITS, metalRoof, STYLE_SET, styleOf, STYLES, type Annex, type CoverType, type FacadeType, type HeatingType, type HouseStyle, type InsulationType, type InteriorStyle, type RoofType, type WallType } from '../engine/params.ts'
 import { phasesFor } from '../engine/phases.ts'
@@ -10,6 +10,7 @@ import HouseScene, { type View } from '../house/HouseScene.tsx'
 import { viewFor } from '../house/view.ts'
 import { INTERIORS } from '../house/materials.ts'
 import { Plan2D } from '../house/Plan2D.tsx'
+import { nextLesson } from '../lib/drum.ts'
 import { calm } from '../lib/motion.ts'
 import { href } from '../lib/router.ts'
 import { useStore } from '../lib/store.ts'
@@ -54,8 +55,7 @@ export default function Casa({ onDark }: { onDark: (d: boolean) => void }) {
   const order = phases.map(f => f.layer as string), spent = e.costs.filter(c => order.indexOf(c.layer) <= at).reduce((s, c) => s + c.lei, 0)
   const module = moduleOf(phase.module), weeks = phases.slice(0, at + 1).reduce((s, f) => s + f.weeks, 0)
   // până termină prima lecție, omul află aici ce e Prispa și de unde începe
-  const start = Object.keys(done).length ? null : LESSONS.find(l => saved[l.id]) ?? LESSONS[0]
-  const todo = LESSONS.find(l => saved[l.id] && !done[l.id]) ?? LESSONS.find(l => !done[l.id])
+  const todo = nextLesson(done, saved), start = Object.keys(done).length ? null : todo
   // ce lecție deschide legătura de lângă „Construiește”: etapa arătată sau, când șantierul stă, următoarea lecție
   const learn = explain ? { to: module.lessons[0] ? href('lectie', module.lessons[0].id) : href('lectii'), text: `Învață: ${module.title.toLowerCase()}` } : start ? null : todo ? { to: href('lectie', todo.id), text: `Următoarea lecție: ${todo.title}` } : { to: href('lectii'), text: 'Toate lecțiile' }
   const [lo, hi] = LIMITS.width(p.floors), [pl, ph] = LIMITS.pitch(p.roof)

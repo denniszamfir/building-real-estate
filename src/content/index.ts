@@ -14,7 +14,7 @@ export const MATERIALS: Material[] = all<Material[]>(import.meta.glob('./materia
 export const COMPARISONS: Comparison[] = all<Comparison[]>(import.meta.glob('./comparisons/*.ts', { eager: true, import: 'default' })).flat().sort((a, b) => ORDER.indexOf(a.module) - ORDER.indexOf(b.module))
 type Placed = Lesson & { module: Module; chapter: ModuleId }
 export const LESSONS: Placed[] = CHAPTERS.flatMap(c => c.lessons.map(l => ({ ...l, module: moduleOf(c.id), chapter: c.id })))
-/** Lecțiile plătite nu sunt în `LESSONS`: nu apar în liste și nu se numără la progres. Se deschid doar cu link direct. */
+/** Lecțiile plătite nu sunt în `LESSONS`: apar în liste închise și nu se numără la progres. Se deschid doar cu link direct sau de la `#lectii-verificare`. */
 export const PAID: Placed[] = paidLessons(Object.entries(import.meta.glob<Paid>('./platite/*.ts', { eager: true, import: 'default' })), CHAPTERS).map(l => ({ ...l, module: moduleOf(l.chapter) }))
 export const lessonById = (id: string) => LESSONS.find(l => l.id === id) ?? PAID.find(l => l.id === id)
 export const materialById = (id: string) => MATERIALS.find(m => m.id === id)

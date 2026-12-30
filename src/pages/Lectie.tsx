@@ -1,12 +1,13 @@
 import { ArrowLeft, BookmarkSimple, X } from '@phosphor-icons/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { isExercise, lessonById, LESSONS } from '../content/index.ts'
+import { isExercise, lessonById } from '../content/index.ts'
 import type { Step } from '../content/types.ts'
 import { LESSON_INSET } from '../house/frame.ts'
 import HouseScene from '../house/HouseScene.tsx'
 import { stage, viewFor } from '../house/view.ts'
 import { Lab } from '../labs/index.tsx'
+import { afterLesson, count } from '../lib/drum.ts'
 import { go, href } from '../lib/router.ts'
 import { useStore } from '../lib/store.ts'
 import { calm } from '../lib/motion.ts'
@@ -25,7 +26,7 @@ export default function Lectie({ id }: { id: string }) {
   const [i, setI] = useState(() => Math.min(at[id] ?? 0, lesson ? lesson.steps.length - 1 : 0)), [seen, setSeen] = useState(i), [score, setScore] = useState<Record<number, boolean>>({})
   // lecția se deschide cu scopul ei; dacă ai rămas la un pas de mai târziu, intri direct acolo
   const [intro, setIntro] = useState(i === 0)
-  // o lecție plătită nu lasă urme în progres, cât timp nu e în liste
+  // o lecție plătită nu lasă urme în progres, cât timp e închisă
   const keep = !lesson?.paid
   const main = useRef<HTMLElement>(null), n = lesson?.steps.length ?? 0, step = lesson?.steps[i], end = !!lesson && i >= n
   useEffect(() => { main.current?.scrollTo(0, 0); setSeen(s => Math.max(s, i)); if (lesson && keep && i < n) bookmark(id, i) }, [i])
@@ -34,7 +35,8 @@ export default function Lectie({ id }: { id: string }) {
     const all = textsOf(step), m = step.chapter ?? lesson.chapter
     return { inline: marks(m, all).inline, chips: (extra: string[]) => marks(m, { ...all, buttons: [...(all.buttons ?? []), ...extra] }).chips }
   }, [id, i])
-  if (!lesson) return <main className="page"><div className="wrap empty"><h2>Lecția asta nu există</h2><p>Poate linkul e vechi. Toate lecțiile sunt în listă.</p><LinkButton href={href('lectii')}>Vezi lecțiile</LinkButton></div></main>
+  if (lesson && !n) return <main className="page"><div className="wrap empty"><h2>Lecția asta nu e gata încă</h2><p>O scriem acum. Până atunci, fă una dintre cele deschise.</p><LinkButton href={href('lectii')}>Vezi lecțiile</LinkButton></div></main>
+  if (!lesson) return <main className="page"><div className="wrap empty"><h2>Lecția asta nu există</h2><p>Poate linkul e vechi. Începe cu cele din listă.</p><LinkButton href={href('lectii')}>Vezi lecțiile</LinkButton></div></main>
 
   // cardul cu scopul se stinge în primul pas și înapoi
   const morph = (v: boolean) => {
@@ -59,7 +61,7 @@ export default function Lectie({ id }: { id: string }) {
         {step && isExercise(step)
           ? <Exercise key={i} first={!i} step={step as ExerciseStep} onNext={next} nextLabel={label} peek={peek} onResult={ok => { setScore(s => (i in s ? s : { ...s, [i]: ok })); if (keep) answer(`${id}#${i}`, ok) }} />
           : step ? <><Show key={i} step={step} /><Foot key={`foot-${i}`} label={label} peek={step.type === 'lab' ? undefined : peek} onClick={next}>{step.type === 'lab' ? <span><b>Misiune.</b> <Rich text={step.mission} /></span> : null}</Foot></>
-            : <End lesson={lesson} score={score} total={Object.keys(done).length} params={params} />}
+            : <End lesson={lesson} score={score} done={done} params={params} />}
       </>}
     </main>
   </div></TermsCtx.Provider>
@@ -85,18 +87,16 @@ function Show({ step }: { step: Step }) {
   return step.figure ? <section className="lesson__two">{body}<div className="lesson__fig"><Figure fig={step.figure} /></div></section> : <section className="lesson__one">{body}</section>
 }
 
-function End({ lesson, score, total, params }: { lesson: NonNullable<ReturnType<typeof lessonById>>; score: Record<number, boolean>; total: number; params: ReturnType<typeof useStore.getState>['params'] }) {
-  const all = Object.values(score), good = all.filter(Boolean).length, after = lesson.paid ? undefined : LESSONS[LESSONS.findIndex(l => l.id === lesson.id) + 1], st = stage(params, total, LESSONS.length)
+function End({ lesson, score, done, params }: { lesson: NonNullable<ReturnType<typeof lessonById>>; score: Record<number, boolean>; done: Record<string, number>; params: ReturnType<typeof useStore.getState>['params'] }) {
+  const all = Object.values(score), good = all.filter(Boolean).length, after = afterLesson(lesson, done), { n, total } = count(done), st = stage(params, n, total)
   return <>
     <div className="lesson__scene"><HouseScene params={params} upTo={st.phase.layer} view="exterior" pins={false} zoom={0.82} inset={{ left: 700, right: 20, top: 80, bottom: 80 }} /></div>
     <section className="lesson__end">
       <h1>Ai terminat lecția</h1>
       {!!all.length && <p>Ai răspuns bine din prima la {good} din {all.length} exerciții.{good < all.length && !lesson.paid && ' Cele greșite revin mâine la Recapitulare, când le-ai uitat pe jumătate. Atunci se fixează.'}</p>}
       <div className="card"><h2><BookmarkSimple size={20} weight="fill" />De ținut minte</h2><ul>{lesson.remember.map(r => <li key={r}><Rich text={r} /></li>)}</ul></div>
-      {lesson.hook ? <div className="card lesson__hook"><span className="small mute">În curând</span><p>{lesson.hook}</p></div> : !lesson.paid && <div className="lesson__grow">
-        <p><b>{total} din {LESSONS.length} lecții făcute.</b> {!st.left ? 'Casa ta e gata, până la ultimul fotoliu.' : st.made ? `Mai ${st.left === 1 ? 'e o lecție' : `sunt ${st.left} lecții`} până când casa ta trece la etapa „${st.next.name}”.` : `Casa ta a ajuns la etapa „${st.phase.name}”.`}</p>
-        {!!st.left && <><span role="img" aria-label={`${st.made} din ${st.need} lecții până la etapa ${st.next.name}`}>{Array.from({ length: st.need }, (_, k) => <i key={k} className={k < st.made ? 'is-on' : ''} />)}</span><p className="small mute">Casa crește cu o etapă la fiecare 4-5 lecții, oricare ar fi capitolul.</p></>}
-      </div>}
+      {lesson.hook && <div className="card lesson__hook"><span className="small mute">În curând</span><p>{lesson.hook}</p></div>}
+      {!lesson.paid && <p><b>{n} din {total} lecții făcute.</b> {!st.left ? 'Casa ta e gata, până la ultimul fotoliu.' : `Casa ta a ajuns la etapa „${st.phase.name}”. Mai ${st.left === 1 ? 'e o lecție' : `sunt ${st.left} lecții`} până la „${st.next.name}”.`}</p>}
       <div className="lesson__acts">{after && <Button onClick={() => go('lectie', after.id)}>Următoarea: {after.title}</Button>}<LinkButton kind={after ? 'soft' : 'solid'} href={href('lectii')}>Toate lecțiile</LinkButton></div>
       <details className="small"><summary>Surse ({lesson.sources.length})</summary><ul>{lesson.sources.map(s => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.title}</a></li>)}</ul></details>
     </section>
