@@ -1,5 +1,6 @@
 import type { MouseEvent, PointerEvent } from 'react'
 import { calm } from '../lib/motion.ts'
+import './light.css'
 
 const at = (e: MouseEvent<HTMLElement>) => { const r = e.currentTarget.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, r } }
 /** Lumina de sub cursor: CSS o desenează la --mx, --my. */
