@@ -8,9 +8,8 @@ const lectii: Paid = mods => {
   const muta = S(C, 1, 'choice'), efort = S(C, 4, 'match'), bani = S(C, 5, 'facts'), ue = S(R, 1, 'choice'), pornire = S(R, 6, 'match'), alegere = S(C, 9, 'scenario')
   const ordine = S(D, 8, 'order'), fonta = S(D, 9, 'scenario'), rosu = S(V, 9, 'scenario')
   const note: Record<string, string> = {
-    'Aer condiționat multisplit': 'O unitate afară și mai multe în camere. Apa caldă cere o soluție separată.',
     'Peleți': 'Bețișoare de rumeguș presat, pe care centrala și le ia singură dintr-un buncăr.',
-    'Pompă aer-apă': 'Cu boiler, rezervorul de apă caldă, și cu vas tampon sau **puffer**, rezervorul în care stă căldura până e nevoie de ea. Unele oferte pornesc de la 25.000 sau trec de 50.000.',
+    'Pompă aer-apă': 'Cu boiler, rezervorul de apă caldă, și cu vas tampon sau puffer, rezervorul în care stă căldura până e nevoie de ea. Unele oferte pornesc de la 25.000 sau trec de 50.000.',
     'Pompă sol-apă': 'Ia căldura din pământ, prin două foraje de circa 100 m. Sursele diferă mult, deci cere ofertă.',
   }
   return [
@@ -33,7 +32,7 @@ const lectii: Paid = mods => {
           { label: 'Casă neizolată, gaz', value: 13100 }, { label: 'Casă neizolată, pompă', value: 17300 },
         ] } },
         S(C, 6, 'lab'),
-        { ...bani, pic: 'incalzire-surse', title: 'Cât plătești la început, cu montaj, la 120-150 m²', rows: bani.rows.map(r => note[r.label] ? { ...r, note: note[r.label] } : r) },
+        { ...bani, pic: 'incalzire-surse', title: 'Cât plătești la început, cu montaj, la 120-150 m²', rows: bani.rows.filter(r => note[r.label] || r.label.startsWith('Gaz')).map(r => note[r.label] ? { ...r, note: note[r.label] } : r) },
         { ...efort, icons: ['calendar', 'camara', 'foc', 'vant'], why: '**Branșamentul** e legătura casei la conducta de gaz din stradă. Verificările la 2 ani sunt două: una la instalația de gaz și una la centrală, fiecare făcută de o firmă autorizată. ' + efort.why },
         { ...ue, pic: 'incalzire-centrala', options: ue.options.map(o => ({ ...o, why: o.why.replace('centrale fosile de sine stătătoare', 'centrale care ard doar gaz, motorină sau cărbune').replace('cazanele fosile de sine stătătoare', 'centralele doar pe combustibil fosil').replace('o dată de demontare la tine acasă.', 'o dată de demontare la tine acasă. Din 2028 e programat și un cost de carbon la gaz, estimat la 5-8 bani pe kWh.') })) },
         { ...pornire, icons: ['casa', 'caramizi', 'teren', 'calendar'] },
@@ -46,8 +45,6 @@ const lectii: Paid = mods => {
       ],
       sources: [
         ...src(C, 'Preț curent electric', 'Preț gaze naturale 2026', 'Preț gaze naturale decembrie', 'Cea mai ieftină', 'Fraunhofer ISE', 'Centrală termică pe gaz', 'Ofertă pompă', 'Pompă aer-apă', 'Preț peleți', 'Lemn de foc', 'Branșament', 'ISCIR'),
-        { title: 'Centrală electrică Bosch Tronic Heat 3500, 12 kW', url: 'https://www.hornbach.ro/p/centrala-electrica-bosch-tronic-heat-3500-12-kw/10319890/' },
-        { title: 'Aer condiționat multisplit: preț pentru 2 și 3 camere, cu montaj', url: 'https://ghidamenajari.ro/instalatii-casa/incalzire-climatizare/aer-conditionat-multisplit-pret-montaj/' },
         ...src(R, 'Comisia Europeană: fără finanțare', 'Comisia Europeană: noul ETS', 'Prețul carbonului', 'Casa nZEB'),
       ],
     },
