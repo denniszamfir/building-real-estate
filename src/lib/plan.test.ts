@@ -8,4 +8,5 @@ describe('laboratoarele pe variante', () => {
   it('plătit se deschid toate', () => { expect(LABS.filter(l => labOpen(l, true))).toEqual([...LABS]) })
 })
 
+it('linkurile vechi spre recapitulare duc la lecții', () => { expect(parse('#recapitulare')).toEqual({ page: 'lectii' }) })
 it('pagina cu variantele se deschide la #preturi', () => { expect(parse('#preturi')).toEqual({ page: 'preturi' }) })

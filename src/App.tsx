@@ -5,7 +5,7 @@ import Laborator from './pages/Laborator.tsx'
 import Materiale from './pages/Materiale.tsx'
 import Dictionar from './pages/Dictionar.tsx'
 
-const Casa = lazy(() => import('./pages/Casa.tsx')), Lectii = lazy(() => import('./pages/Lectii.tsx')), Lectie = lazy(() => import('./pages/Lectie.tsx')), Recapitulare = lazy(() => import('./pages/Recapitulare.tsx')), Preturi = lazy(() => import('./pages/Preturi.tsx'))
+const Casa = lazy(() => import('./pages/Casa.tsx')), Lectii = lazy(() => import('./pages/Lectii.tsx')), Lectie = lazy(() => import('./pages/Lectie.tsx')), Preturi = lazy(() => import('./pages/Preturi.tsx'))
 
 export function App() {
   const r = useRoute(), [dark, setDark] = useState(false)
@@ -15,7 +15,6 @@ export function App() {
       case 'casa': return <Casa onDark={setDark} />
       case 'lectii': return <Lectii onDark={setDark} />
       case 'lectie': return <Lectie key={r.id} id={r.id} />
-      case 'recapitulare': return <Recapitulare />
       case 'materiale': case 'material': case 'comparatii': case 'comparatie': return <Materiale />
       case 'laborator': case 'lab': return <Laborator />
       case 'dictionar': return <Dictionar />
