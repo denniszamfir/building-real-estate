@@ -217,6 +217,12 @@ export function Studio({ far = 14 }: { far?: number }) {
     </Environment>
   </>
 }
+/** Umbra moale de sub teren. EffectComposer oprește ștergerea automată; fără ea, fiecare redesenare s-ar aduna peste cea veche, până s-ar vedea tot pătratul. */
+export function GroundShadow({ y, scale, far, blur, opacity }: { y: number; scale: number; far: number; blur: number; opacity: number }) {
+  // -1: înainte ca umbra să se deseneze; compozitorul își pune singur valoarea lui
+  useFrame(({ gl }) => { gl.autoClear = true }, -1)
+  return <ContactShadows position={[0, y, 0]} scale={scale} far={far} blur={blur} opacity={opacity} resolution={512} frames={1} color="#2c3335" />
+}
 export const Finish = () => <EffectComposer multisampling={0} stencilBuffer><N8AO aoRadius={0.9} distanceFalloff={1.2} intensity={2.6} halfRes quality="medium" color="#1b2022" /><SMAA /></EffectComposer>
 export const GL = { antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05, preserveDrawingBuffer: false }
 
@@ -242,7 +248,7 @@ function World(props: Omit<SceneProps, 'nav'> & { nav: Ref<Nav>; built: Built; s
     <Studio far={built.outer.x + 8} />
     {groups.map(([id, parts]) => <LayerGroup key={id} layer={parts[0].layer} parts={parts} params={params} on={visible(stepOf(parts[0]))} xray={xray} lit={!focus || !SYSTEMS.includes(focus) || focus === parts[0].layer} planes={planes} both={vault} pieces={built.pieces} apart={apart} hot={props.hot?.join() ?? ''} take={take} turn={focus === upTo && (id.startsWith('trasare') ? upTo === 'teren' : id.startsWith('capac') ? upTo === 'fundatie' : id.startsWith('teren') ? false : stepOf(parts[0]) === upTo)} />)}
     {props.extra?.(built)}
-    {!xray && <ContactShadows position={[0, GROUND - 2.12, 0]} scale={60} far={6} blur={2.6} opacity={0.42} resolution={512} frames={1} color="#2c3335" />}
+    {!xray && <GroundShadow y={GROUND - 2.12} scale={60} far={6} blur={2.6} opacity={0.42} />}
     <PinTracker pins={shown} box={box} right={inset.right ?? 0} side={apart} />
     {!xray && <Finish />}
   </>

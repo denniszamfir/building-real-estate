@@ -1,4 +1,4 @@
-import { CameraControls, ContactShadows } from '@react-three/drei'
+import { CameraControls } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import * as THREE from 'three'
@@ -6,7 +6,7 @@ import type { HouseLayer } from '../../content/types.ts'
 import { MODEL_HOUSE, type HouseParams } from '../../engine/params.ts'
 import { scaleOf, worldUv, type Built, type Mat } from '../../house/build.ts'
 import { FOV, shoot, type Shot } from '../../house/frame.ts'
-import HouseScene, { backdrop, Finish, GL, SteadyControls, Studio, type View } from '../../house/HouseScene.tsx'
+import HouseScene, { backdrop, Finish, GL, GroundShadow, SteadyControls, Studio, type View } from '../../house/HouseScene.tsx'
 import { solid, sunny } from '../../house/materials.ts'
 import { calm } from '../../lib/motion.ts'
 import type { PicProps } from './Pic.tsx'
@@ -96,7 +96,7 @@ export function Show({ scenes, start = 0 }: { scenes: Scene[]; start?: number })
       {s.flat ? <div className="pic3__flat">{s.flat}</div> : h ? <HouseScene params={h.p ?? CASA} upTo={h.upTo} view={h.view ?? 'exterior'} cutAt={h.cutAt} level={h.level} focus={h.focus} pins={!!h.pins} hot={h.hot} hide={h.hide} extra={h.extra} shot={s.shot} inset={{ bottom }} />
         : <Canvas className="scene" shadows="soft" frameloop="demand" dpr={[1, 2]} camera={{ fov: FOV, near: 0.1, far: 200 }} gl={GL}>
           <Look shot={s.shot!} bottom={bottom} /><Studio /><group key={on}>{s.body}</group>
-          <ContactShadows key={`s${on}`} position={[0, s.floor ?? 0, 0]} scale={40} far={5} blur={2.4} opacity={0.4} resolution={512} frames={1} color="#2c3335" /><Finish />
+          <GroundShadow key={`s${on}`} y={s.floor ?? 0} scale={40} far={5} blur={2.4} opacity={0.4} /><Finish />
         </Canvas>}
     </div>
     {many && <div className="pic__keys" role="group" aria-label="Arată pe desen" style={{ gridTemplateColumns: `repeat(${scenes.length}, 1fr)` }}>{scenes.map((q, i) => <button key={q.key} type="button" aria-pressed={on === i} onClick={() => setOn(i)}><i className="num">{i + 1}</i>{q.key}</button>)}</div>}
