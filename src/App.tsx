@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
+import { metaOf } from './lib/pagini.ts'
 import { useRoute } from './lib/router.ts'
 import { Shell } from './ui/Shell.tsx'
 import Laborator from './pages/Laborator.tsx'
@@ -10,6 +11,11 @@ const Casa = lazy(() => import('./pages/Casa.tsx')), Lectii = lazy(() => import(
 export function App() {
   const r = useRoute(), [dark, setDark] = useState(false)
   useEffect(() => { scrollTo(0, 0); if (r.page !== 'casa' && r.page !== 'lectii') setDark(false) }, [r.page, 'id' in r ? r.id : ''])
+  useEffect(() => {
+    const m = metaOf(r)
+    document.title = m.title
+    document.querySelector('meta[name=description]')?.setAttribute('content', m.description)
+  }, [r.page, 'id' in r ? r.id : ''])
   const page = (() => {
     switch (r.page) {
       case 'casa': return <Casa onDark={setDark} />

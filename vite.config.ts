@@ -1,5 +1,6 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, runnerImport, type Plugin } from 'vite'
+import { BASE, SITE } from './src/lib/adresa.ts'
 
 /** `npm run build:local`: totul într-un singur Prispa.html, care se deschide cu dublu clic, fără server. */
 const unFisier: Plugin = {
@@ -18,7 +19,33 @@ const unFisier: Plugin = {
 }
 const faraCrossorigin: Plugin = { name: 'fara-crossorigin', transformIndexHtml: { order: 'post', handler: h => h.replace(/ crossorigin/g, '') } }
 
-// base relativ: același build merge pe GitHub Pages, Netlify sau din orice folder
+const scapa = (t: string) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+/** Câte un fișier pentru fiecare adresă, cu titlul și descrierea ei, plus sitemap. GitHub Pages arată 404.html pentru restul. */
+const pagini: Plugin = {
+  name: 'pagini', enforce: 'post', apply: 'build',
+  async generateBundle(_, bundle) {
+    const page = bundle['index.html']; if (page?.type !== 'asset') return
+    const { PAGINI } = (await runnerImport<typeof import('./src/lib/pagini.ts')>('./src/lib/pagini.ts')).module
+    const html = String(page.source)
+    const scrie = (p: { title: string; description: string; path?: string; closed: boolean }) => html
+      .replace(/<title>.*<\/title>/, () => `<title>${scapa(p.title)}</title>`)
+      .replace(/<meta name="description"[^>]*>/, () => [
+        `<meta name="description" content="${scapa(p.description)}" />`,
+        p.path !== undefined && `<link rel="canonical" href="${SITE}${p.path}" />`,
+        p.closed && '<meta name="robots" content="noindex" />',
+      ].filter(Boolean).join('\n'))
+    for (const p of PAGINI) {
+      if (!p.path) page.source = scrie(p)
+      else this.emitFile({ type: 'asset', fileName: `${p.path}index.html`, source: scrie(p) })
+    }
+    this.emitFile({ type: 'asset', fileName: '404.html', source: scrie({ title: 'Prispa', description: PAGINI[0].description, closed: true }) })
+    this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PAGINI.filter(p => !p.closed).map(p => `<url><loc>${SITE}${p.path}</loc></url>`).join('\n')}\n</urlset>\n` })
+    // se citește doar din rădăcina domeniului, deci are efect când site-ul se mută pe domeniul lui
+    this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n` })
+  },
+}
+
+// Fișierul local merge din orice folder; site-ul, doar la adresa din src/lib/adresa.ts
 export default defineConfig(({ mode }) => mode === 'fisier'
   ? { base: './', plugins: [react(), faraCrossorigin, unFisier], build: { outDir: 'dist-local', assetsInlineLimit: 1e8, cssCodeSplit: false, chunkSizeWarningLimit: 9000, rollupOptions: { output: { format: 'iife', inlineDynamicImports: true } } } }
-  : { base: './', plugins: [faraCrossorigin, react()], build: { chunkSizeWarningLimit: 1600 } })
+  : { base: BASE, plugins: [faraCrossorigin, react(), pagini], build: { chunkSizeWarningLimit: 1600 } })
