@@ -1,43 +1,49 @@
-import { useState, type ReactNode } from 'react'
-import { Box, Dim, Fence, Grass, Ground, Line, Pole, rect, SUN, Svg, Tag, xy } from './iso.tsx'
-import { Arrow, Ball, Box as Bloc, APA, CASA, Colt, Cut, EMBER, GEAM, INK, PARTER, Plate, Rod, Show, Soil, Tag as Nume, TOATA, type Paint, type Pics, type V3 } from './macheta.tsx'
+import { Arrow, Ball, Box as Bloc, APA, CASA, Colt, Cut, EMBER, GEAM, INK, Line, PARTER, Plate, Rod, Show, Soil, Tag as Nume, TOATA, type Paint, type Pics, type V3 } from './macheta.tsx'
 import { GROUND } from '../../house/build.ts'
-import type { PicProps } from './Pic.tsx'
 
-/** Lotul de 20 × 25 m, cu grupuri care se pot evidenția. */
-function Layers({ keys, label }: { keys: [string, string, ReactNode][]; label: string }) {
-  const [on, setOn] = useState(-1)
-  return <div className="pic pic--pick"><Svg box="-25 -9 45.5 39" label={label}><Ground w={20} d={25} dim={on >= 0 && keys[on][0] !== 'sub'} /><Grass w={20} d={25} />{keys.map(([k, , g], i) => <g key={k} className="pic__g" opacity={on < 0 || on === i ? 1 : .14}>{g}</g>)}</Svg>
-    <div className="pic__keys" role="group" aria-label="Arată pe desen">{keys.map(([k, t], i) => <button key={k} type="button" aria-pressed={on === i} onClick={() => setOn(on === i ? -1 : i)} onPointerEnter={e => e.pointerType === 'mouse' && setOn(i)} onPointerLeave={e => e.pointerType === 'mouse' && setOn(-1)}><i className="num">{i + 1}</i>{t}</button>)}</div></div>
+const VERDE = '#1f7a4d'
+/** Lotul de 20 × 25 m din lecția gratuită 1. Un metru are 0,4 unități, iar strada e în față. */
+const M = 0.4, LW = 20 * M, LD = 25 * M
+const loop = (x: number, z: number, y: number): V3[] => [[-x, y, -z], [x, y, -z], [x, y, z], [-x, y, z], [-x, y, -z]]
+/** Marginile lotului: patru țăruși și o sfoară. */
+const Gard = ({ w = LW, d = LD, r = 0.035 }: { w?: number; d?: number; r?: number }) => <>{[-1, 1].flatMap(a => [-1, 1].map(b => { const x = (a * w) / 2, z = (b * d) / 2; return <group key={`${a}${b}`}><Rod a={[x, 0, z]} b={[x, 0.8, z]} r={0.07} m="wood" /><Ball at={[x, 0.86, z]} r={0.13} m={EMBER} /></group> }))}<Line pts={loop(w / 2, d / 2, 0.55)} r={r} /></>
+const Lot = ({ m, low = 'sand' }: { m?: Paint; low?: Paint }) => <Soil w={LW} z={LD / 2} d={LD} h={2.4} m={m} low={low} at={1.1} />
+const Strada = ({ w = LW, z = LD / 2, h = 2.4 }: { w?: number; z?: number; h?: number }) => <><Bloc a={[-w / 2, -h, z]} b={[w / 2, -1.1, z + 1.7]} m="sand" /><Bloc a={[-w / 2, -1.1, z]} b={[w / 2, -0.2, z + 1.7]} m="soil" /><Bloc a={[-w / 2, -0.2, z]} b={[w / 2, -0.06, z + 1.7]} m="#7d8488" />{Array.from({ length: Math.floor(w / 1.3) }, (_, i) => <Bloc key={i} a={[-w / 2 + 0.35 + i * 1.3, -0.06, z + 0.82]} b={[-w / 2 + 1 + i * 1.3, -0.05, z + 0.9]} m="#ffffff" />)}</>
+/** O casă mică, cu amprenta de `w` × `d`. */
+function Casa({ w, d, h = 1.2, roof = 'rooftile' }: { w: number; d: number; h?: number; roof?: Paint }) {
+  const x = w / 2, z = d / 2, top = h + w * 0.28, s = 0.12, e = h - s * 0.56
+  return <><Bloc a={[-x, 0, -z]} b={[x, h, z]} m="plaster" /><Plate m="plaster" t={d} pts={[[-x, h, z], [x, h, z], [0, top, z]]} />
+    {[-1, 1].map(q => <Plate key={q} m={roof} t={0.1} pts={[[0, top + 0.12, -z - s], [0, top + 0.12, z + s], [q * (x + s), e + 0.12, z + s], [q * (x + s), e + 0.12, -z - s]]} />)}
+    <Bloc a={[-x * 0.62, 0.4, z]} b={[-x * 0.12, 0.95, z + 0.02]} m={INK} /><Bloc a={[x * 0.3, 0, z]} b={[x * 0.3 + 0.42, 0.95, z + 0.02]} m={INK} />{[-0.5, 0.3].map(q => <Bloc key={q} a={[x, 0.4, z * q]} b={[x + 0.02, 0.95, z * q + 0.75]} m={INK} />)}
+      {h > 2 && <>{[-0.62, 0.22].map(q => <Bloc key={q} a={[x * q, 1.6, z]} b={[x * q + x * 0.4, 2.15, z + 0.02]} m={INK} />)}{[-0.5, 0.3].map(q => <Bloc key={q} a={[x, 1.6, z * q]} b={[x + 0.02, 2.15, z * q + 0.75]} m={INK} />)}</>}</>
 }
-const ghost = { top: 'rgba(255,255,255,.75)', left: 'rgba(255,255,255,.5)', right: 'rgba(255,255,255,.32)', line: '#15181a' }
-const Bore = () => <g><Line a={[7, 25, 5]} b={[7, 25, -5.6]} strokeWidth={.9} stroke="#fff" /><Line a={[7, 25, 5]} b={[7, 25, -5.6]} strokeWidth={.4} stroke="#15181a" strokeDasharray=".7 .5" /><Line a={[5.2, 25]} b={[7, 25, 5]} strokeWidth={.3} /><Line a={[8.8, 25]} b={[7, 25, 5]} strokeWidth={.3} /><circle cx={xy(7, 25, -5.6)[0]} cy={xy(7, 25, -5.6)[1]} r={.8} fill="#ff6a24" /></g>
-function Lots() {
-  const lot = (w: number, d: number, name: string, front: string) => <><Ground w={w} d={d} /><Grass w={w} d={d} />
-    {[0, w - 3].map(x => <polygon key={x} points={rect(x, 0, 3, d, .05)} fill="#ff6a24" fillOpacity={.62} />)}<Fence w={w} d={d} /><Pole x={w - 1} y={d + 1.5} /><Dim a={[0, d + 3.4, -6]} b={[w, d + 3.4, -6]} text={front} off={2.6} k={2.1} /><Tag x={xy(w / 2, d / 2)[0]} y={xy(w / 2, d / 2)[1]} text={name} sun k={2.1} /></>
-  return <div className="pic"><Svg box="-52 -5 97 54" label="Două loturi văzute de sus. Lotul A e îngust și lung, cu 11 metri la stradă. Lotul B are 20 de metri la stradă. Fâșiile portocalii sunt cei 3 metri liberi din fiecare parte."><g className="pic__big">{lot(11, 54.5, 'A', '11 m')}</g><g className="pic__big" transform="translate(25 6)">{lot(20, 25, 'B', '20 m')}</g></Svg><p className="xs mute">Portocaliu: cei 3 m liberi din fiecare parte.</p></div>
-}
+/** Stâlpul de curent de la gard. */
+const Stalp = ({ x, z }: { x: number; z: number }) => <><Rod a={[x, 0, z]} b={[x, 3.4, z]} r={0.07} m="steel" /><Rod a={[x - 0.5, 3.1, z]} b={[x + 0.5, 3.1, z]} r={0.045} m="steel" />{[-0.42, 0.42].map(q => <Ball key={q} at={[x + q, 3.2, z]} r={0.07} m="#ffffff" />)}</>
+const lot = { to: [0, -0.6, 0.3] as V3, dir: [0.62, 0.72, 1] as V3, w: 14.6, h: 11.6 }, strada = { ...lot, to: [0, -0.7, 1] as V3, w: 16.4, h: 12.8 }, W = 12 * M, D = 14 * M
 
 /** Desenele lecției gratuite 1: același lot, privit de fiecare dată altfel. */
-function Teren({ name, value = 0, answer }: PicProps) {
-  if (name === 'verificari') return <Layers label="Un lot cu limitele marcate, cu volumul de casă permis și cu un foraj în pământ." keys={[
-    ['acte', 'Al cui e', <Fence w={20} d={25} />], ['voie', 'Ce ai voie', <Box x={4} y={5} w={12} d={14} h={6} {...ghost} />], ['sub', 'Ce e dedesubt', <Bore />]]} />
-  if (name === 'limite') return <Layers label="Un lot pe care se văd suprafața casei la sol, înălțimea ei și distanțele până la vecini." keys={[
-    ['pot', 'POT', <polygon points={rect(4, 5, 12, 14, .1)} fill="#ffc93c" />],
-    ['inalt', 'Înălțime', <><Box x={4} y={5} w={12} d={14} h={3} {...ghost} /><Box x={4} y={5} w={12} d={14} h={3} z={3} {...ghost} /></>],
-    ['retrageri', 'Retrageri', <><Fence w={20} d={25} /><Dim a={[16, 15, .1]} b={[20, 15, .1]} text="vecin" off={-2.6} /><Dim a={[9, 19, .1]} b={[9, 25, .1]} text="stradă" off={2.2} /></>]]} />
-  if (name === 'pot') {
-    const side = (v: number): [number, number] => { const w = Math.sqrt(v * .8); return [w, v / w] }, [w, d] = side(value), t = answer ? side(answer) : null
-    return <div className="pic"><Svg box="-25 -7 45.5 37" label={`Lotul de 500 mp, cu o casă care ocupă ${value} mp.`}><Ground w={20} d={25} /><Grass w={20} d={25} /><Fence w={20} d={25} /><Box x={10 - w / 2} y={12.5 - d / 2} w={w} d={d} h={3} {...SUN} o={t ? .55 : 1} />{t && <polygon points={rect(10 - t[0] / 2, 12.5 - t[1] / 2, t[0], t[1], .1)} fill="none" stroke="#1f7a4d" strokeWidth={.6} />}</Svg></div>
-  }
-  if (name === 'loturi') return <Lots />
-  if (name === 'fundatie') return <div className="pic"><Svg box="-25 -8 50 38" label="Un lot cu fundația săpată și certificatul de urbanism alături."><Ground w={20} d={25} /><Grass w={20} d={25} /><Fence w={20} d={25} />
-    <path fillRule="evenodd" fill="#5b4030" d={`M${rect(4, 5, 12, 14).split(' ').join('L')}ZM${rect(5.6, 6.6, 8.8, 10.8).split(' ').join('L')}Z`} /><Line a={[5.6, 12, 0]} b={[14.4, 12, 0]} strokeWidth={1.3} stroke="#5b4030" />
-    <g transform="translate(9.5 -6) rotate(6)"><rect width={13} height={17} rx={1.4} fill="#fff" stroke="rgba(21,24,26,.12)" strokeWidth={.15} /><text x={1.4} y={3} className="pic__doc">Certificat</text><text x={1.4} y={4.7} className="pic__doc">de urbanism</text>{[7, 8.6, 10.2, 11.8].map((y, i) => <rect key={y} x={1.4} y={y} width={i % 2 ? 7.5 : 10} height={.5} rx={.25} fill="rgba(21,24,26,.16)" />)}<circle cx={9.8} cy={14} r={1.7} fill="none" stroke="#2f5f9e" strokeWidth={.35} /><circle cx={9.8} cy={14} r={1} fill="none" stroke="#2f5f9e" strokeWidth={.2} /></g></Svg></div>
-  if (name === 'oferta') return <div className="pic"><Svg box="-25 -9 45.5 39" label="Lotul din anunț, cu 20% mai ieftin. Sub iarbă nu se știe ce e."><g style={{ filter: 'grayscale(1)' }} opacity={.55}><Ground w={20} d={25} /></g><Grass w={20} d={25} /><Fence w={20} d={25} /><Pole x={19} y={26.5} />
-    {[[3, 25], [8, 25], [13, 25]].map(([x, y]) => <text key={x} x={xy(x, y, -3.6)[0]} y={xy(x, y, -3.6)[1]} textAnchor="middle" className="pic__q">?</text>)}
-    <Line a={[9, 13]} b={[9, 13, 5]} strokeWidth={.5} stroke="#7a4a2a" /><g className="pic__big"><Tag x={xy(9, 13)[0]} y={xy(9, 13, 6.4)[1]} text="−20%" sun k={1.7} /></g></Svg></div>
-  return null
+const gratuite: Pics = {
+  verificari: () => <Show scenes={[
+    { key: 'Al cui e', alt: 'Un lot cu limitele marcate cu țăruși și sfoară.', shot: lot, floor: -2.4, body: <><Lot /><Gard r={0.06} /><Nume at={[0, 0.3, 0]} sun>extras de carte funciară</Nume></> },
+    { key: 'Ce ai voie', alt: 'Pe lot, un volum galben arată cât de mare poate fi casa.', shot: lot, floor: -2.4, body: <><Lot /><Gard /><Casa w={W - 1.2} d={D - 1.2} /><Bloc a={[-W / 2, 0.01, -D / 2]} b={[W / 2, 2.6, D / 2]} m="#ffc93c" o={0.34} /><Nume at={[0, 3.2, 0]} sun>certificat de urbanism</Nume></> },
+    { key: 'Ce e dedesubt', alt: 'Lotul tăiat în față. Un foraj coboară prin straturile de pământ.', shot: lot, floor: -2.4, body: <><Lot /><Gard /><Rod a={[0, -2.1, LD / 2 + 0.04]} b={[0, 2, LD / 2 + 0.04]} r={0.1} m="sun" />{[-1, 1].map(q => <Rod key={q} a={[q * 0.8, 0, LD / 2 - 0.4]} b={[0, 2, LD / 2 + 0.04]} r={0.045} m="steel" />)}<Rod a={[0, 0, LD / 2 - 1.1]} b={[0, 2, LD / 2 + 0.04]} r={0.045} m="steel" /><Nume at={[0, 2.5, LD / 2]} sun>studiu geotehnic</Nume></> }]} />,
+  limite: () => <Show scenes={[
+    { key: 'POT', alt: 'Lotul cu casa. Galben e locul pe care îl ocupă casa la sol.', shot: strada, floor: -2.4, body: <><Lot /><Strada /><Gard /><Bloc a={[-W / 2, 0, -D / 2]} b={[W / 2, 0.1, D / 2]} m="sun" /><Line pts={loop(W / 2, D / 2, 0.12)} r={0.03} /><Nume at={[0, 0.2, 0]} sun>casa, văzută de sus</Nume></> },
+    { key: 'Înălțime', alt: 'O casă cu parter și etaj. O linie portocalie îi măsoară înălțimea.', shot: strada, floor: -2.4, body: <><Lot /><Strada /><Gard /><Casa w={W} d={D} h={2.4} /><Bloc a={[-W / 2 - 0.02, 1.18, -D / 2 - 0.02]} b={[W / 2 + 0.02, 1.24, D / 2 + 0.02]} m="sun" /><Arrow a={[W / 2 + 0.5, 0.05, D / 2]} b={[W / 2 + 0.5, 2.4, D / 2]} r={0.05} /><Nume at={[-0.1, 0.6, D / 2 + 0.1]}>parter</Nume><Nume at={[-0.1, 1.9, D / 2 + 0.1]}>etaj</Nume></> },
+    { key: 'Retrageri', alt: 'Casa pe lot, cu distanțele libere până la vecin și până la stradă.', shot: strada, floor: -2.4, body: <><Lot /><Strada /><Gard /><Casa w={W} d={D} />{[-1, 1].map(q => <Arrow key={q} a={[(q * W) / 2, 0.12, 1]} b={[(q * LW) / 2, 0.12, 1]} r={0.06} />)}<Arrow a={[0, 0.12, D / 2]} b={[0, 0.12, LD / 2]} r={0.06} /><Nume at={[LW / 2 + 0.4, 0.9, 1]}>vecin</Nume><Nume at={[0, 0.1, LD / 2 + 0.85]}>stradă</Nume></> }]} />,
+  pot: ({ value = 0, answer }) => {
+    const side = (v: number): [number, number] => { const w = Math.sqrt(v * 0.8); return [w * M, (v / w) * M] }, [w, d] = side(value), t = answer ? side(answer) : null
+    return <Show scenes={[{ alt: `Lotul de 500 mp, cu o casă care ocupă ${value} mp.`, shot: { ...lot, to: [0, -0.7, 0.3], h: 12.2 }, floor: -2.4, body: <><Lot /><Gard />{t ? <><Bloc a={[-w / 2, 0, -d / 2]} b={[w / 2, 0.1, d / 2]} m="sun" /><Line pts={loop(t[0] / 2, t[1] / 2, 0.16)} r={0.11} m={VERDE} /></> : <Casa w={w} d={d} roof="sun" />}</> }]} />
+  },
+  loturi: () => {
+    const k = 0.2, z1 = 5.45, lot = (x: number, w: number, d: number, name: string, front: string) => { const a = x - (w * k) / 2, b = x + (w * k) / 2, z = z1 - d * k; return <>
+      <Bloc a={[a, -0.7, z]} b={[b, -0.1, z1]} m="soil" /><Bloc a={[a, -0.1, z]} b={[b, 0, z1]} m="grass" />{[a, b - 3 * k].map(q => <Bloc key={q} a={[q, 0, z]} b={[q + 3 * k, 0.04, z1]} m={EMBER} />)}
+      {[a, b].flatMap(q => [z, z1].map(v => <Rod key={`${q}/${v}`} a={[q, 0, v]} b={[q, 0.45, v]} r={0.05} m="wood" />))}<Line r={0.05} m={INK} pts={[[a, 0.02, z1 + 0.35], [b, 0.02, z1 + 0.35]]} /><Nume at={[x, 0.1, z + (d * k) / 2]} sun>{name}</Nume><Nume at={[x, 0.02, z1 + 0.95]}>{front}</Nume></> }
+    return <div className="pic"><Show scenes={[{ alt: 'Două loturi văzute de sus. Lotul A e îngust și lung, cu 11 metri la stradă. Lotul B are 20 de metri la stradă. Fâșiile portocalii sunt cei 3 metri liberi din fiecare parte.', shot: { to: [0, 0, 1.1], dir: [0.3, 1.1, 1], w: 14, h: 12.4 }, floor: -0.7, body: <><Bloc a={[-4.6, -0.7, z1]} b={[4.6, -0.04, z1 + 1.6]} m="#7d8488" />{lot(-2.5, 11, 54.5, 'A', '11 m')}{lot(1.9, 20, 25, 'B', '20 m')}</> }]} /><p className="xs mute">Portocaliu: cei 3 m liberi din fiecare parte.</p></div>
+  },
+  fundatie: () => <Show scenes={[{ alt: 'Un lot cu fundația săpată și certificatul de urbanism alături.', shot: { to: [1.4, -0.2, 0.8], dir: [0.35, 0.75, 1], w: 26, h: 17.5 }, house: { upTo: 'fundatie', hide: ['fundatie'], extra: b => { const x = b.outer.x + 1.4, z = b.outer.z + 1.8; return <><Bloc a={[x - 2.6, GROUND, z]} b={[x + 2.6, 6.6, z + 0.12]} m="#ffffff" />
+    {[5.7, 5, 3.6, 3, 2.4].map((y, i) => <Bloc key={y} a={[x - 2.1, y, z + 0.12]} b={[x + (i === 1 ? 0.2 : i > 1 ? 1.9 - (i % 2) : 1.2), y + (i < 2 ? 0.34 : 0.2), z + 0.14]} m={i < 2 ? INK : '#c9cecd'} />)}<Rod a={[x + 1.2, 1, z + 0.12]} b={[x + 1.2, 1, z + 0.15]} r={0.75} m="#2f5f9e" /><Rod a={[x + 1.2, 1, z + 0.14]} b={[x + 1.2, 1, z + 0.17]} r={0.58} m="#ffffff" /><Rod a={[x + 1.2, 1, z + 0.16]} b={[x + 1.2, 1, z + 0.19]} r={0.36} m="#2f5f9e" /></> } } }]} />,
+  oferta: () => <Show scenes={[{ alt: 'Lotul din anunț, cu 20% mai ieftin. Sub iarbă nu se știe ce e.', shot: { ...lot, to: [0, -0.2, 0.3], h: 11.8 }, floor: -2.4, body: <><Lot m="#a4a8a7" low="#8f9493" /><Gard /><Stalp x={LW / 2 - 0.5} z={LD / 2 - 0.6} /><Rod a={[0, 0, 0]} b={[0, 1.9, 0]} r={0.08} m="wood" /><Nume at={[0, 2.1, 0]} sun>−20%</Nume>{[-2.6, 0, 2.6].map(x => <Nume key={x} at={[x, -1.25, LD / 2]}>?</Nume>)}</> }]} />,
 }
 
 /** O casă mică la gri: cele două oferte arată la fel din afară. */
@@ -80,4 +86,4 @@ const platite: Pics = {
     <Bloc a={[0.25, 1.1, -1.7]} b={[0.95, 2, -1.55]} m="#ffffff" />{[1.3, 1.6].map(y => <Bloc key={y} a={[0.35, y, -1.56]} b={[0.85, y + 0.16, -1.52]} m={INK} />)}{[0, 1, 2, 3, 4].map(r => <Bloc key={r} a={[1.7, r * 0.24, -1.7]} b={[1.85, r * 0.24 + 0.22, 1.2 - r * 0.5]} m="brick" />)}
     <Nume at={[-1.75, 2.1, -1.5]}>zugrăveală</Nume><Nume at={[0.6, 2.3, -1.5]}>tablou electric</Nume><Nume at={[2, 1.45, -0.4]}>zid interior</Nume></> }]} />,
 }
-export const pics: Pics = { ...Object.fromEntries(['verificari', 'limite', 'pot', 'loturi', 'fundatie', 'oferta'].map(n => [n, (p: PicProps) => <Teren {...p} />])), ...platite }
+export const pics: Pics = { ...gratuite, ...platite }

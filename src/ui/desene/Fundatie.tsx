@@ -1,10 +1,14 @@
 import { STOREY } from '../../engine/plan.ts'
-import { Svg, T } from './iso.tsx'
 import { APA, Arrow, Ball, Box, Colt, Cut, EMBER, INK, Line, Plate, Rod, Show, Soil, Tag, type Paint, type Pics, type V3 } from './macheta.tsx'
 
-function Truck({ x, y, part, right }: { x: number; y: number; part: number; right: boolean }) {
-  const body = <><rect x={.1} y={.3} width={5} height={2.1} rx={.25} /><path d="M5.3 2.4V.8h1a.5 .5 0 0 1 .4 .2l.5 .7v.7z" /><circle cx={1.1} cy={2.6} r={.42} /><circle cx={2.1} cy={2.6} r={.42} /><circle cx={6.2} cy={2.6} r={.42} /></>
-  return <g transform={`translate(${x} ${y})`}><g fill={INK} opacity={.1}>{body}</g>{part > 0 && <svg width={7.3 * part} height={3.1} viewBox={`0 0 ${7.3 * part} 3.1`} fill={EMBER}>{body}</svg>}{right && <rect x={-.25} y={-.1} width={7.8} height={3.4} rx={.6} fill="none" stroke="#1f7a4d" strokeWidth={.18} />}</g>
+/** Un camion cu benă, cu fața spre dreapta. `part` e cât din benă e plin, iar cele goale rămân cenușii. */
+function Camion({ x, z, part, right }: { x: number; z: number; part: number; right: boolean }) {
+  const on = part > 0, gol = '#d3d8d7' as const, dark = on ? '#2b2f32' : '#bcc2c1', wall = on ? '#f4f5f4' : gol, x0 = x - 1.25, x1 = x + 0.5
+  return <>{right && <Box a={[x - 1.42, 0, z - 0.68]} b={[x + 1.42, 0.03, z + 0.68]} m={VERDE} />}
+    <Box a={[x - 1.25, 0.24, z - 0.34]} b={[x + 1.2, 0.36, z + 0.34]} m={dark} />{[-0.95, -0.5, 0.88].flatMap(q => [-0.46, 0.3].map(k => <Rod key={`${q}/${k}`} a={[x + q, 0.2, z + k]} b={[x + q, 0.2, z + k + 0.16]} r={0.2} m={dark} />))}
+    <Box a={[x + 0.62, 0.36, z - 0.42]} b={[x + 1.25, 1.12, z + 0.42]} m={wall} /><Box a={[x + 0.86, 0.7, z - 0.43]} b={[x + 1.26, 1, z + 0.43]} m={on ? '#33434c' : dark} />
+    <Box a={[x0, 0.36, z - 0.46]} b={[x1, 0.44, z + 0.46]} m={wall} />{[-0.46, 0.42].map(k => <Box key={k} a={[x0, 0.44, z + k]} b={[x1, 0.72, z + k + 0.04]} m={wall} />)}{[x0, x1 - 0.04].map(q => <Box key={q} a={[q, 0.44, z - 0.42]} b={[q + 0.04, 0.72, z + 0.42]} m={wall} />)}
+    {on && <Box a={[x0 + 0.04, 0.44, z - 0.42]} b={[x0 + 0.04 + 1.67 * part, 1.02, z + 0.42]} m={EMBER} />}</>
 }
 
 const X = 2.84
@@ -43,7 +47,7 @@ const Piatra = ({ at: [x, y, z], s, i, m }: { at: V3; s: number; i: number; m: P
 
 /** Desenele modulului: întâi lecția gratuită 3, apoi cele plătite. */
 export const pics: Pics = {
-  greutate: ({ value = 0, answer }) => <div className="pic"><Svg box="-.5 -.5 40 19.5" label={`${value} de tone, adică vreo ${Math.round(value / 40)} camioane pline.`}>{Array.from({ length: 20 }, (_, i) => <Truck key={i} x={(i % 5) * 7.9} y={Math.floor(i / 5) * 4} part={Math.max(0, Math.min(1, value / 40 - i))} right={!!answer && i < answer / 40} />)}<T x={19.5} y={18} s={1.5} w={400}>un camion plin are cam 40 de tone</T></Svg></div>,
+  greutate: ({ value = 0, answer }) => <div className="pic"><Show scenes={[{ alt: `${value} de tone, adică vreo ${Math.round(value / 40)} camioane pline.`, shot: { to: [0, 0.2, 0], dir: [0.22, 1.15, 1], w: 16.8, h: 7.8 }, body: <>{Array.from({ length: 20 }, (_, i) => <Camion key={i} x={-6.2 + (i % 5) * 3.1} z={-2.7 + Math.floor(i / 5) * 1.8} part={Math.max(0, Math.min(1, value / 40 - i))} right={!!answer && i < answer / 40} />)}</> }]} /><p className="xs mute">un camion plin are cam 40 de tone</p></div>,
   talpa: () => <Show scenes={[
     { key: 'Fără talpă', alt: 'Casa stă doar pe ziduri înguste. Se afundă în pământ.', shot: casa, floor: -2.4, body: <><Soil w={9} /><Cut y={-0.3} />{[-X, X].map(x => <group key={x}><Box a={[x - 0.16, -1.2, -1.6]} b={[x + 0.16, -0.48, 2.03]} m="concrete" /><Arrow a={[x, -1.3, 2.1]} b={[x, -2.2, 2.1]} r={0.12} /></group>)}</> },
     { key: 'Cu talpă', alt: 'Sub fiecare zid e o talpă lată de beton. Greutatea se împarte pe mai mult pământ.', shot: casa, floor: -2.4, body: <><Soil w={9} /><Cut y={0.18} /><Feet sun y={0} />{[-X, X].flatMap(x => [-0.4, 0, 0.4].map(d => <Arrow key={x + d} a={[x + d, -1.18, 2.1]} b={[x + d, -1.75, 2.1]} r={0.05} />))}</> }]} />,

@@ -83,6 +83,8 @@ export interface Scene {
   /** casa 3D; fără ea, desenul e macheta din `body` */
   house?: { p?: HouseParams; upTo: HouseLayer; view?: View; cutAt?: number; level?: number; hot?: string[]; hide?: string[]; focus?: HouseLayer; pins?: boolean; extra?: (b: Built) => ReactNode }
   body?: ReactNode
+  /** un plan sau o foaie, desenate 2D, printre etapele 3D */
+  flat?: ReactNode
   /** nivelul pe care stă macheta */
   floor?: number
 }
@@ -91,7 +93,7 @@ export function Show({ scenes, start = 0 }: { scenes: Scene[]; start?: number })
   const [on, setOn] = useState(start), s = scenes[on], many = scenes.length > 1, bottom = many ? 84 : 0, h = s.house, dark = h?.view === 'raze'
   return <div className={`pic pic3 ${many ? 'pic3--big' : ''} ${dark ? 'raze' : ''}`}>
     <div className="pic3__scene" role="img" aria-label={s.alt}>
-      {h ? <HouseScene params={h.p ?? CASA} upTo={h.upTo} view={h.view ?? 'exterior'} cutAt={h.cutAt} level={h.level} focus={h.focus} pins={!!h.pins} hot={h.hot} hide={h.hide} extra={h.extra} shot={s.shot} inset={{ bottom }} />
+      {s.flat ? <div className="pic3__flat">{s.flat}</div> : h ? <HouseScene params={h.p ?? CASA} upTo={h.upTo} view={h.view ?? 'exterior'} cutAt={h.cutAt} level={h.level} focus={h.focus} pins={!!h.pins} hot={h.hot} hide={h.hide} extra={h.extra} shot={s.shot} inset={{ bottom }} />
         : <Canvas className="scene" shadows="soft" frameloop="demand" dpr={[1, 2]} camera={{ fov: FOV, near: 0.1, far: 200 }} gl={GL}>
           <Look shot={s.shot!} bottom={bottom} /><Studio /><group key={on}>{s.body}</group>
           <ContactShadows key={`s${on}`} position={[0, s.floor ?? 0, 0]} scale={40} far={5} blur={2.4} opacity={0.4} resolution={512} frames={1} color="#2c3335" /><Finish />
