@@ -1,6 +1,6 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, runnerImport, type Plugin } from 'vite'
-import { BASE, SITE } from './src/lib/adresa.ts'
+import { BASE, IMAGINE, SITE } from './src/lib/adresa.ts'
 
 /** `npm run build:local`: totul într-un singur Prispa.html, care se deschide cu dublu clic, fără server. */
 const unFisier: Plugin = {
@@ -20,6 +20,14 @@ const unFisier: Plugin = {
 const faraCrossorigin: Plugin = { name: 'fara-crossorigin', transformIndexHtml: { order: 'post', handler: h => h.replace(/ crossorigin/g, '') } }
 
 const scapa = (t: string) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+/** Ce arată Facebook, WhatsApp și celelalte când trimiți linkul. Imaginea are nevoie de adresa întreagă. */
+const card = (p: { title: string; description: string; path?: string }) => [
+  ...Object.entries({
+    'og:type': 'website', 'og:site_name': 'Prispa', 'og:locale': 'ro_RO', 'og:title': p.title.replace(/ \| Prispa$/, ''), 'og:description': p.description, ...(p.path !== undefined && { 'og:url': SITE + p.path }),
+    'og:image': IMAGINE.url, 'og:image:type': 'image/jpeg', 'og:image:width': `${IMAGINE.width}`, 'og:image:height': `${IMAGINE.height}`, 'og:image:alt': IMAGINE.alt,
+  }).map(([k, v]) => `<meta property="${k}" content="${scapa(v)}" />`),
+  '<meta name="twitter:card" content="summary_large_image" />',
+]
 /** Câte un fișier pentru fiecare adresă, cu titlul și descrierea ei, plus sitemap. GitHub Pages arată 404.html pentru restul. */
 const pagini: Plugin = {
   name: 'pagini', enforce: 'post', apply: 'build',
@@ -32,6 +40,7 @@ const pagini: Plugin = {
       .replace(/<meta name="description"[^>]*>/, () => [
         `<meta name="description" content="${scapa(p.description)}" />`,
         p.path !== undefined && `<link rel="canonical" href="${SITE}${p.path}" />`,
+        ...card(p),
         p.closed && '<meta name="robots" content="noindex" />',
       ].filter(Boolean).join('\n'))
     for (const p of PAGINI) {
