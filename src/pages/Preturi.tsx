@@ -1,12 +1,13 @@
-import { ArrowRight, Check, LockSimple } from '@phosphor-icons/react'
-import type { ReactNode } from 'react'
+import { ArrowRight, Check } from '@phosphor-icons/react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { isExercise, MATERIALS, MODULES, PAID } from '../content/index.ts'
 import { LABS } from '../content/types.ts'
 import { FREE, nextLesson } from '../lib/drum.ts'
 import { href } from '../lib/router.ts'
 import { useStore } from '../lib/store.ts'
 import { LinkButton } from '../ui/kit.tsx'
-import { track } from '../ui/light.ts'
+import { follow } from '../ui/light.ts'
+import { PeekButton } from '../ui/Peek.tsx'
 import { count as say } from './materiale/text.ts'
 import './preturi.css'
 
@@ -17,9 +18,11 @@ const lessons = (n: number) => say(n, 'lecție', 'lecții')
 const Blocks = ({ label }: { label: string }) => <div className="plan__blocks" role="img" aria-label={label}>{MODULES.map(m => <span key={m.id}>{PAID.filter(l => l.module.id === m.id).map(l => <i key={l.id} />)}<i className="is-free" /></span>)}</div>
 const List = ({ items }: { items: ReactNode[] }) => <ul>{items.map((x, i) => <li key={i}><Check size={20} weight="bold" aria-hidden />{x}</li>)}</ul>
 
-/** Varianta de lansare: nu există plată, deci nici preț. Lista spune doar ce e închis acum. */
+/** Prețul se vede, dar plata nu e legată: butonul doar spune asta. Lista spune doar ce e închis acum. */
 export default function Preturi() {
   const { done, at } = useStore(), next = nextLesson(done, at), begun = FREE.some(l => done[l.id] || at[l.id])
+  const full = useRef<HTMLElement>(null), [asked, setAsked] = useState(false)
+  useEffect(() => follow(full.current!), [])
   return <main className="page"><div className="wrap plans">
     <header><h1>Începe gratuit. Continuă când alegi.</h1><p>Gratuit înveți cum funcționează o casă.<br />În varianta plătită înveți ce să alegi pentru a ta.</p></header>
     <section className="plan glass" aria-labelledby="plan-gratuit">
@@ -29,11 +32,12 @@ export default function Preturi() {
       {next ? <LinkButton kind="soft" href={href('lectie', next.id)}>{begun ? 'Continuă lecțiile' : 'Începe prima lecție'}<ArrowRight size={18} /></LinkButton> : <LinkButton kind="soft" href={href('lectii')}>Vezi lecțiile<ArrowRight size={18} /></LinkButton>}
       <List items={[`${lessons(FREE.length)}, cu ${exercises(FREE)}`, 'Casa 3D, pe care o schimbi cum vrei', 'Laboratorul în care construiești un perete', `${say(MATERIALS.length, 'material', 'materiale')}, cu poză și ce sunt`, 'Comparații între materiale']} />
     </section>
-    <section className="plan plan--full" aria-labelledby="plan-complet" onPointerMove={track}>
+    <section ref={full} className="plan plan--full glow" aria-labelledby="plan-complet">
       <h2 id="plan-complet">Complet</h2>
-      <div className="plan__price"><p className="big plan__soon">În curând</p><p>Vei plăti o singură dată, fără abonament</p></div>
+      <div className="plan__price"><p className="big big--l">149<span className="big__unit">lei</span></p><p>Plătești o singură dată, fără abonament</p></div>
       <div className="plan__what"><Blocks label={`${MODULES.length} module, cu toate lecțiile deschise`} /><p>Toate cele {lessons(FREE.length + PAID.length)}</p></div>
-      <p className="plan__wait"><LockSimple size={18} aria-hidden />Încă nu se poate cumpăra</p>
+      <div className="plan__buy"><PeekButton label="Cumpără" peek="varianta completă" joined enter={false} onClick={() => setAsked(true)} />
+        <p role="status">{asked && <span>Plata nu e disponibilă încă. Nu ai plătit nimic.</span>}</p></div>
       <div className="plan__plus"><p><b>Tot ce e gratuit, plus:</b></p>
         <List items={[`Încă ${lessons(PAID.length)}, cu ${exercises(PAID)}`, `Încă ${say(LABS.length - 1, 'laborator', 'laboratoare')}: plan, mobilă, scurgere, beton, căldură și circuite`, 'Compari variantele de zid, acoperiș, izolație și încălzire', 'Împarți banii pe etape și știi ce să ceri meșterilor']} /></div>
     </section>
