@@ -9,11 +9,11 @@ const Casa = lazy(() => import('./pages/Casa.tsx')), Lectii = lazy(() => import(
 
 export function App() {
   const r = useRoute(), [dark, setDark] = useState(false)
-  useEffect(() => { scrollTo(0, 0); if (r.page !== 'casa') setDark(false) }, [r.page, 'id' in r ? r.id : ''])
+  useEffect(() => { scrollTo(0, 0); if (r.page !== 'casa' && r.page !== 'lectii') setDark(false) }, [r.page, 'id' in r ? r.id : ''])
   const page = (() => {
     switch (r.page) {
       case 'casa': return <Casa onDark={setDark} />
-      case 'lectii': return <Lectii check={r.check} />
+      case 'lectii': return <Lectii check={r.check} onDark={setDark} />
       case 'lectie': return <Lectie key={r.id} id={r.id} />
       case 'recapitulare': return <Recapitulare />
       case 'materiale': case 'material': case 'comparatii': case 'comparatie': return <Materiale />

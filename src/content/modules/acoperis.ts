@@ -3,7 +3,7 @@ import type { Module } from '../types.ts'
 const m: Module = {
   id: 'acoperis',
   title: 'Acoperișul',
-  summary: 'Cum stă în picioare un acoperiș, ce straturi are sub țiglă, ce învelitoare alegi și pe unde intră de fapt apa.',
+  summary: 'Ce straturi are sub țiglă, ce învelitoare alegi și pe unde intră de fapt apa.',
   layer: 'acoperis',
   lessons: [
     {

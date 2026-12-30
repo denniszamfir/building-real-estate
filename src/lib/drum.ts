@@ -1,4 +1,4 @@
-import { LESSONS, PAID } from '../content/index.ts'
+import { isExercise, LESSONS, PAID } from '../content/index.ts'
 import type { ModuleId } from '../content/types.ts'
 import type { Saved } from './progres.ts'
 
@@ -7,6 +7,11 @@ type Done = Saved['done']; type At = Saved['at']; type Placed = (typeof LESSONS)
 export const FREE = LESSONS.filter(l => l.hook)
 /** Câte lecții ai făcut și din câte: cele gratuite, plus cele vechi făcute deja. Cele închise nu se numără. */
 export function count(done: Done) { const n = LESSONS.filter(l => done[l.id]).length; return { n, total: n + FREE.filter(l => !done[l.id]).length } }
+/** Cât ai învățat: exerciții și minute din lecțiile făcute, plus câte exerciții sunt în total pe drumul tău. */
+export function learned(done: Done) {
+  const ex = (ls: Placed[]) => ls.reduce((a, l) => a + l.steps.filter(isExercise).length, 0), mine = LESSONS.filter(l => done[l.id])
+  return { exercises: ex(mine), all: ex([...mine, ...FREE.filter(l => !done[l.id])]), minutes: mine.reduce((a, l) => a + l.minutes, 0) }
+}
 /** Lecția gratuită începută, apoi prima nefăcută; o lecție veche începută vine abia după ele. */
 export const nextLesson = (done: Done, at: At): Placed | undefined => FREE.find(l => at[l.id] && !done[l.id]) ?? FREE.find(l => !done[l.id]) ?? LESSONS.find(l => at[l.id] && !done[l.id])
 /** Ce urmează după o lecție: următoarea gratuită nefăcută, apoi cele rămase în urmă. */

@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { LESSONS, MODULES, PAID } from '../content/index.ts'
 import { DEFAULT_PARAMS } from '../engine/params.ts'
 import { phasesFor } from '../engine/phases.ts'
-import { stage } from '../house/view.ts'
-import { afterLesson, count, FREE, moduleRows, nextLesson } from './drum.ts'
+import { MODULE_VIEW, stage } from '../house/view.ts'
+import { afterLesson, count, FREE, learned, moduleRows, nextLesson } from './drum.ts'
 
 const old = LESSONS.filter(l => !l.hook), did = (ls: { id: string }[]) => Object.fromEntries(ls.map(l => [l.id, 1]))
 const houses = [DEFAULT_PARAMS, { ...DEFAULT_PARAMS, ventilation: !DEFAULT_PARAMS.ventilation }]
@@ -16,6 +16,14 @@ describe('ce lecții se numără', () => {
     expect(count(did([...FREE.slice(0, 3), ...old.slice(0, 5)]))).toEqual({ n: 8, total: 15 })
   })
   it('nu și cele plătite sau cele care nu mai există', () => { expect(count({ ...did(PAID), 'lectie-stearsa': 1 })).toEqual({ n: 0, total: 10 }) })
+})
+describe('cât ai învățat', () => {
+  it('pornește de la zero și ajunge la toate exercițiile', () => {
+    const zero = learned({}), full = learned(did(FREE))
+    expect(zero.exercises).toBe(0); expect(zero.minutes).toBe(0); expect(zero.all).toBeGreaterThan(0)
+    expect(full).toEqual({ exercises: zero.all, all: zero.all, minutes: FREE.reduce((a, l) => a + l.minutes, 0) })
+  })
+  it('o lecție veche făcută crește și totalul', () => { const withEx = learned(did(old)); expect(withEx.all - withEx.exercises).toBe(learned({}).all) })
 })
 describe('următoarea lecție', () => {
   it('e mereu următoarea gratuită', () => {
@@ -48,6 +56,9 @@ describe('lista unui modul', () => {
   })
 })
 describe('casa', () => {
+  it('are o vedere pentru fiecare modul, cu o etapă care există', () => {
+    for (const m of MODULES) for (const p of houses) expect(phasesFor(p).map(f => f.layer), m.id).toContain(MODULE_VIEW[m.id]?.upTo)
+  })
   it('crește la fiecare lecție gratuită și e gata după a zecea', () => {
     for (const p of houses) {
       const all = FREE.map((_, i) => at(p, i + 1, 10)); expect(all.every((x, i) => x > (all[i - 1] ?? 0)), String(all)).toBe(true)

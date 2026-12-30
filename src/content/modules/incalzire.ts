@@ -41,7 +41,7 @@ const S = {
 const m: Module = {
   id: 'incalzire',
   title: 'Încălzire, răcire și ventilație',
-  summary: 'Câtă căldură pierde casa, ce sursă o pune la loc cel mai ieftin și cum ajunge ea în camere fără condens și fără aer stătut.',
+  summary: 'Câtă căldură pierde casa și ce sursă o pune la loc cel mai ieftin.',
   layer: 'incalzire',
   lessons: [
     {

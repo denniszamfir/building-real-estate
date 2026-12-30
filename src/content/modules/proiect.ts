@@ -3,7 +3,7 @@ import type { Module } from '../types.ts'
 const m: Module = {
   id: 'proiect',
   title: 'Proiectul casei',
-  summary: 'Înveți să citești și să desenezi un plan, să așezi camerele după soare și după viața de zi cu zi, să alegi un program de desen și să schițezi prima ta casă, cu tot cu scară.',
+  summary: 'Citești un plan, așezi camerele după soare și îți schițezi prima casă.',
   layer: 'pereti',
   lessons: [
     {
