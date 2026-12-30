@@ -78,7 +78,7 @@ function Incearca() {
     <p className="start__caz"><Rich text={INTREBARE.situation} /></p>
     <div className="ex__fork">{opts.map((o, i) => {
       const on = open.includes(i)
-      return <div key={o.text}><button aria-expanded={on} className={`fork ${on ? 'fork--' + o.result : ''}`} onPointerMove={e => tilt(e, on ? 4 : 7)} onPointerLeave={untilt} onClick={e => { if (on) return; press(e); untilt(e); choose(i) }}>
+      return <div key={o.text}><button aria-expanded={on} className={`fork lit ${on ? 'fork--' + o.result : ''}`} onPointerMove={e => tilt(e, on ? 4 : 7)} onPointerLeave={untilt} onClick={e => { if (on) return; press(e); untilt(e); choose(i) }}>
         <span className="fork__text">{o.text}</span>{on ? <span className="reveal"><span><span className="fork__out"><b>{RESULT[o.result]}</b><Rich text={o.outcome} /></span></span></span> : <span className="fork__go small mute">Vezi ce urmează<i><ArrowRight size={17} /></i></span>}
       </button></div>
     })}</div>
