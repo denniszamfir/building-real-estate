@@ -7,7 +7,7 @@ import { MODULE_VIEW, stage } from '../house/view.ts'
 import { count, FREE, learned, moduleDone, moduleRows, nextLesson } from '../lib/drum.ts'
 import { usePlan } from '../lib/plan.ts'
 import { href } from '../lib/router.ts'
-import { dueCards, useStore } from '../lib/store.ts'
+import { useStore } from '../lib/store.ts'
 import { IconButton, LinkButton } from '../ui/kit.tsx'
 import { press, tilt, track, untilt } from '../ui/light.ts'
 import { Progres } from '../ui/Progres.tsx'
@@ -34,7 +34,7 @@ const SHORT: Partial<Record<ModuleId, string>> = { teren: 'Teren, acte, bani', i
 const tone = (id: string, done: Record<string, number>, at: Record<string, number>) => done[id] ? 'is-done' : at[id] ? 'is-begun' : ''
 
 export default function Lectii({ onDark }: { onDark: (dark: boolean) => void }) {
-  const { params, done, at, cards } = useStore(), { n, total } = count(done), due = dueCards(cards).length, facts = learned(done)
+  const { params, done, at } = useStore(), { n, total } = count(done), facts = learned(done)
   const next = nextLesson(done, at), all = FREE.every(l => done[l.id]), st = stage(params, n, total), paid = usePlan(s => s.paid), { zoom, inset } = useRoom()
   const [open, setOpen] = useState<ModuleId | null>(all ? null : next?.module.id ?? null)
   const i = MODULES.findIndex(m => m.id === open), m = MODULES[i], rows = m && moduleRows(m.id, done, at), learnt = !!rows && rows.free.every(l => done[l.id])
@@ -80,7 +80,6 @@ export default function Lectii({ onDark }: { onDark: (dark: boolean) => void }) 
         <p>Ai făcut toate lecțiile gratuite. Alege un modul de jos și vezi partea lui din casă.</p>
         {next && <LinkButton kind="soft" href={href('lectie', next.id)}>Continuă lecția începută<Play size={16} weight="fill" /></LinkButton>}
         <LinkButton href={href('casa')}>Plimbă-te prin casă<ArrowRight size={18} /></LinkButton>
-        {!!due && <LinkButton kind="soft" href={href('recapitulare')}>Repetă {say(due, 'exercițiu', 'exerciții')}</LinkButton>}
         {!paid && <p className="mute">Alte {say(PAID.length, 'lecție', 'lecții')} vin în curând. <a href={href('preturi')}>Vezi ce primești</a></p>}
       </div>
     </div>}</aside>
