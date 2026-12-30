@@ -6,6 +6,7 @@ import { CLEAR, GABLE, gableGrid, gablePosts, LINED, makePlan, pergolaLength, ST
 import { STONE, stoneOf, type StoneWall } from '../engine/stone.ts'
 import { TILE_M } from '../lib/textures.ts'
 import { piecesOf, type Piece } from './pieces.ts'
+import { schedule, type Body } from './site.ts'
 
 /** Materialele scenei. Cheia spune atât textura, cât și felul de material (vezi materials.ts). */
 export type Mat =
@@ -61,11 +62,14 @@ const CANOPY = 2.45, PORCH = 0.25
 export const scaleOf = (m: Mat) => TILE_M[m as Texture] ?? (BETOANE.includes(m) ? TILE_M.concrete : undefined) ?? { facade: 2, floor: 1.6, deck: 1.2, roofing: 1.8, wetfloor: 1.2, joinery: 1.2, plinth: 2, lining: 1.2, fieldstone: 2, chimney: 1.52 }[m as string] ?? 1
 
 class Kit {
-  private bins = new Map<string, { layer: HouseLayer; mat: Mat; upper: boolean; list: { geo: THREE.BufferGeometry; piece: number }[] }>()
+  private bins = new Map<string, { layer: HouseLayer; mat: Mat; upper: boolean; list: (Body & { piece: number })[] }>()
   /** bucata în care intră corpurile următoare; fără ea, o spune stratul */
   piece: number | null = null
   /** corpurile următoare așteaptă planșeul, chiar dacă nu sunt în bucata etajului */
   late = false
+  /** corpurile următoare vin împreună pe șantier (vezi site.ts) */
+  unit: number | null = null
+  private pulled = new Map<HouseLayer, number>()
   constructor(private pieces: Piece[]) {}
   at(layer: HouseLayer, level = 0) { return this.pieces.findIndex(q => q.layer === layer && q.level === level) }
   /** Curtea și terenul rămân jos; ce nu are bucata lui stă cu pereții parterului. */
@@ -73,36 +77,39 @@ class Kit {
     if (layer === 'acoperis') return this.pieces.length - 1
     return layer === 'fundatie' || layer === 'plansee' ? this.at(layer) : ['teren', 'capac', 'trasare', 'finisaje'].includes(layer) ? 0 : this.at('pereti')
   }
-  add(layer: HouseLayer, mat: Mat, g: THREE.BufferGeometry, keepUv = false) {
+  add(layer: HouseLayer, mat: Mat, g: THREE.BufferGeometry, keepUv = false, kind: Body['kind'] = 'solid', path?: Body['path']) {
     let geo = g.index ? g.toNonIndexed() : g.type === 'ExtrudeGeometry' ? stitch(g) : g
     if (!keepUv) worldUv(geo, scaleOf(mat))
     for (const k of Object.keys(geo.attributes)) if (!['position', 'normal', 'uv'].includes(k)) geo.deleteAttribute(k)
     const piece = this.piece ?? this.home(layer), on = this.pieces[piece], upper = (layer === 'pereti' || layer === 'structura') && (this.late || (on.layer === 'pereti' && on.level > 0)), id = `${layer}/${mat}/${upper}`
     if (!this.bins.has(id)) this.bins.set(id, { layer, mat, upper, list: [] })
-    this.bins.get(id)!.list.push({ geo, piece })
+    this.bins.get(id)!.list.push({ geo, piece, kind, unit: this.unit, path, after: this.pulled.get(layer) })
+    if (path) this.pulled.set(layer, path.at + path.len)
   }
   /** cutie dată prin două colțuri */
   box(layer: HouseLayer, mat: Mat, a: V3, b: V3) {
     const s = a.map((v, i) => Math.abs(b[i] - v)) as V3
     if (s.some(v => v < 1e-4)) return
-    this.add(layer, mat, new THREE.BoxGeometry(...s).translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2))
+    this.add(layer, mat, new THREE.BoxGeometry(...s).translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), false, 'box')
   }
   /** cutie centrată, stă pe y */
   put(layer: HouseLayer, mat: Mat, x: number, y: number, z: number, w: number, h: number, d: number, rot = 0) {
-    this.add(layer, mat, new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0).rotateY(rot).translate(x, y, z))
+    this.add(layer, mat, new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0).rotateY(rot).translate(x, y, z), false, 'box')
   }
   cyl(layer: HouseLayer, mat: Mat, x: number, y: number, z: number, r: number, h: number, r2 = r) {
     this.add(layer, mat, new THREE.CylinderGeometry(r2, r, h, 28).translate(x, y + h / 2, z))
   }
   /** țeavă sau cablu pe un traseu */
   run(layer: HouseLayer, mat: Mat, pts: V3[], r: number) {
+    let at = 0
     for (let i = 0; i < pts.length; i++) {
       const a = new THREE.Vector3(...pts[i])
       if (i) {
         const b = new THREE.Vector3(...pts[i - 1]), d = a.clone().sub(b), l = d.length()
-        if (l > 1e-4) this.add(layer, mat, new THREE.CylinderGeometry(r, r, l, 8).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())).translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2))
+        if (l > 1e-4) this.add(layer, mat, new THREE.CylinderGeometry(r, r, l, 8).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())).translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2), false, 'run', { from: pts[i - 1], dir: d.toArray(), at, len: l })
+        at += l
       }
-      if (i && i < pts.length - 1) this.add(layer, mat, new THREE.SphereGeometry(r, 8, 6).translate(a.x, a.y, a.z))
+      if (i && i < pts.length - 1) this.add(layer, mat, new THREE.SphereGeometry(r, 8, 6).translate(a.x, a.y, a.z), false, 'run', { from: pts[i], dir: [0, 0, 0], at, len: 0 })
     }
   }
   /** bară cu secțiune dreptunghiulară între două puncte */
@@ -111,7 +118,7 @@ class Kit {
     if (l < 0.05) return
     const m = new THREE.Matrix4().lookAt(A, B, new THREE.Vector3(0, 1, 0))
     const g = new THREE.BoxGeometry(w, h, l); worldUv(g.toNonIndexed(), 1)
-    this.add(layer, mat, g.applyMatrix4(m).translate((A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2))
+    this.add(layer, mat, g.applyMatrix4(m).translate((A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2), false, 'beam')
   }
   /** placă poligonală extrudată pe normală; textura urmează panta */
   slab(layer: HouseLayer, mat: Mat, poly: THREE.Vector3[], t: number, along = new THREE.Vector3(1, 0, 0)) {
@@ -124,7 +131,7 @@ class Kit {
     for (let i = 0; i < poly.length; i++) { const j = (i + 1) % poly.length; push(poly[i], poly[j], top[j]); push(poly[i], top[j], top[i]) }
     const g = new THREE.BufferGeometry()
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals()
-    this.add(layer, mat, g, true)
+    this.add(layer, mat, g, true, 'slab')
   }
   /** perete cu goluri; `outline` în planul (u, y), pornind cu latura de jos; `place` îl duce în scenă */
   wall(layer: HouseLayer, mat: Mat, outline: [number, number][], holes: Hole[], t: number, place: (g: THREE.BufferGeometry) => THREE.BufferGeometry) {
@@ -133,9 +140,10 @@ class Kit {
     const line = [first, ...doors.flatMap((o): [number, number][] => [[o.u, first[1]], ...(o.top ?? [[o.u, o.y + o.h], [o.u + o.w, o.y + o.h]] as [number, number][]), [o.u + o.w, first[1]]]), ...rest]
     const sh = new THREE.Shape(line.map(([x, y]) => new THREE.Vector2(x, y)))
     for (const o of holes) if (!doors.includes(o)) sh.holes.push(new THREE.Path([new THREE.Vector2(o.u, o.y), new THREE.Vector2(o.u, o.y + o.h), new THREE.Vector2(o.u + o.w, o.y + o.h), new THREE.Vector2(o.u + o.w, o.y)]))
-    this.add(layer, mat, place(new THREE.ExtrudeGeometry(sh, { depth: t, bevelEnabled: false })))
+    this.add(layer, mat, place(new THREE.ExtrudeGeometry(sh, { depth: t, bevelEnabled: false })), false, 'wall')
   }
-  parts(): Part[] {
+  parts(site: Parameters<typeof schedule>[1]): Part[] {
+    const move = schedule([...this.bins.values()], site)
     return [...this.bins.values()].map(b => {
       const list = [...b.list].sort((m, n) => m.piece - n.piece), slices: Part['slices'] = []
       let start = 0
@@ -144,7 +152,8 @@ class Kit {
         if (last?.piece === piece) last.count += count; else slices.push({ piece, start, count })
         start += count
       }
-      return { key: `${b.layer}/${b.mat}`, layer: b.layer, mat: b.mat, upper: b.upper, geometry: mergeGeometries(list.map(q => q.geo), false)!, slices }
+      const geometry = mergeGeometries(list.map(q => q.geo), false)!; move(geometry, list)
+      return { key: `${b.layer}/${b.mat}`, layer: b.layer, mat: b.mat, upper: b.upper, geometry, slices }
     })
   }
 }
@@ -308,6 +317,7 @@ export function buildHouse(p: HouseParams, plan: Plan = makePlan(p)): Built {
     if (gable && p.roof === 'doua-ape') return [[-half, low], [half, low], [half, at(half)], [0, at(0)], [-half, at(-half)]]
     return [[-half, low], [half, low], [half, at(half)], [-half, at(-half)]]
   }
+  let units = 0
   for (let l = 0; l < p.floors; l++) for (const side of ['sud', 'nord', 'est', 'vest'] as Side[]) {
     k.piece = k.at('pereti', l)
     const long = side === 'sud' || side === 'nord', L = long ? W : D, f = flips[side], y = l * STOREY, low = l ? 0 : BASE
@@ -322,7 +332,9 @@ export function buildHouse(p: HouseParams, plan: Plan = makePlan(p)): Built {
       const top = (u: number) => roofY(0, u) - y - 0.01, g = L / 2 - GABLE.corner
       for (const [a, b] of [[-L / 2, -g], [g, L / 2]]) k.wall('pereti', wallMat, [[a, low], [b, low], [b, top(b)], [a, top(a)]], [], tm, onSide(side, 0, y))
       k.wall('structura', p.wall === 'lemn' ? 'wood' : 'concrete', [...glass, [g, top(g)], [0, top(0)], [-g, top(-g)]], [], tm, onSide(side, 0, y))
+      k.unit = units++
       glassWall(k, glass, gablePosts(plan.outer.find(o => o.level === l && o.side === side)!), tm, l, T, plan.balcony ? plan.balcony.door.at - L / 2 : null, out => onSide(side, out, y))
+      k.unit = null
     } else if (bare) k.wall('pereti', wallMat, [[-L / 2, low], [L / 2, low], [L / 2, STOREY - 2 * bare], [-L / 2, STOREY - 2 * bare]], holesOf(l, side, f, L), tm, onSide(side, 0, y))
     // zidul se oprește puțin sub fața centurii, care rămâne la vedere până vine planșeul
     else put('pereti', wallMat, 0, tm, 0, low, p.wall === 'lemn' ? 0 : LIP)
@@ -337,10 +349,12 @@ export function buildHouse(p: HouseParams, plan: Plan = makePlan(p)): Built {
     // ferestre și uși
     if (!glass) for (const h of holesOf(l, side, f, L)) {
       const o = plan.outer.find(o => o.level === l && o.side === side)!.openings.find(o => Math.abs((f ? L - o.at - o.width : o.at) - L / 2 - h.u) < 1e-6)!
+      k.unit = units++
       joinery(k, o, h, onSide(side, tm - 0.06, y), onSide(side, tm + ti - 0.01 + (long ? clad : 0) + (wrap && o.at >= wrap.from - 1e-6 ? STONE : 0), y), onSide(side, -0.02, y), tm + ti)
       if (!o.sill) k.add('ferestre', 'stone', onSide(side, 0, y)(new THREE.BoxGeometry(h.w, l ? LIP : 0.12, tm).translate(h.u + h.w / 2, l ? -LIP / 2 : -0.06, tm / 2)))
       // la etaj, tabla acoperă izolația de sub ușa balconului
       if (!o.sill && l) k.add('ferestre', 'steel', onSide(side, tm + 0.02, y)(new THREE.BoxGeometry(h.w, 0.015, ti + 0.02).translate(h.u + h.w / 2, 0.0075, (ti + 0.02) / 2)))
+      k.unit = null
     }
     // stâlpișori + centuri (zidărie) sau montanți (lemn)
     if (p.wall === 'lemn') {
@@ -444,7 +458,8 @@ export function buildHouse(p: HouseParams, plan: Plan = makePlan(p)): Built {
 
   k.piece = null
   systems(k, p, plan, X, Z, ceiling)
-  for (const r of plan.rooms) furnish(k, r, plan, X, Z, ceiling)
+  for (const r of plan.rooms) { k.unit = units++; furnish(k, r, plan, X, Z, ceiling) }
+  k.unit = units
   annex(k, p, { ox, oz, hx, hz, T, over, clad })
   if (plan.terrace) terrace(k, ox, oz, plan.terrace)
   if (plan.balcony) balcony(k, p, plan.balcony.depth, { ox, oz, wall: hx + tm, slabMat, roofY })
@@ -454,7 +469,7 @@ export function buildHouse(p: HouseParams, plan: Plan = makePlan(p)): Built {
   const topY = Math.max(ridgeY, rock?.chimney.top ?? 0)
   // camerele din nord nu mai au alt perete în față până la tavan, deci de aici se vede cel mai mult din el
   const north = Math.min(...plan.inner.filter(w => w.level === p.floors - 1 && w.axis === 'x').map(w => Z(w.pos)))
-  return { parts: k.parts(), pieces, plan, topY, vault: sloped ? { z: north - 0.09, slope } : null, outer: { x: ox, z: oz }, pins: makePins(p, plan, { ox, oz, clad, hx, hz, fy, topY, tm, ti, X, Z, H }) }
+  return { parts: k.parts({ x: ox, z: oz, wood: p.wall === 'lemn', metal: metalRoof(p) || p.roof === 'o-apa', floors: p.floors, ground: GROUND }), pieces, plan, topY, vault: sloped ? { z: north - 0.09, slope } : null, outer: { x: ox, z: oz }, pins: makePins(p, plan, { ox, oz, clad, hx, hz, fy, topY, tm, ti, X, Z, H }) }
 }
 
 /** Frontonul din sticlă: o singură ramă neagră, tăiată pe pantă, cu ochiuri de sticlă. `posts` sunt pereții despărțitori care ajung la ea. */

@@ -20,14 +20,14 @@ const HOOK: Partial<Record<LabId, string>> = {
 function Index() {
   const paid = usePlan(s => s.paid)
   return <main className="page"><div className="wrap lab-index">
-    <header><h1>Laborator</h1><p>Aici strici fără să coste nimic. Fiecare masă de lucru îți arată pe loc ce se întâmplă și de ce.</p>
+    <header><h1 className="h1--l">Laborator</h1><p>Aici strici fără să coste nimic. Fiecare masă de lucru îți arată pe loc ce se întâmplă și de ce.</p>
       {!paid && <dl className="lab-index__plan"><div><dt>gratuit</dt><dd className="num">1</dd></div><div><dt>în varianta completă</dt><dd className="num">{LABS.length - 1}</dd></div></dl>}</header>
     {(['perete', 'camera', 'scurgere', 'plan', 'beton', 'incalzire', 'electric'] as LabId[]).map(id => {
       const open = labOpen(id, paid), { title, can } = INFO[id]
-      return <a key={id} href={open ? href('lab', id) : href('preturi')} className={`lab-peek lab-peek--${id} ${open ? '' : 'is-locked'} ${!paid && open ? 'is-free' : ''}`} onPointerMove={e => tilt(e, 1.5)} onPointerLeave={untilt}>
+      return <a key={id} href={open ? href('lab', id) : href('preturi')} className={`lab-peek lit lit--big lab-peek--${id} ${open ? '' : 'is-locked'} ${!paid && open ? 'is-free' : ''}`} onPointerMove={e => tilt(e, 1.5)} onPointerLeave={untilt}>
         <div className="lab-peek__top"><Peek id={id} />
           {!open && <div className="lab-peek__lock"><p>{HOOK[id]}</p><span className="lab-peek__cta slide"><LockSimple size={17} aria-hidden />Vezi varianta completă</span></div>}</div>
-        {!paid && open && <span className="lab-peek__free">Laborator gratuit</span>}
+        {!paid && open && <span className="lab-peek__free warm">Laborator gratuit</span>}
         <div className="lab-peek__text"><div><h2>{title}</h2><ul>{can.map(x => <li key={x}><Check size={15} weight="bold" aria-hidden />{x}</li>)}</ul></div>
           {open && (paid ? <span className="icon" aria-hidden><ArrowUpRight size={20} /></span> : <span className="lab-peek__cta">Intră în laborator<i><ArrowUpRight size={18} aria-hidden /></i></span>)}</div>
       </a> })}

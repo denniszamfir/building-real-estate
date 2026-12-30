@@ -8,34 +8,31 @@
 
 /* ---------- hover, ca la „Vezi ce urmează” din lecție: lumina e sub cursor (--mx, --my), cardul se înclină spre el (--rx, --ry) ---------- */
 .track .glass { border: 0; }
-.lit { position: relative; isolation: isolate; overflow: hidden; } .lit::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; background: radial-gradient(var(--beam, 220px) circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--glow, var(--sun)) var(--lum, 60%), transparent), color-mix(in srgb, var(--glow, var(--ember)) 16%, transparent) 60%, color-mix(in srgb, var(--glow, var(--ember)) 9%, transparent)); transition: opacity .35s; }
-.lit:focus-visible::before { opacity: 1; } .raze .lit { --glow: #ff9d3f; --lum: 38%; }
 .mods li, .side__cell { perspective: 900px; }
 .track :is(.mod, .side__go) { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--up, 0px)) scale(var(--sc, 1)); } .track :is(.mod, .side__go):active { --sc: .97; transition-duration: .12s; }
 
 /* ---------- panoul din dreapta ---------- */
 .side { --row: 38px; grid-area: side; align-self: start; max-height: 100%; overflow-y: auto; padding: 10px; border-radius: var(--r-panel); }
 .side__intro { padding: 12px 12px 18px; } .side__intro p { font-size: 15px; line-height: 1.5; color: var(--ink-2); }
-.side__head { display: flex; align-items: center; gap: 14px; min-height: 58px; margin-bottom: 8px; } .side__head span { font-size: 56px; font-weight: 200; line-height: 1; letter-spacing: -.05em; } .side__head h2 { flex: 1; font-size: 22px; font-weight: 400; line-height: 1.15; }
+.side__head { display: flex; align-items: center; gap: 14px; min-height: 58px; margin-bottom: 8px; } .side__head span { font-size: 56px; font-weight: 250; line-height: 1; letter-spacing: -.05em; } .side__head h2 { flex: 1; font-size: 22px; font-weight: 400; line-height: 1.15; }
 .side__head .icon { background: var(--hover); }
-.side__go { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 14px 18px; border-radius: var(--r-card); background: var(--hover); text-decoration: none; transition: transform .5s var(--ease), box-shadow .4s, background .3s; } .side__go span { flex: 1; }
-.side__go i { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--card); color: var(--ink); transition: background .25s, color .25s, transform .35s var(--ease); } .track .side__go.warm { --glow: #fff3b8; --lum: 85%; } .side__go.warm i { background: rgba(255, 255, 255, .5); color: #15181a; }
+.side__go { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 14px 18px; border-radius: var(--r-card); text-decoration: none; transition: transform .5s var(--ease), box-shadow .4s, background .3s; } .side__go:not(.warm) { background: var(--hover); } .side__go span { flex: 1; }
+.side__go i { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--card); color: var(--ink); transition: background .25s, color .25s, transform .35s var(--ease); } .side__go.warm i { background: rgba(255, 255, 255, .5); color: #15181a; }
 .side__go em { font-style: normal; font-weight: 500; color: var(--good); } .side__row.is-done svg { color: var(--good); } .side__row.is-begun svg { color: var(--ember); }
 .side__go b { display: block; font-size: 17px; font-weight: 500; line-height: 1.3; text-wrap: balance; } .side__go small { display: block; margin-top: 3px; font-size: 14px; line-height: 1.45; }
 .side__soon { padding: 16px 12px 10px; } .side__soon h3 { margin-bottom: 4px; font-size: 14px; line-height: 1.5; letter-spacing: 0; color: var(--mute); } .side__soon h3 a { float: right; color: var(--ink-2); } .side__soon h3 a:hover { color: var(--ink); } .side__soon ul + h3 { margin-top: 12px; } .side__soon > p { margin-top: 10px; color: var(--ink-2); }
-.side__row { display: flex; align-items: center; gap: 12px; min-height: var(--row); padding: 4px 0; font-size: 15.5px; line-height: 1.35; color: var(--ink-2); text-decoration: none; text-wrap: balance; } .side__row svg { flex: none; } a.side__row { margin-inline: -10px; padding-inline: 10px; border-radius: 14px; transition: color .25s; } a.side__row:hover { color: var(--ink); }
+.side__row { display: flex; align-items: center; gap: 12px; min-height: var(--row); padding: 4px 0; font-size: 15.5px; line-height: 1.35; color: var(--ink-2); text-decoration: none; text-wrap: balance; } .side__row svg { flex: none; } a.side__row { margin-inline: -10px; padding-inline: 10px; border-radius: var(--r-small); transition: color .25s; } a.side__row:hover { color: var(--ink); }
 .side__end { padding: 58px 22px 20px; border-radius: var(--r-card); } .side__end h2 { font-size: 30px; }
 .side__acts { display: grid; gap: 8px; padding: 18px 12px 8px; } .side__acts p { font-size: 15px; line-height: 1.5; color: var(--ink-2); } .side__acts p:first-child { margin-bottom: 8px; } .side__acts .btn { justify-content: space-between; min-height: 52px; font-size: 16px; } .side__acts .btn--soft { background: var(--hover); }
-.warm { color: #15181a; background: radial-gradient(130% 110% at 50% 116%, var(--ember), #ffb52f 52%, #ffd766); }
 
 /* ---------- modulele ---------- */
 .mods { grid-area: mods; margin-top: 20px; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; }
-.track .mod { position: relative; isolation: isolate; overflow: hidden; width: 100%; height: 152px; padding: 14px 14px 13px; border-radius: 24px; display: grid; grid-template: 'n dot' auto 't t' 1fr 'bar bar' auto / 1fr auto; }
+.track .mod { position: relative; isolation: isolate; overflow: hidden; width: 100%; height: 152px; padding: 14px 14px 13px; border-radius: var(--r-card); display: grid; grid-template: 'n dot' auto 't t' 1fr 'bar bar' auto / 1fr auto; }
 .mod { transition: transform .5s var(--ease), box-shadow .4s, background-color .35s; }
 /* galbenul se întinde din punctul apăsat (--cx, --cy) și se stinge lin când alegi alt modul */
-.mod::after { content: ''; position: absolute; inset: -1px; z-index: -2; pointer-events: none; opacity: 0; clip-path: circle(0 at var(--cx, 50%) var(--cy, 100%)); background: radial-gradient(150% 100% at 50% 112%, var(--ember), #ffb52f 48%, #ffd766); transition: opacity .35s, clip-path 0s .35s; }
+.mod::after { content: ''; position: absolute; inset: -1px; z-index: -2; pointer-events: none; opacity: 0; clip-path: circle(0 at var(--cx, 50%) var(--cy, 100%)); background: var(--warm); transition: opacity .35s, clip-path 0s .35s; }
 .mod[aria-pressed=true]::after { opacity: 1; clip-path: circle(150% at var(--cx, 50%) var(--cy, 100%)); transition: clip-path .7s var(--ease); }
-.mod[aria-pressed=true] { --line: rgba(21, 24, 26, .22); --good: #1f7a4d; color: #15181a; } .track .mod[aria-pressed=true] { --glow: #fff3b8; --lum: 70%; --up: var(--lift, -10px); background-color: #ffc545; box-shadow: 0 26px 44px -24px rgba(255, 106, 36, .8); transition: transform .5s var(--ease), box-shadow .4s, background-color 0s .6s; }
+.mod[aria-pressed=true] { --line: rgba(21, 24, 26, .22); --good: #1f7a4d; color: #15181a; } .track .mod[aria-pressed=true] { --glow: #fff3b8; --lum: 80%; --up: var(--lift, -10px); background-color: #ffc545; box-shadow: 0 26px 44px -24px rgba(255, 106, 36, .8); transition: transform .5s var(--ease), box-shadow .4s, background-color 0s .6s; }
 .mod__n { grid-area: n; font-size: 34px; font-weight: 250; line-height: 1; letter-spacing: -.05em; }
 .mod__dot { grid-area: dot; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--solid); color: var(--on-solid); } .mod__dot { transition: background .25s, color .25s, opacity .25s, transform .35s var(--ease); } .mod__dot.is-done { background: var(--good); } [aria-pressed=true] > .is-done { color: #fff; } .mod__dot.is-next { background: var(--sun); color: #15181a; } [aria-pressed=true] > .is-next { background: #fff; } .mod__dot.is-go { opacity: 0; } :focus-visible > .mod__dot.is-go { opacity: 1; transform: rotate(-45deg); }
 .mod__t { grid-area: t; align-self: end; font-size: 14.5px; font-weight: 500; line-height: 1.25; }
@@ -43,8 +40,8 @@
 
 /* hover-ul se ia de pe locul cardului, nu de pe card, ca ridicarea să nu-l scoată de sub cursor */
 @media (hover: hover) {
-  .lit:hover::before, :is(.mods li, .side__cell):hover > .lit::before { opacity: 1; }
-  .mods li:hover > .mod:not([aria-pressed=true]) { --up: -6px; background-color: var(--card); box-shadow: 0 30px 50px -26px rgba(21, 24, 26, .38); } .side__cell:hover > .side__go { --up: -3px; box-shadow: 0 18px 30px -20px rgba(21, 24, 26, .4); } .side__cell:hover > .side__go:not(.warm) { background: var(--card); }
+  :is(.mods li, .side__cell):hover > .lit::before { opacity: 1; }
+  .mods li:hover > .mod:not([aria-pressed=true]) { --up: -6px; background-color: var(--card); box-shadow: var(--shadow-up); } .side__cell:hover > .side__go { --up: -3px; box-shadow: var(--shadow-up); } .side__cell:hover > .side__go:not(.warm) { background: var(--card); }
   .side__cell:hover i { background: var(--solid); color: var(--on-solid); transform: rotate(-45deg) scale(1.08); } .side__cell:hover .warm i { background: #15181a; color: #fff; }
   .mods li:hover .mod__dot { transform: scale(1.1); } .mods li:hover .is-next { background: #15181a; color: #fff; } .mods li:hover .is-go { opacity: 1; transform: rotate(-45deg) scale(1.1); }
 }
@@ -53,21 +50,21 @@
 @media (min-width: 1240px) and (max-height: 699px) {
   .top:has(~ .track) { padding-block: 12px; } .track { padding: 76px 28px 16px; } .track__me { gap: 12px; } .track__me h1 { font-size: 42px; } .track__facts { gap: 8px; } .track__facts dd { font-size: 28px; }
   .side { --row: 34px; } .side__intro { padding: 6px 12px 12px; } .side__soon { padding: 12px 12px 4px; } .side__end { padding-top: 34px; }
-  .mods { margin-top: 14px; } .track .mod { --lift: -6px; height: 98px; padding: 10px 12px; border-radius: 20px; } .mod__n { font-size: 26px; } .mod__dot { width: 20px; height: 20px; } .mod__t { font-size: 13.5px; line-height: 1.2; } .mod__bar { margin-top: 7px; }
+  .mods { margin-top: 14px; } .track .mod { --lift: -6px; height: 98px; padding: 10px 12px; border-radius: var(--r-card); } .mod__n { font-size: 26px; } .mod__dot { width: 20px; height: 20px; } .mod__t { font-size: 13.5px; line-height: 1.2; } .mod__bar { margin-top: 7px; }
 }
 /* tabletă culcată sau fereastră îngustă: două rânduri de câte 5 */
 @media (max-width: 1239px) {
   .top:has(~ .track) .pill { min-height: 44px; padding: 0 15px; }
   .track { grid-template-columns: minmax(0, 1fr) 336px; } .track__me { display: flex; align-items: flex-start; gap: 28px; } .track__me h1 { font-size: 44px; } .track__facts { grid-auto-flow: column; gap: 22px; } .track__facts dd { font-size: 28px; }
   .side { --row: 36px; } .side__end { padding-top: 40px; } .mods { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .track .mod { --lift: -4px; height: 62px; padding: 0 14px; border-radius: 20px; column-gap: 8px; grid-template: 'n . dot' 1fr 'n t dot' auto 'n bar dot' auto 'n . dot' 1fr / 30px minmax(0, 1fr) auto; }
+  .track .mod { --lift: -4px; height: 62px; padding: 0 14px; border-radius: var(--r-card); column-gap: 8px; grid-template: 'n . dot' 1fr 'n t dot' auto 'n bar dot' auto 'n . dot' 1fr / 30px minmax(0, 1fr) auto; }
   .mod__n { align-self: center; font-size: 26px; } .mod__dot { align-self: center; width: 22px; height: 22px; } .mod__t { font-size: 13.5px; line-height: 1.15; } .mod__bar { margin-top: 6px; }
 }
 @media (max-width: 1239px) and (max-height: 739px) { .track { padding-top: 84px; } .side { --row: 32px; } .side__intro { padding: 6px 12px 12px; } .side__soon { padding: 12px 12px 4px; } }
 @media (max-width: 999px) and (orientation: landscape) { .mod__dot { display: none; } }
 /* tabletă în picioare: casa sus, lecțiile sub ea, modulele jos */
 @media (max-width: 1239px) and (orientation: portrait) {
-  .track { min-height: 900px; grid-template: 'me' auto '.' minmax(0, 1fr) 'prog' auto 'side' auto 'mods' auto / minmax(0, 1fr); } .track__me { justify-content: space-between; } .track__me h1 { font-size: 52px; } .track__facts { gap: 30px; } .track__facts dd { font-size: 32px; }
+  .track { min-height: 900px; grid-template: 'me' auto '.' minmax(0, 1fr) 'prog' auto 'side' auto 'mods' auto / minmax(0, 1fr); } .track__me { justify-content: space-between; } .track__facts { gap: 30px; } .track__facts dd { font-size: 32px; }
   .track__prog { margin-bottom: 14px; } .side { max-height: 340px; } .side__two { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; } .side__end { display: flex; align-items: flex-end; } .side__one { display: flex; flex-direction: column; justify-content: space-between; }
   .track .mod { height: 102px; padding: 12px 13px; grid-template: 'n dot' auto 't t' 1fr 'bar bar' auto / 1fr auto; } .mod__n { align-self: start; font-size: 30px; } .mod__dot { align-self: start; } .mod__t { font-size: 14px; } .mod__bar { margin-top: 8px; }
 }

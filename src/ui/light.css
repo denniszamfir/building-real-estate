@@ -1,4 +1,10 @@
-/* lumina de sub cursor și conturul ei (--mx, --my): cardul le primește de la `follow`, care pune și is-live */
+/* lumina de sub cursor, aceeași pe orice card. Card mic: 55%. Card mare (lit--big): 26%. --glow îi schimbă culoarea. */
+.lit { position: relative; isolation: isolate; overflow: hidden; }
+.lit::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; background: radial-gradient(var(--beam, 260px) circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--glow, var(--sun)) var(--lum, 55%), transparent), color-mix(in srgb, var(--glow, var(--ember)) calc(var(--lum, 55%) / 4), transparent) 58%, transparent 80%); transition: opacity .35s; }
+.lit--big { --beam: 420px; --lum: 26%; } .raze .lit:not(.warm) { --glow: #ff9d3f; --lum: 38%; }
+.lit:focus-visible::before { opacity: 1; } @media (hover: hover) { .lit:hover::before { opacity: 1; } }
+
+/* cardul principal, cel mult unul pe pagină: lumina și conturul ei (--mx, --my): cardul le primește de la `follow`, care pune și is-live */
 .glow { position: relative; isolation: isolate; }
 .glow::before, .glow::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .4s; }
 .glow::before { z-index: -1; background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--sun) 34%, transparent), color-mix(in srgb, var(--ember) 8%, transparent) 55%, transparent 76%); }

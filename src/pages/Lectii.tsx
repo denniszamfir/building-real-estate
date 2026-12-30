@@ -54,7 +54,7 @@ export default function Lectii({ onDark }: { onDark: (dark: boolean) => void }) 
     </section>
     <ol className="mods" aria-label="Module">{MODULES.map((x, k) => {
       const { free, closed } = moduleRows(x.id, done, at), ok = free.every(l => done[l.id]), whole = moduleDone(x.id, done), on = x.id === open
-      return <li key={x.id}><button className="mod glass lit" aria-pressed={on} aria-label={`${k + 1}, ${x.title}${whole ? ', toate lecțiile făcute' : ok ? ', lecția gratuită făcută' : free.some(l => at[l.id]) ? ', lecția gratuită începută' : ''}`} onPointerMove={e => tilt(e, 8)} onPointerLeave={untilt} onClick={e => { if (!on) press(e); setOpen(on && all ? null : x.id) }}>
+      return <li key={x.id}><button className="mod glass lit" aria-pressed={on} aria-label={`${k + 1}, ${x.title}${whole ? ', toate lecțiile făcute' : ok ? ', lecția gratuită făcută' : free.some(l => at[l.id]) ? ', lecția gratuită începută' : ''}`} onPointerMove={e => tilt(e)} onPointerLeave={untilt} onClick={e => { if (!on) press(e); setOpen(on && all ? null : x.id) }}>
         <span className="mod__n num">{k + 1}</span>
         {whole ? <span className="mod__dot is-done"><Check size={14} weight="bold" /></span> : x.id === next?.module.id ? <span className="mod__dot is-next"><Play size={12} weight="fill" /></span> : <span className="mod__dot is-go"><ArrowRight size={13} weight="bold" /></span>}
         <span className="mod__t">{SHORT[x.id] ?? x.title}</span>
