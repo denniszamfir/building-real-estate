@@ -6,7 +6,7 @@ import Laborator from './pages/Laborator.tsx'
 import Materiale from './pages/Materiale.tsx'
 import Dictionar from './pages/Dictionar.tsx'
 
-const Casa = lazy(() => import('./pages/Casa.tsx')), Lectii = lazy(() => import('./pages/Lectii.tsx')), Lectie = lazy(() => import('./pages/Lectie.tsx')), Preturi = lazy(() => import('./pages/Preturi.tsx'))
+const Casa = lazy(() => import('./pages/Casa.tsx')), Lectii = lazy(() => import('./pages/Lectii.tsx')), Lectie = lazy(() => import('./pages/Lectie.tsx')), Preturi = lazy(() => import('./pages/Preturi.tsx')), Despre = lazy(() => import('./pages/Despre.tsx'))
 
 export function App() {
   const r = useRoute(), [dark, setDark] = useState(false)
@@ -25,6 +25,7 @@ export function App() {
       case 'laborator': case 'lab': return <Laborator />
       case 'dictionar': return <Dictionar />
       case 'preturi': return <Preturi />
+      case 'despre': return <Despre />
     }
   })()
   if (r.page === 'lectie') return <Suspense fallback={<div className="page" />}>{page}</Suspense>

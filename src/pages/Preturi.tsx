@@ -64,7 +64,7 @@ function Offer() {
       <div className="plan__plus"><p><b>Tot ce e gratuit, plus:</b></p>
         <List items={[`Încă ${lessons(PAID.length)}, cu ${exercises(PAID)}`, `Încă ${say(LABS.length - 1, 'laborator', 'laboratoare')}: plan, mobilă, scurgere, beton, căldură și circuite`, 'Compari variantele de zid, acoperiș, izolație și încălzire', 'Împarți banii pe etape și știi ce să ceri meșterilor']} /></div>
     </section>
-    <p className="plans__safe"><b>Ce ține de siguranță rămâne gratuit:</b> ziduri portante, armătură, gaz, curent și azbest.</p>
+    <p className="plans__safe"><b>Ce ține de siguranță rămâne gratuit:</b> ziduri portante, armătură, gaz, curent și azbest. <a href={href('despre')}>Despre Prispa</a></p>
   </div></main>
 }
 

@@ -29,7 +29,7 @@ describe('adresele', () => {
 
 describe('paginile scrise la build', () => {
   it('sunt toate, o singură dată, cu titlu și descriere proprii', () => {
-    expect(PAGINI).toHaveLength(7 + LESSONS.length + PAID.length + MATERIALS.length + COMPARISONS.length + LABS.length)
+    expect(PAGINI).toHaveLength(8 + LESSONS.length + PAID.length + MATERIALS.length + COMPARISONS.length + LABS.length)
     expect(new Set(PAGINI.map(p => p.path)).size).toBe(PAGINI.length)
     // o lecție închisă poate avea titlul lecției vechi din care e făcută; Google o vede doar pe cea deschisă
     const titles = PAGINI.filter(p => !p.closed).map(p => p.title)

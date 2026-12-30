@@ -3,11 +3,11 @@ import { BASE } from './adresa.ts'
 
 /** Adrese adevărate: `/lectie/pereti-caramida-sau-bca/`. În fișierul din `build:local` nu există server, deci acolo rămân cu `#`. */
 export type Route =
-  | { page: 'casa' | 'lectii' | 'materiale' | 'comparatii' | 'laborator' | 'dictionar' | 'preturi' }
+  | { page: 'casa' | 'lectii' | 'materiale' | 'comparatii' | 'laborator' | 'dictionar' | 'preturi' | 'despre' }
   | { page: 'lectie' | 'material' | 'comparatie' | 'lab'; id: string }
 
 const WITH_ID = ['lectie', 'material', 'comparatie', 'lab'] as const
-const PLAIN = ['casa', 'lectii', 'materiale', 'comparatii', 'laborator', 'dictionar', 'preturi'] as const
+const PLAIN = ['casa', 'lectii', 'materiale', 'comparatii', 'laborator', 'dictionar', 'preturi', 'despre'] as const
 const LOCAL = import.meta.env?.MODE === 'fisier'
 /** Linkul de verificare rămâne cu `#`: îl citește plan.ts. */
 export const VERIFICARE = '#lectii-verificare'
