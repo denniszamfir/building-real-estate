@@ -136,6 +136,8 @@
   .lab-run__items.is-many { grid-template-columns: repeat(2, 34px); gap: 6px; } .is-many .lab-load { width: 34px; } .is-many .lab-load span { display: none; }
 }
 .lab-peek__text h2 { padding-right: 46px; }
+.lab-peek__soon { position: absolute; right: 18px; bottom: 24px; display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 14px; border-radius: 99px; background: var(--card); font-size: 14px; color: var(--ink-2); }
+.lab-peek.is-soon .lab-peek__text { padding-right: 150px; } .lab-peek--scurgere.is-soon .lab-peek__note { inset: 18px auto auto 18px; } .lab-peek.is-soon .lab-peek__text :is(h2, p) { padding-right: 0; }
 .lab-camera__stage .lab-plan { left: 130px; }
 
 /* ---------- planul pe caroiaj ---------- */

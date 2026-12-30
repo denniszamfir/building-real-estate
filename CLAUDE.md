@@ -19,7 +19,7 @@ Fără Linear, spune-mi și oprește-te.
 
 ## Unde e fiecare lucru
 - `src/content/`: lecții (`modules/`), materiale, comparații; contractul e în `types.ts`
-- Lecțiile plătite: `src/content/platite/`, câte un fișier de modul. Apar închise în listă; `#lectii-verificare` le deschide. Ce se numără și ce urmează: `src/lib/drum.ts`. Desenele: fișierul modulului din `src/ui/desene/`, în `pics`, cu nume care încep cu id-ul modulului (`fundatie-beton`)
+- Lecțiile plătite: `src/content/platite/`, câte un fișier de modul. Apar închise în listă, ca și laboratoarele plătite; `#lectii-verificare` arată butonul Gratuit/Plătit (`src/lib/plan.ts`). Ce se numără și ce urmează: `src/lib/drum.ts`. Desenele: fișierul modulului din `src/ui/desene/`, în `pics`, cu nume care încep cu id-ul modulului (`fundatie-beton`)
 - `src/engine/`: generatorul, planul, costurile. `src/house/`: casa 3D, planul cotat
 - `src/labs/`: laboratoarele. `src/pages/`, `src/ui/`: paginile, exercițiile
 - Imaginile materialelor: `src/lib/textures.ts`, `src/pages/materiale/looks.ts`
