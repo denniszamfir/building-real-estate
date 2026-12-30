@@ -143,7 +143,7 @@ class Kit {
     this.add(layer, mat, place(new THREE.ExtrudeGeometry(sh, { depth: t, bevelEnabled: false })), false, 'wall')
   }
   parts(site: Parameters<typeof schedule>[1]): Part[] {
-    schedule([...this.bins.values()], site)
+    const move = schedule([...this.bins.values()], site)
     return [...this.bins.values()].map(b => {
       const list = [...b.list].sort((m, n) => m.piece - n.piece), slices: Part['slices'] = []
       let start = 0
@@ -152,7 +152,8 @@ class Kit {
         if (last?.piece === piece) last.count += count; else slices.push({ piece, start, count })
         start += count
       }
-      return { key: `${b.layer}/${b.mat}`, layer: b.layer, mat: b.mat, upper: b.upper, geometry: mergeGeometries(list.map(q => q.geo), false)!, slices }
+      const geometry = mergeGeometries(list.map(q => q.geo), false)!; move(geometry, list)
+      return { key: `${b.layer}/${b.mat}`, layer: b.layer, mat: b.mat, upper: b.upper, geometry, slices }
     })
   }
 }

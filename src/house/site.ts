@@ -35,12 +35,14 @@ const clamp = (v: number) => Math.min(1, Math.max(0, v))
 /** al `f`-lea la rând, între `a` și `b`; fiecare durează `len` */
 const turn = (f: number, a: number, b: number, len: number): [number, number] => { const s = a + (b - a - len) * clamp(f); return [s, s + len] }
 const boxOf = (g: THREE.BufferGeometry): Box => {
-  g.computeBoundingBox(); const b = g.boundingBox!, lo = b.min.toArray() as V3, hi = b.max.toArray() as V3, size = hi.map((v, i) => v - lo[i]) as V3
-  return { lo, hi, size, mid: hi.map((v, i) => (v + lo[i]) / 2) as V3, long: size[0] >= size[2] ? 0 : 2 }
+  const p = g.attributes.position.array, lo: V3 = [Infinity, Infinity, Infinity], hi: V3 = [-Infinity, -Infinity, -Infinity]
+  for (let j = 0; j < p.length; j++) { const a = j % 3, v = p[j]; if (v < lo[a]) lo[a] = v; if (v > hi[a]) hi[a] = v }
+  const size: V3 = [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]]
+  return { lo, hi, size, mid: [(hi[0] + lo[0]) / 2, (hi[1] + lo[1]) / 2, (hi[2] + lo[2]) / 2], long: size[0] >= size[2] ? 0 : 2 }
 }
 const outward = (m: V3, o: { x: number; z: number }, d: number): V3 => (Math.abs(m[0]) / o.x > Math.abs(m[2]) / o.z ? [Math.sign(m[0]) * d, 0, 0] : [0, 0, Math.sign(m[2]) * d])
 
-/** Scrie pe vârfuri mișcarea fiecărui corp: `aFrom` și `aWhen` (început, sfârșit, fel). */
+/** Hotărăște mișcarea fiecărui corp. Întoarce funcția care o scrie pe vârfurile stratului lipit: `aFrom` și `aWhen` (început, sfârșit, fel). */
 export function schedule(lots: Lot[], o: { x: number; z: number; wood: boolean; /** învelitoarea e din foi de tablă */ metal: boolean; floors: number; ground: number }) {
   const boxes = new Map<Body, Box>(); for (const l of lots) for (const b of l.list) boxes.set(b, boxOf(b.geo))
   const units = new Map<string, { m: V3; f: number }>(), spans = new Map<string, { y0: number; y1: number; far: number }>()
@@ -52,12 +54,17 @@ export function schedule(lots: Lot[], o: { x: number; z: number; wood: boolean; 
   }
   for (const layer of ['ferestre', 'mobilier']) {
     const sets = new Map<number, THREE.Box3>()
-    for (const l of lots) if (l.layer === layer) for (const b of l.list) if (b.unit !== null) sets.set(b.unit, (sets.get(b.unit) ?? new THREE.Box3()).union(b.geo.boundingBox!))
+    for (const l of lots) if (l.layer === layer) for (const b of l.list) if (b.unit !== null) sets.set(b.unit, (sets.get(b.unit) ?? new THREE.Box3()).union(new THREE.Box3(new THREE.Vector3(...boxes.get(b)!.lo), new THREE.Vector3(...boxes.get(b)!.hi))))
     const ids = [...sets.keys()].sort((a, b) => a - b)
     ids.forEach((u, i) => units.set(`${layer}/${u}`, { m: sets.get(u)!.getCenter(new THREE.Vector3()).toArray() as V3, f: i / Math.max(1, ids.length - 1) }))
   }
-  for (const l of lots) {
-    l.list.forEach((b, i) => write(b.geo, ...plan(l, b, i)))
+  const plans = new Map<Body, Plan>(); for (const l of lots) l.list.forEach((b, i) => plans.set(b, plan(l, b, i)))
+  /** `list` e în ordinea în care corpurile au fost lipite în `geo` */
+  return (geo: THREE.BufferGeometry, list: Body[]) => {
+    const p = geo.attributes.position.array, from = new Float32Array(p.length), when = new Float32Array(p.length)
+    let start = 0
+    for (const b of list) { const end = start + b.geo.attributes.position.count * 3; write(p, start, end, boxes.get(b)!, plans.get(b)!, from, when); start = end }
+    geo.setAttribute('aFrom', new THREE.BufferAttribute(from, 3)); geo.setAttribute('aWhen', new THREE.BufferAttribute(when, 3))
   }
 
   function plan(l: Lot, b: Body, i: number): Plan {
@@ -164,19 +171,20 @@ export function schedule(lots: Lot[], o: { x: number; z: number; wood: boolean; 
     return [...turn(fx, 0, 1, 0.3), down(0.6)]
   }
 
-  function write(geo: THREE.BufferGeometry, s: number, e: number, how: How) {
-    const p = geo.attributes.position, n = p.count, from = new Float32Array(n * 3), when = new Float32Array(n * 3), { lo, size } = 'fill' in how ? boxOf(geo) : { lo: [0, 0, 0], size: [1, 1, 1] }
+  /** Trece prin toate punctele casei la fiecare schimbare, deci nu face obiecte noi pe drum. */
+  function write(p: ArrayLike<number>, i: number, n: number, box: Box, [s, e, how]: Plan, from: Float32Array, when: Float32Array) {
     // 0: drept, pe traseu; 1: încetinește la sosire; 2: se umple
     const kind = 'fill' in how ? 2 : 'pull' in how ? 0 : 1
-    for (let i = 0; i < n; i++) {
-      const v: V3 = [p.getX(i), p.getY(i), p.getZ(i)], j = i * 3
-      if ('by' in how) from.set(how.by, j)
-      else if ('grow' in how) from.set(how.grow.map((c, k) => c - v[k]), j)
-      else if ('pull' in how) { const { from: a, dir, len } = how.pull, d = Math.min(len, Math.max(0, dir.reduce((m, c, k) => m + c * (v[k] - a[k]), 0))); from.set(dir.map(c => -c * d), j) }
-      else { const at = (a: Axis) => clamp((v[a] - lo[a]) / Math.max(1e-6, size[a])); from.set([how.across === undefined ? 0 : at(how.across), at(how.fill), how.rows ?? 0], j) }
-      when.set([s, e, kind], j)
+    for (let j = i; j < n; j += 3) { when[j] = s; when[j + 1] = e; when[j + 2] = kind }
+    if ('by' in how) { const [x, y, z] = how.by; for (let j = i; j < n; j += 3) { from[j] = x; from[j + 1] = y; from[j + 2] = z } }
+    else if ('grow' in how) { const [x, y, z] = how.grow; for (let j = i; j < n; j += 3) { from[j] = x - p[j]; from[j + 1] = y - p[j + 1]; from[j + 2] = z - p[j + 2] } }
+    else if ('pull' in how) {
+      const { from: [x, y, z], dir: [dx, dy, dz], len } = how.pull
+      for (let j = i; j < n; j += 3) { const d = Math.min(len, Math.max(0, dx * (p[j] - x) + dy * (p[j + 1] - y) + dz * (p[j + 2] - z))); from[j] = -dx * d; from[j + 1] = -dy * d; from[j + 2] = -dz * d }
+    } else {
+      const { fill, across, rows = 0 } = how, side = across ?? 0, lo = box.lo[fill], size = Math.max(1e-6, box.size[fill]), lo2 = box.lo[side], size2 = Math.max(1e-6, box.size[side])
+      for (let j = i; j < n; j += 3) { from[j] = across === undefined ? 0 : clamp((p[j + side] - lo2) / size2); from[j + 1] = clamp((p[j + fill] - lo) / size); from[j + 2] = rows }
     }
-    geo.setAttribute('aFrom', new THREE.BufferAttribute(from, 3)); geo.setAttribute('aWhen', new THREE.BufferAttribute(when, 3))
   }
 }
 
