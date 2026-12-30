@@ -1,5 +1,5 @@
 import { ArrowClockwise, CheckCircle, Plus, Trash, Warning, XCircle } from '@phosphor-icons/react'
-import { useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { textureUrl } from '../lib/textures.ts'
 import { Big, IconButton, Pills, num } from '../ui/kit.tsx'
 import { checks, doorRect, FURN, newFurn, place, rect, ROOMS, widestPath, type Check, type Furn, type FurnKind, type Mark, type PathResult, type Room } from './calc.ts'
@@ -57,7 +57,7 @@ export function Plan({ room, path, marks, sel, onSel, onMove, onRotate, onRemove
       <g transform={turn(f)} filter={`url(#${id}sh)`}><Shape f={f} id={id} /></g>
       {(on || bad) && <rect x={r.x - 3 * u} y={r.y - 3 * u} width={r.w + 6 * u} height={r.h + 6 * u} rx={6 * u} fill={bad ? 'rgba(194,58,34,.2)' : 'none'} stroke={bad ? 'var(--bad)' : 'var(--ember)'} strokeWidth={2.4 * u} />}
     </g> })}</g>
-    {pd && <path d={pd} fill="none" stroke="#15181a" strokeWidth={2 * u} strokeDasharray={`${u} ${7 * u}`} strokeLinecap="round" pointerEvents="none" />}
+    {pd && <path d={pd} fill="none" stroke="#15181a" strokeWidth={2 * u} strokeDasharray={`${u} ${7 * u}`} strokeLinecap="round" pointerEvents="none" className="lab-walk" style={{ '--step': 8 * u } as CSSProperties} />}
     {!mini && <g pointerEvents="none">
       {marks.filter(c => c.gap && c.gap.cm > 0).map(c => { const g = c.gap!, v = g.x1 === g.x2, t = 6 * u; return <g key={c.id}><path d={`M${g.x1} ${g.y1}L${g.x2} ${g.y2}` + (v ? `M${g.x1 - t} ${g.y1}h${2 * t}M${g.x2 - t} ${g.y2}h${2 * t}` : `M${g.x1} ${g.y1 - t}v${2 * t}M${g.x2} ${g.y2 - t}v${2 * t}`)} stroke={COL[c.mark]} strokeWidth={2 * u} />{label((g.x1 + g.x2) / 2, (g.y1 + g.y2) / 2, c.mark, `${num(g.cm)} cm`, 'l')}</g> })}
       {path.pinch && pm !== 'bun' && <g><path d={`M${path.pinch.x1} ${path.pinch.y1}L${path.pinch.x2} ${path.pinch.y2}`} stroke={COL[pm]} strokeWidth={3 * u} />{label((path.pinch.x1 + path.pinch.x2) / 2, (path.pinch.y1 + path.pinch.y2) / 2, pm, `drum ${num(path.width)} cm`, 'p')}</g>}

@@ -9,6 +9,7 @@ const k = (v: number) => v >= 1e6 ? `${num(v / 1e6, v % 1e6 ? 2 : 0)} mil.` : `$
 const INK = ['var(--ink)', 'var(--deep)'] // două sisteme alese; restul rămân în fundal
 
 /** Costul cumulat pe 20 de ani. Două linii puse în față, restul ca reper. */
+const lineAt = (l: number[], y: number) => { const i = Math.min(YEARS - 1, Math.floor(y)); return l[i] + (l[i + 1] - l[i]) * (y - i) }
 export function HeatChart({ rows, pair, year, onYear, onPick, mini }: { rows: HeatRow[]; pair: [string, string]; year: number; onYear?: (y: number) => void; onPick?: (id: string) => void; mini?: boolean }) {
   const [ref, { w, h }] = useSize<HTMLDivElement>(), clip = useId()
   const L = mini ? 6 : 62, R = mini ? 6 : 158, T = mini ? 10 : 30, B = mini ? 8 : 34, sorted = [...rows].sort((p, q) => q.line[YEARS] - p.line[YEARS]), off = !mini && !pair.includes(sorted[0].id) && sorted[0].line[YEARS] > sorted[1].line[YEARS] * 1.7 ? sorted[0].id : '', max0 = (off ? sorted[1] : sorted[0]).line[YEARS], step = [20000, 25000, 50000, 100000, 200000, 250000, 500000].find(s => max0 / s <= 5) ?? 500000, max = Math.ceil(max0 / step) * step
@@ -34,9 +35,11 @@ export function HeatChart({ rows, pair, year, onYear, onPick, mini }: { rows: He
       <clipPath id={clip}><rect x={L} y={off ? T : 0} width={Math.max(0, w - L - R)} height={h} /></clipPath>
       {rows.filter(r => !pair.includes(r.id)).map(r => <path key={r.id} clipPath={`url(#${clip})`} d={d(r)} fill="none" stroke="var(--ink)" strokeOpacity=".2" strokeWidth="1.5" strokeLinejoin="round" />)}
       {!mini && <line x1={X(year)} x2={X(year)} y1={T} y2={h - B} stroke="var(--ink)" strokeOpacity=".55" />}
-      {[a, b].map((r, i) => <path key={r.id} d={d(r)} fill="none" stroke={INK[i]} strokeWidth={mini ? 3 : 3} strokeLinejoin="round" />)}
-      {cross.map((c, i) => <g key={i}><circle cx={X(c.year)} cy={Y(c.lei)} r={mini ? 6 : 9} fill="var(--sun)" stroke="#fff" strokeWidth="2.5" /></g>)}
-      {!mini && [a, b].map((r, i) => <circle key={r.id} cx={X(year)} cy={Y(r.line[year])} r="5.5" fill={INK[i]} stroke="#fff" strokeWidth="2" />)}
+      {/* în previzualizare liniile se trag până la anul curent */}
+      {mini && <clipPath id={clip + 'y'}><rect width={Math.max(0, X(year))} height={h} /></clipPath>}
+      {[a, b].map((r, i) => <path key={r.id} clipPath={mini ? `url(#${clip}y)` : undefined} d={d(r)} fill="none" stroke={INK[i]} strokeWidth="3" strokeLinejoin="round" />)}
+      {cross.filter(c => !mini || c.year <= year).map((c, i) => <g key={i}><circle cx={X(c.year)} cy={Y(c.lei)} r={mini ? 6 : 9} fill="var(--sun)" stroke="#fff" strokeWidth="2.5" /></g>)}
+      {[a, b].map((r, i) => <circle key={r.id} cx={X(year)} cy={Y(lineAt(r.line, year))} r="5.5" fill={INK[i]} stroke="#fff" strokeWidth="2" />)}
       {!mini && ends.map(({ r, y, at }) => { const i = pair.indexOf(r.id), on = i >= 0; return <g key={r.id} className="lab-chart__end" onClick={() => onPick?.(r.id)}><path d={`M${w - R + 3} ${y}C${w - R + 12} ${y} ${w - R + 8} ${at} ${w - R + 18} ${at}`} fill="none" stroke={on ? INK[i] : 'var(--ink)'} strokeOpacity={on ? 1 : 0.25} strokeWidth={on ? 2 : 1} /><text x={w - R + 23} y={at + 4.5} className={`lab-t ${on ? 'is-on' : ''}`}>{SHORT[r.id]}{r.id === off && <tspan x={w - R + 23} dy="17">{k(r.line[YEARS])}, iese din grafic</tspan>}</text></g> })}
     </svg>}
     {!mini && w > 0 && <div className="lab-tip" style={{ left: tipX, top: T }}><span>Anul {year}</span>{[a, b].map((r, i) => <div key={r.id}><i style={{ background: INK[i] }} /><b className="num">{num(r.line[year])} lei</b><span>{SHORT[r.id]}</span></div>)}</div>}
