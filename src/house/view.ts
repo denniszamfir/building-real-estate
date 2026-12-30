@@ -1,4 +1,4 @@
-import type { HouseLayer } from '../content/types.ts'
+import type { HouseLayer, ModuleId } from '../content/types.ts'
 import type { HouseParams } from '../engine/params.ts'
 import { phasesFor } from '../engine/phases.ts'
 import { SYSTEMS, type View } from './HouseScene.tsx'
@@ -12,4 +12,10 @@ export function stage(params: HouseParams, done: number, total: number) {
   if (i < last) do left++; while (at(done + left) === i)
   /** peste `left` lecții casa ajunge la etapa `next`; o lecție poate trece și peste două etape */
   return { phase: phases[i], next: phases[at(done + left)], left }
+}
+
+/** Cum se vede casa la un modul terminat: partea despre care ai învățat. */
+export const MODULE_VIEW: Partial<Record<ModuleId, { upTo: HouseLayer; view: View; focus?: HouseLayer }>> = {
+  teren: { upTo: 'teren', view: 'exterior' }, proiect: { upTo: 'mobilier', view: 'desfacuta' }, fundatie: { upTo: 'fundatie', view: 'exterior' }, structura: { upTo: 'plansee', view: 'exterior' }, acoperis: { upTo: 'acoperis', view: 'exterior' },
+  ferestre: { upTo: 'izolatie', view: 'exterior' }, electric: { upTo: 'mobilier', view: 'raze', focus: 'electric' }, incalzire: { upTo: 'mobilier', view: 'raze', focus: 'incalzire' }, finisaje: { upTo: 'mobilier', view: 'interior' }, renovare: { upTo: 'mobilier', view: 'sectiune' },
 }

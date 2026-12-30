@@ -18,7 +18,7 @@ export function Shell({ children, dark }: { children: ReactNode; dark?: boolean 
       <a className="brand" href={href('casa')}><Mark />Prispa</a>
       <nav className="pills pills--bar glass" aria-label="Secțiuni">{NAV.map(i => <a key={i.page} className="pill" href={href(i.page)} aria-current={page === i.page || i.also?.includes(page) ? 'page' : undefined}>{i.label}</a>)}</nav>
       <div className="top__end">
-        <span className="small num">{n} din {total} lecții</span>
+        {page !== 'lectii' && <span className="small num">{n} din {total} lecții</span>}
         <a className="icon" href={href('recapitulare')} aria-label={due ? `Recapitulare, ${due} exerciții de repetat` : 'Recapitulare'} title="Recapitulare"><ArrowsClockwise size={20} />{!!due && <span className="icon__badge">{due}</span>}</a>
       </div>
     </header>

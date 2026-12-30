@@ -3,7 +3,7 @@ import type { Module } from '../types.ts'
 const m: Module = {
   id: 'fundatie',
   title: 'Fundația',
-  summary: 'De ce stă o casă pe loc, ce tip de fundație i se potrivește, cum se face un beton bun și cum ții apa departe de ziduri.',
+  summary: 'De ce stă o casă pe loc și cum ții apa departe de ziduri.',
   layer: 'fundatie',
   lessons: [
     {

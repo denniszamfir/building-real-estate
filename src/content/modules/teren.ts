@@ -3,7 +3,7 @@ import type { Module } from '../types.ts'
 const m: Module = {
   id: 'teren',
   title: 'Terenul, actele și banii',
-  summary: 'Tot ce se decide înainte de prima cupă de excavator: ce teren cumperi, ce acte ceri și în ce ordine, cine răspunde de ce și câți bani pregătești pe fiecare etapă.',
+  summary: 'Ce teren cumperi, ce acte ceri și câți bani pregătești pe fiecare etapă.',
   layer: 'teren',
   lessons: [
     {

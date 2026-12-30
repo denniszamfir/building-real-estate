@@ -6,9 +6,9 @@ import type { Module, ModuleId } from './types.ts'
  */
 const PAIRS: { ids: [ModuleId, ModuleId]; title: string; summary: string }[] = [
   { ids: ['structura', 'pereti'], title: 'Pereți și structură', summary: 'Ce ține casa în picioare, din ce faci pereții și ce nu ai voie să tai niciodată.' },
-  { ids: ['ferestre', 'izolatii'], title: 'Ferestre și izolație', summary: 'Pe unde ies căldura și aerul cald, cum le oprești și cum ții afară apa și zgomotul.' },
-  { ids: ['electric', 'sanitare'], title: 'Curent și apă', summary: 'Cum ajung curentul și apa în casă, ce te apără de ele și cum planifici prizele și țevile înainte de tencuială.' },
-  { ids: ['finisaje', 'interior'], title: 'Finisaje și interior', summary: 'Ce pui pe pereți și pe jos, în ce ordine intră meseriile și cum alegi lumina, culorile și mobila.' },
+  { ids: ['ferestre', 'izolatii'], title: 'Ferestre și izolație', summary: 'Pe unde iese căldura, cum o oprești și cum ții afară apa și zgomotul.' },
+  { ids: ['electric', 'sanitare'], title: 'Curent și apă', summary: 'Cum ajung curentul și apa în casă și cum planifici prizele și țevile înainte de tencuială.' },
+  { ids: ['finisaje', 'interior'], title: 'Finisaje și interior', summary: 'Ce pui pe pereți și pe jos și cum alegi lumina, culorile și mobila.' },
 ]
 export const moduleIdOf = (id: ModuleId): ModuleId => PAIRS.find(p => p.ids[1] === id)?.ids[0] ?? id
 export const unite = (chapters: Module[]): Module[] => chapters.filter(c => moduleIdOf(c.id) === c.id).map(c => {

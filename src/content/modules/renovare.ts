@@ -36,7 +36,7 @@ const S = {
 const m: Module = {
   id: 'renovare',
   title: 'Renovare',
-  summary: 'O casă veche îți spune ce are, dacă știi unde să te uiți. Înveți să o verifici înainte să o cumperi, să afli ce ai voie să schimbi și să nu plătești de două ori aceeași lucrare.',
+  summary: 'Cum verifici o casă veche și ce ai voie să schimbi la ea.',
   layer: 'pereti',
   lessons: [
     {
