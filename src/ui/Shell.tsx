@@ -2,7 +2,7 @@ import { ArrowsClockwise } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import { href, useRoute, type Route } from '../lib/router.ts'
 import { dueCards, useStore } from '../lib/store.ts'
-import { LESSONS } from '../content/index.ts'
+import { count } from '../lib/drum.ts'
 import { Mark } from './Mark.tsx'
 
 const NAV: { page: Route['page']; label: string; also?: Route['page'][] }[] = [
@@ -12,13 +12,13 @@ const NAV: { page: Route['page']; label: string; also?: Route['page'][] }[] = [
 
 export function Shell({ children, dark }: { children: ReactNode; dark?: boolean }) {
   const { page } = useRoute(), cards = useStore(s => s.cards), done = useStore(s => s.done), due = dueCards(cards).length
-  const n = LESSONS.filter(l => done[l.id]).length
+  const { n, total } = count(done)
   return <div className={dark ? 'raze' : undefined} style={{ height: '100%', color: 'var(--ink)' }}>
     <header className="top">
       <a className="brand" href={href('casa')}><Mark />Prispa</a>
       <nav className="pills pills--bar glass" aria-label="Secțiuni">{NAV.map(i => <a key={i.page} className="pill" href={href(i.page)} aria-current={page === i.page || i.also?.includes(page) ? 'page' : undefined}>{i.label}</a>)}</nav>
       <div className="top__end">
-        <span className="small num">{n} din {LESSONS.length} lecții</span>
+        <span className="small num">{n} din {total} lecții</span>
         <a className="icon" href={href('recapitulare')} aria-label={due ? `Recapitulare, ${due} exerciții de repetat` : 'Recapitulare'} title="Recapitulare"><ArrowsClockwise size={20} />{!!due && <span className="icon__badge">{due}</span>}</a>
       </div>
     </header>

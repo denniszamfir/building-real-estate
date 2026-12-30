@@ -1,5 +1,6 @@
-import { COMPARISONS, LESSONS } from '../../content/index.ts'
+import { COMPARISONS, moduleOf } from '../../content/index.ts'
 import type { Material } from '../../content/types.ts'
+import { FREE } from '../../lib/drum.ts'
 import { MODULE_OF } from './parts.tsx'
 import { fold } from './text.ts'
 
@@ -16,13 +17,13 @@ const SPOKEN: Record<string, string> = {
   'tamplarie-pvc': '\\bpvc\\b', 'tamplarie-lemn': 'ferestr[ae] (de|din) lemn|lemn stratificat', 'tamplarie-aluminiu': 'aluminiu', 'tamplarie-lemn-aluminiu': 'lemn-aluminiu', 'geam-tripan': 'tripan',
 }
 const MOBILIER = /^(pal|mdf|furnir|blat|piatra-sint)/
-let corpus: { l: (typeof LESSONS)[number]; title: string; text: string }[] | undefined
-/** Lecțiile în care materialul chiar apare; dacă nu e nicăieri, începutul modulului potrivit. */
+let corpus: { l: (typeof FREE)[number]; title: string; text: string }[] | undefined
+/** Lecțiile gratuite în care materialul chiar apare; dacă nu e nicăieri, cea din modulul potrivit. */
 export function lessonsFor(m: Material) {
-  corpus ??= LESSONS.map(l => ({ l, title: fold(l.title), text: fold(JSON.stringify([l.goal, l.steps, l.remember])) }))
-  const re = new RegExp(SPOKEN[m.id] ?? fold(m.name.split(' (')[0]).replace(/[^a-z0-9 -]/g, '.'), 'g'), home = MOBILIER.test(m.id) ? 'interior' : MODULE_OF[m.category]
-  const seen = corpus.map(c => ({ l: c.l, n: (c.title.match(re)?.length ?? 0) * 8 + (c.text.match(re)?.length ?? 0) })).filter(x => x.n), strong = seen.filter(x => x.n > 1 && (x.n > 3 || x.l.chapter === home))
-  const at = (x: (typeof seen)[number]) => x.n + (x.l.chapter === home ? 2 : 0), found = (strong.length ? strong : seen).sort((a, b) => at(b) - at(a)).slice(0, strong.length ? 3 : 1)
-  return found.length ? { found: true, lessons: found.map(x => x.l) } : { found: false, lessons: LESSONS.filter(l => l.chapter === home).slice(0, 2) }
+  corpus ??= FREE.map(l => ({ l, title: fold(l.title), text: fold(JSON.stringify([l.goal, l.steps, l.remember])) }))
+  const re = new RegExp(SPOKEN[m.id] ?? fold(m.name.split(' (')[0]).replace(/[^a-z0-9 -]/g, '.'), 'g'), home = MOBILIER.test(m.id) ? 'interior' : MODULE_OF[m.category], near = (l: (typeof FREE)[number]) => l.module === moduleOf(home)
+  const seen = corpus.map(c => ({ l: c.l, n: (c.title.match(re)?.length ?? 0) * 8 + (c.text.match(re)?.length ?? 0) })).filter(x => x.n), strong = seen.filter(x => x.n > 1 && (x.n > 3 || near(x.l)))
+  const at = (x: (typeof seen)[number]) => x.n + (near(x.l) ? 2 : 0), found = (strong.length ? strong : seen).sort((a, b) => at(b) - at(a)).slice(0, strong.length ? 3 : 1)
+  return found.length ? { found: true, lessons: found.map(x => x.l) } : { found: false, lessons: FREE.filter(near) }
 }
 export const comparisonsFor = (id: string) => COMPARISONS.filter(c => c.options.some(o => o.materialId === id))

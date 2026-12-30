@@ -1,12 +1,12 @@
 import { DownloadSimple, UploadSimple } from '@phosphor-icons/react'
 import { useRef, useState } from 'react'
-import { LESSONS } from '../content/index.ts'
+import { count } from '../lib/drum.ts'
 import { fileName, MAX_BYTES, read, write, type Saved } from '../lib/progres.ts'
 import { useStore } from '../lib/store.ts'
 import { Button } from './kit.tsx'
 import './progres.css'
 
-const lessons = (done: Saved['done']) => { const n = LESSONS.filter(l => done[l.id]).length; return n === 1 ? 'o lecție terminată' : `${n} lecții terminate` }
+const lessons = (done: Saved['done']) => { const { n } = count(done); return n === 1 ? 'o lecție terminată' : `${n} lecții terminate` }
 
 /** Progresul stă doar în browser; de aici îl duci pe alt calculator, printr-un fișier. */
 export function Progres() {

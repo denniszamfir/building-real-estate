@@ -16,7 +16,7 @@ describe('lecțiile plătite', () => {
     }]], CHAPTERS)
     expect(l.paid).toBe(true); expect(l.chapter).toBe('fundatie'); expect(l.steps[0].type).toBe('estimate')
   })
-  it('nu apar în liste și nu se numără la progres', () => {
+  it('nu sunt printre cele deschise și nu se numără la progres', () => {
     expect(LESSONS.some(l => l.paid)).toBe(false); expect(MODULES.flatMap(m => m.lessons).some(l => l.paid)).toBe(false)
     const ids = new Set(LESSONS.map(l => l.id)); expect(PAID.filter(l => ids.has(l.id))).toEqual([])
   })

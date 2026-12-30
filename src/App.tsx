@@ -13,7 +13,7 @@ export function App() {
   const page = (() => {
     switch (r.page) {
       case 'casa': return <Casa onDark={setDark} />
-      case 'lectii': return <Lectii />
+      case 'lectii': return <Lectii check={r.check} />
       case 'lectie': return <Lectie key={r.id} id={r.id} />
       case 'recapitulare': return <Recapitulare />
       case 'materiale': case 'material': case 'comparatii': case 'comparatie': return <Materiale />
