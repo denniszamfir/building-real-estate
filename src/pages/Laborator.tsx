@@ -1,20 +1,12 @@
 import { ArrowLeft, ArrowUpRight, Check, LockSimple } from '@phosphor-icons/react'
 import { LABS, type LabId } from '../content/types.ts'
+import { INFO } from '../labs/info.ts'
 import { Lab } from '../labs/index.tsx'
 import { Peek } from '../labs/Previzualizari.tsx'
 import { labOpen, usePlan } from '../lib/plan.ts'
 import { href, useRoute } from '../lib/router.ts'
 import { tilt, untilt } from '../ui/light.ts'
 
-const INFO: Record<LabId, { title: string; nav: string; can: string[] }> = {
-  perete: { title: 'Construiește un perete', nav: 'Perete', can: ['Pui straturile în ce ordine vrei', 'Muți izolația afară sau înăuntru', 'Vezi unde se face apă în zid'] },
-  incalzire: { title: 'Cât costă căldura în 20 de ani', nav: 'Încălzire', can: ['Alegi mărimea casei și izolația', 'Pui prețurile tale la energie', 'Compari costul total, an de an'] },
-  electric: { title: 'Împarte casa pe circuite', nav: 'Electric', can: ['Împarți aparatele pe circuite', 'Alegi cablul și siguranța', 'Pornești tot și vezi ce sare'] },
-  scurgere: { title: 'Panta care nu se înfundă', nav: 'Scurgere', can: ['Alegi țeava și îi schimbi panta', 'Vezi ce trece și ce se depune', 'Afli cât loc îți trebuie în podea'] },
-  beton: { title: 'Cât beton comanzi', nav: 'Beton', can: ['Pui cotele la talpă, placă sau stâlpi', 'Afli volumul și câți saci cumperi', 'Vezi ce strică apa în plus'] },
-  camera: { title: 'Încape mobila?', nav: 'Cameră', can: ['Pui mobila la mărimea ei reală', 'O muți și o rotești în cameră', 'Vezi pe unde mai ai loc să treci'] },
-  plan: { title: 'Desenează un plan', nav: 'Plan', can: ['Tragi pereții pe caroiaj', 'Pui uși, ferestre și nume', 'Afli pe loc ce ai greșit'] },
-}
 /** Pe laboratoarele închise: o întrebare la care răspunde laboratorul. */
 const HOOK: Partial<Record<LabId, string>> = {
   camera: 'Patul încape. Tu mai ajungi la fereastră?',

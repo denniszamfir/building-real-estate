@@ -1,23 +1,63 @@
 import { useSyncExternalStore } from 'react'
+import { BASE } from './adresa.ts'
 
-/** Rute simple în hash, doar litere, cifre și cratime: #lectie-pereti-caramida-sau-bca */
+/** Adrese adevărate: `/lectie/pereti-caramida-sau-bca/`. În fișierul din `build:local` nu există server, deci acolo rămân cu `#`. */
 export type Route =
   | { page: 'casa' | 'lectii' | 'materiale' | 'comparatii' | 'laborator' | 'dictionar' | 'preturi' }
   | { page: 'lectie' | 'material' | 'comparatie' | 'lab'; id: string }
 
 const WITH_ID = ['lectie', 'material', 'comparatie', 'lab'] as const
 const PLAIN = ['casa', 'lectii', 'materiale', 'comparatii', 'laborator', 'dictionar', 'preturi'] as const
+const LOCAL = import.meta.env?.MODE === 'fisier'
+/** Linkul de verificare rămâne cu `#`: îl citește plan.ts. */
+export const VERIFICARE = '#lectii-verificare'
 
-export function parse(hash: string): Route {
+/** Linkurile vechi, cu `#`. Întoarce `null` dacă nu e unul de-al nostru. */
+export function parseHash(hash: string): Route | null {
   const h = hash.replace(/^#/, '')
-  if (h === 'lectii-verificare') return { page: 'lectii' } // deschide și ce e plătit: plan.ts
+  if (hash === VERIFICARE) return { page: 'lectii' } // deschide și ce e plătit: plan.ts
   if (h === 'recapitulare') return { page: 'lectii' } // pagina a fost scoasă; linkurile vechi duc la lecții
   for (const p of PLAIN) if (h === p) return { page: p }
   for (const p of WITH_ID) if (h.startsWith(p + '-')) return { page: p, id: h.slice(p.length + 1) }
+  return null
+}
+/** O cale de pe site, cu tot cu `BASE`. Ce nu cunoaște duce la casă. */
+export function parsePath(path: string): Route {
+  const [page, id, more] = path.slice(BASE.length).replace(/(^|\/)index\.html$/, '').split('/').filter(Boolean)
+  if (!more) {
+    for (const p of PLAIN) if (page === p && !id) return { page: p }
+    for (const p of WITH_ID) if (page === p && id) return { page: p, id }
+  }
   return { page: 'casa' }
 }
-export const href = (page: Route['page'], id?: string) => `#${page}${id ? '-' + id : ''}`
-export const go = (page: Route['page'], id?: string) => { location.hash = href(page, id) }
+/** Calea fără `BASE`: '' pentru casă, `lectie/id/` pentru o lecție. */
+export const pathOf = (page: Route['page'], id?: string) => page === 'casa' ? '' : id ? `${page}/${id}/` : `${page}/`
+export const href = (page: Route['page'], id?: string) => LOCAL ? `#${page}${id ? '-' + id : ''}` : BASE + pathOf(page, id)
 
-const sub = (f: () => void) => { addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }
-export function useRoute(): Route { return parse(useSyncExternalStore(sub, () => location.hash)) }
+const listeners = new Set<() => void>()
+const moved = () => listeners.forEach(f => f())
+const show = (url: string) => { if (url !== location.pathname + location.search + location.hash) history.pushState(null, '', url); moved() }
+export const go = (page: Route['page'], id?: string) => { const to = href(page, id); if (LOCAL) location.hash = to; else show(to) }
+
+if (typeof window !== 'undefined') {
+  const old = () => {
+    const r = LOCAL ? null : parseHash(location.hash)
+    if (r) history.replaceState(null, '', href(r.page, 'id' in r ? r.id : undefined) + (location.hash === VERIFICARE ? VERIFICARE : ''))
+    moved()
+  }
+  old()
+  addEventListener('hashchange', old); addEventListener('popstate', moved)
+  // Linkurile sunt <a> obișnuite. Un clic simplu schimbă pagina pe loc, ca să nu se încarce totul din nou.
+  if (!LOCAL) document.addEventListener('click', e => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    const a = (e.target as Element).closest?.('a')
+    if (!a?.href || a.target || a.hasAttribute('download') || a.origin !== location.origin || !a.pathname.startsWith(BASE)) return
+    e.preventDefault(); show(a.pathname + a.search + a.hash)
+  })
+}
+
+const sub = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f) } }
+export function useRoute(): Route {
+  const at = useSyncExternalStore(sub, () => LOCAL ? location.hash : location.pathname)
+  return LOCAL ? parseHash(at) ?? { page: 'casa' } : parsePath(at)
+}
