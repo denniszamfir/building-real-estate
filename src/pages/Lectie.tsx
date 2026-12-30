@@ -8,6 +8,7 @@ import HouseScene from '../house/HouseScene.tsx'
 import { stage, viewFor } from '../house/view.ts'
 import { Lab } from '../labs/index.tsx'
 import { afterLesson, count } from '../lib/drum.ts'
+import { usePlan } from '../lib/plan.ts'
 import { go, href } from '../lib/router.ts'
 import { useStore } from '../lib/store.ts'
 import { calm } from '../lib/motion.ts'
@@ -88,14 +89,14 @@ function Show({ step }: { step: Step }) {
 }
 
 function End({ lesson, score, done, params }: { lesson: NonNullable<ReturnType<typeof lessonById>>; score: Record<number, boolean>; done: Record<string, number>; params: ReturnType<typeof useStore.getState>['params'] }) {
-  const all = Object.values(score), good = all.filter(Boolean).length, after = afterLesson(lesson, done), { n, total } = count(done), st = stage(params, n, total)
+  const all = Object.values(score), good = all.filter(Boolean).length, after = afterLesson(lesson, done), { n, total } = count(done), st = stage(params, n, total), paid = usePlan(s => s.paid)
   return <>
     <div className="lesson__scene"><HouseScene params={params} upTo={st.phase.layer} view="exterior" pins={false} zoom={0.82} inset={{ left: 700, right: 20, top: 80, bottom: 80 }} /></div>
     <section className="lesson__end">
       <h1>Ai terminat lecția</h1>
       {!!all.length && <p>Ai răspuns bine din prima la {good} din {all.length} exerciții.{good < all.length && !lesson.paid && ' Cele greșite revin mâine la Recapitulare, când le-ai uitat pe jumătate. Atunci se fixează.'}</p>}
       <div className="card"><h2><BookmarkSimple size={20} weight="fill" />De ținut minte</h2><ul>{lesson.remember.map(r => <li key={r}><Rich text={r} /></li>)}</ul></div>
-      {lesson.hook && <div className="card lesson__hook"><span className="small mute">În curând</span><p>{lesson.hook}</p></div>}
+      {lesson.hook && <div className="card lesson__hook"><span className="small mute">{paid ? 'În lecțiile plătite' : 'În curând'}</span><p>{lesson.hook}</p></div>}
       {!lesson.paid && <p><b>{n} din {total} lecții făcute.</b> {!st.left ? 'Casa ta e gata, până la ultimul fotoliu.' : `Casa ta a ajuns la etapa „${st.phase.name}”. Mai ${st.left === 1 ? 'e o lecție' : `sunt ${st.left} lecții`} până la „${st.next.name}”.`}</p>}
       <div className="lesson__acts">{after && <Button onClick={() => go('lectie', after.id)}>Următoarea: {after.title}</Button>}<LinkButton kind={after ? 'soft' : 'solid'} href={href('lectii')}>Toate lecțiile</LinkButton></div>
       <details className="small"><summary>Surse ({lesson.sources.length})</summary><ul>{lesson.sources.map(s => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.title}</a></li>)}</ul></details>

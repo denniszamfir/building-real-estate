@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpRight } from '@phosphor-icons/react'
+import { ArrowLeft, ArrowUpRight, LockSimple } from '@phosphor-icons/react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { LABS, type LabId } from '../content/types.ts'
 import { Lab } from '../labs/index.tsx'
@@ -12,6 +12,7 @@ import { WallStage } from '../labs/Perete.tsx'
 import { SketchPlan } from '../labs/Schita.tsx'
 import { checkPlan, FAULTY, GOOD } from '../labs/schita.ts'
 import { DrainStage } from '../labs/Scurgere.tsx'
+import { labOpen, usePlan } from '../lib/plan.ts'
 import { href, useRoute } from '../lib/router.ts'
 
 const INFO: Record<LabId, { title: string; nav: string; text: string }> = {
@@ -39,18 +40,21 @@ function PBoard() { const b = useBeat(2, 1900), cs: Circuit[] = [{ section: 1.5,
 const PEEK: Record<LabId, () => ReactNode> = { perete: PWall, scurgere: PDrain, camera: PRoom, beton: PBeton, incalzire: PHeat, electric: PBoard, plan: PPlan }
 
 function Index() {
+  const paid = usePlan(s => s.paid)
   return <main className="page"><div className="wrap lab-index">
     <header><h1>Laborator</h1><p>Aici strici fără să coste nimic. Fiecare masă de lucru îți arată pe loc ce se întâmplă și de ce.</p></header>
-    {(['perete', 'camera', 'scurgere', 'plan', 'beton', 'incalzire', 'electric'] as LabId[]).map(id => { const P = PEEK[id]; return <a key={id} href={href('lab', id)} className={`lab-peek lab-peek--${id}`}><div className="lab-peek__pic" aria-hidden inert><P /></div><div className="lab-peek__text"><h2>{INFO[id].title}</h2><p>{INFO[id].text}</p></div><span className="icon" aria-hidden><ArrowUpRight size={20} /></span></a> })}
+    {(['perete', 'camera', 'scurgere', 'plan', 'beton', 'incalzire', 'electric'] as LabId[]).map(id => { const P = PEEK[id], look = `lab-peek lab-peek--${id}`, body = <><div className="lab-peek__pic" aria-hidden inert><P /></div><div className="lab-peek__text"><h2>{INFO[id].title}</h2><p>{INFO[id].text}</p></div></>
+      return labOpen(id, paid) ? <a key={id} href={href('lab', id)} className={look}>{body}<span className="icon" aria-hidden><ArrowUpRight size={20} /></span></a>
+        : <div key={id} className={`${look} is-soon`}>{body}<span className="lab-peek__soon"><LockSimple size={16} aria-hidden />În curând</span></div> })}
   </div></main>
 }
 
 export default function Laborator() {
-  const r = useRoute(), id = r.page === 'lab' && (LABS as readonly string[]).includes(r.id) ? (r.id as LabId) : null
-  if (!id) return <Index />
+  const r = useRoute(), id = r.page === 'lab' && (LABS as readonly string[]).includes(r.id) ? (r.id as LabId) : null, paid = usePlan(s => s.paid)
+  if (!id || !labOpen(id, paid)) return <Index />
   return <main className="page lab-page"><div className="lab-page__in">
     <header className="lab-page__head"><a className="icon" href={href('laborator')} aria-label="Înapoi la laboratoare"><ArrowLeft size={20} /></a><h1>{INFO[id].title}</h1>
-      <nav className="pills pills--card pills--small" aria-label="Laboratoare">{LABS.map(l => <a key={l} className="pill" href={href('lab', l)} aria-current={l === id ? 'page' : undefined}>{INFO[l].nav}</a>)}</nav></header>
+      {paid && <nav className="pills pills--card pills--small" aria-label="Laboratoare">{LABS.map(l => <a key={l} className="pill" href={href('lab', l)} aria-current={l === id ? 'page' : undefined}>{INFO[l].nav}</a>)}</nav>}</header>
     <Lab key={id} id={id} />
   </div></main>
 }

@@ -5,6 +5,7 @@ import type { ModuleId } from '../content/types.ts'
 import HouseScene from '../house/HouseScene.tsx'
 import { MODULE_VIEW, stage } from '../house/view.ts'
 import { count, FREE, learned, moduleDone, moduleRows, nextLesson } from '../lib/drum.ts'
+import { usePlan } from '../lib/plan.ts'
 import { href } from '../lib/router.ts'
 import { dueCards, useStore } from '../lib/store.ts'
 import { IconButton, LinkButton } from '../ui/kit.tsx'
@@ -12,9 +13,6 @@ import { press, tilt, track, untilt } from '../ui/light.ts'
 import { Progres } from '../ui/Progres.tsx'
 import { count as say } from './materiale/text.ts'
 import './lectii.css'
-
-/** `#lectii-verificare` deschide lecțiile închise, doar în fila de browser în care l-ai scris. */
-function checking(asked?: boolean) { try { if (asked) sessionStorage.setItem('verificare', '1'); return !!sessionStorage.getItem('verificare') } catch { return !!asked } }
 
 /** Locul casei între panouri, pe mărimi de ecran. Prima care se potrivește; aceleași praguri ca în lectii.css. */
 const ROOMS = [
@@ -35,9 +33,9 @@ const SHORT: Partial<Record<ModuleId, string>> = { teren: 'Teren, acte, bani', i
 /** Verde la lecția terminată, portocaliu la cea începută, gri la restul. */
 const tone = (id: string, done: Record<string, number>, at: Record<string, number>) => done[id] ? 'is-done' : at[id] ? 'is-begun' : ''
 
-export default function Lectii({ check, onDark }: { check?: boolean; onDark: (dark: boolean) => void }) {
+export default function Lectii({ onDark }: { onDark: (dark: boolean) => void }) {
   const { params, done, at, cards } = useStore(), { n, total } = count(done), due = dueCards(cards).length, facts = learned(done)
-  const next = nextLesson(done, at), all = FREE.every(l => done[l.id]), st = stage(params, n, total), peek = checking(check), { zoom, inset } = useRoom()
+  const next = nextLesson(done, at), all = FREE.every(l => done[l.id]), st = stage(params, n, total), paid = usePlan(s => s.paid), { zoom, inset } = useRoom()
   const [open, setOpen] = useState<ModuleId | null>(all ? null : next?.module.id ?? null)
   const i = MODULES.findIndex(m => m.id === open), m = MODULES[i], rows = m && moduleRows(m.id, done, at), learnt = !!rows && rows.free.every(l => done[l.id])
   // un modul terminat arată partea lui din casă; altfel casa e la etapa la care ai ajuns
@@ -72,9 +70,9 @@ export default function Lectii({ check, onDark }: { check?: boolean; onDark: (da
         </a></div>)}
       </div>
       <div className="side__soon">
-        {!!rows.closed.length && <><h3>În curând</h3><ul>{rows.closed.map(l => <li key={l.id}>{peek && l.steps.length ? <a className="side__row lit" onPointerMove={track} href={href('lectie', l.id)}><LockSimple size={16} />{l.title}</a> : <div className="side__row"><LockSimple size={16} />{l.title}</div>}</li>)}</ul></>}
+        {!!rows.closed.length && <><h3>{paid ? 'Lecții plătite' : 'În curând'}</h3><ul>{rows.closed.map(l => <li key={l.id}>{paid && l.steps.length ? <a className="side__row lit" onPointerMove={track} href={href('lectie', l.id)}><Play size={14} weight="fill" />{l.title}</a> : <div className="side__row"><LockSimple size={16} />{l.title}</div>}</li>)}</ul></>}
         {!!rows.old.length && <><h3>Aprofundare</h3><ul>{rows.old.map(l => <li key={l.id}><a className={`side__row lit ${tone(l.id, done, at)}`} onPointerMove={track} href={href('lectie', l.id)}>{done[l.id] ? <Check size={16} weight="bold" aria-label="Făcută" /> : <Play size={14} weight="fill" aria-label="Începută" />}{l.title}</a></li>)}</ul></>}
-        {peek && <p className="xs">Verifici lecțiile închise. Doar tu le vezi deschise, în fila asta, și nu se salvează la progres.</p>}
+        {paid && <p className="xs">Testezi varianta plătită. Doar tu o vezi, în fila asta, și lecțiile ei nu se salvează la progres.</p>}
       </div>
     </div> : <div className="side__two">
       <div className="side__end warm"><h2>Casa e gata, până la ultimul fotoliu.</h2></div>
@@ -83,7 +81,7 @@ export default function Lectii({ check, onDark }: { check?: boolean; onDark: (da
         {next && <LinkButton kind="soft" href={href('lectie', next.id)}>Continuă lecția începută<Play size={16} weight="fill" /></LinkButton>}
         <LinkButton href={href('casa')}>Plimbă-te prin casă<ArrowRight size={18} /></LinkButton>
         {!!due && <LinkButton kind="soft" href={href('recapitulare')}>Repetă {say(due, 'exercițiu', 'exerciții')}</LinkButton>}
-        <p className="mute">Alte {say(PAID.length, 'lecție', 'lecții')} vin în curând.</p>
+        {!paid && <p className="mute">Alte {say(PAID.length, 'lecție', 'lecții')} vin în curând.</p>}
       </div>
     </div>}</aside>
     <div className="track__prog"><Progres /></div>
