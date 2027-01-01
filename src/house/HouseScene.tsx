@@ -158,16 +158,19 @@ export class SteadyControls extends CameraControlsImpl {
 interface Nav { zoom: (by: number) => void; turn: (by: number) => void; top: () => void; home: () => void }
 
 function Rig({ built, view, level, vault, west, inset, zoom, fit, nav, shot }: { shot?: Shot; nav: Ref<Nav>; built: Built; view: View; level: number; vault: boolean; west: boolean; inset: NonNullable<SceneProps['inset']>; zoom: number; fit?: Pin[] }) {
-  const ref = useRef<CameraControls>(null), size = useThree(s => s.size), camera = useThree(s => s.camera) as THREE.PerspectiveCamera, invalidate = useThree(s => s.invalidate), first = useRef(true), off = useRef({ x: 0, y: 0, w: 0, h: 0 })
+  const ref = useRef<CameraControls>(null), size = useThree(s => s.size), camera = useThree(s => s.camera) as THREE.PerspectiveCamera, invalidate = useThree(s => s.invalidate), first = useRef(true), off = useRef({ x: 0, y: 0, w: 0, h: 0, vx: 0, vy: 0 })
   const { left, right, top, bottom } = inset, { width, height } = size
   const { eye: [x, y, z], ty, shift: [sx, sy], tx = 0, tz = 0 } = useMemo(() => (shot ? shoot(shot, { width, height }, { left, right, top, bottom }) : { tx: 0, tz: 0, ...frame({ built, view, level, vault, west, size: { width, height }, inset: { left, right, top, bottom }, zoom, fit }) }), [shot, built, view, level, vault, west, width, height, left, right, top, bottom, zoom, fit])
-  const slide = (x: number, y: number) => { off.current = { x, y, w: width, h: height }; camera.setViewOffset(width, height, x, y, width, height); camera.updateProjectionMatrix() }
+  const slide = (x: number, y: number, vx = 0, vy = 0) => { off.current = { x, y, w: width, h: height, vx, vy }; camera.setViewOffset(width, height, x, y, width, height); camera.updateProjectionMatrix() }
   // când se mută panourile, casa alunecă spre locul nou; la început și la redimensionare se așază direct
   useLayoutEffect(() => { camera.layers.enable(CUTS); const o = off.current; if (o.w !== width || o.h !== height || calm()) slide(sx, sy); invalidate() }, [camera, width, height, sx, sy])
   useFrame((_, dt) => {
     const o = off.current, dx = sx - o.x, dy = sy - o.y; if (!dx && !dy) return
-    const k = Math.abs(dx) + Math.abs(dy) < 0.5 ? 1 : 1 - Math.exp(-Math.min(dt, 0.05) / 0.16)
-    slide(o.x + dx * k, o.y + dy * k); invalidate()
+    // un arc fără salt: pornește din loc și se oprește lin, în ritmul cardului care se deschide
+    const t = Math.min(dt, 0.034), w = 11, e = Math.exp(-w * t), step = (d: number, v: number) => { const c = v - w * d; return [(c * t - d) * e, (v - w * c * t) * e] }
+    const [ax, vx] = step(dx, o.vx), [ay, vy] = step(dy, o.vy)
+    if (Math.abs(ax) + Math.abs(ay) < 0.3 && Math.abs(vx) + Math.abs(vy) < 8) slide(sx, sy); else slide(sx + ax, sy + ay, vx, vy)
+    invalidate()
   })
   // după setLookAt, normalizeRotations alege drumul scurt: altfel casa ar desface toate rotirile făcute
   const home = (smooth: boolean) => { const c = ref.current; if (!c) return; void c.setLookAt(x, y, z, tx, ty, tz, smooth); c.normalizeRotations(); invalidate() }

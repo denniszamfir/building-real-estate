@@ -4,6 +4,9 @@
 .lit--big { --beam: 420px; --lum: 26%; } .raze .lit:not(.warm) { --glow: #ff9d3f; --lum: 38%; }
 .lit:focus-visible::before { opacity: 1; } @media (hover: hover) { .lit:hover::before { opacity: 1; } }
 
+/* copia cardului vechi, cât se stinge (vezi morph.ts) */
+[data-ghost].lit::before, [data-ghost].glow::before, [data-ghost].glow::after { opacity: 1 !important; transition: none; animation: none !important; }
+
 /* cardul principal, cel mult unul pe pagină: lumina și conturul ei (--mx, --my): cardul le primește de la `follow`, care pune și is-live */
 .glow { position: relative; isolation: isolate; }
 .glow::before, .glow::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .4s; }

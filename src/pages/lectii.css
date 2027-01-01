@@ -9,23 +9,31 @@
 .bar { display: flex; gap: 4px; } .bar i { flex: 1; height: 5px; border-radius: 9px; background: var(--line); } .bar .is-done { background: var(--good); } .bar .is-begun { background: linear-gradient(90deg, var(--ember) var(--p), var(--line) 0); }
 
 /* ---------- cardul deschis ---------- */
-.les { --mx: 62%; --my: 72%; width: 100%; border-radius: var(--r-panel); background: color-mix(in srgb, var(--card) 84%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--card) 70%, transparent), var(--shadow-up); transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); animation: les-in .5s var(--ease) backwards; }
-@keyframes les-in { from { opacity: 0; translate: 0 26px; } } @media (prefers-reduced-motion: reduce) { .les { animation: none; } }
+.les { --mx: 62%; --my: 72%; width: 100%; border-radius: var(--r-panel); background: color-mix(in srgb, var(--card) 84%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--card) 70%, transparent), var(--shadow-up); }
 /* spre deosebire de scopul lecției, aici lumina rămâne aprinsă și fără mouse */
-.les.glow::before, .les.glow::after { opacity: 1; }
-.les__in { max-height: var(--les-max, none); overflow-y: auto; scrollbar-width: thin; padding: 18px 22px 14px; border-radius: inherit; }
-.les header { display: flex; align-items: center; gap: 12px; } .les header > div { flex: 1; } .les header .num { font-size: 46px; font-weight: 250; line-height: 1; letter-spacing: -.05em; } .les header small { display: block; font-size: 13px; line-height: 1.3; color: var(--mute); } .les h2 { font-size: 20px; font-weight: 400; line-height: 1.2; letter-spacing: -.015em; } .les h2:focus { outline: none; } .les header .icon { background: var(--hover); }
+.les.glow::before, .les.glow::after { opacity: 1; animation: les-glow .7s ease-out backwards; } @keyframes les-glow { from { opacity: 0; } }
+.les__in { width: 100%; max-height: var(--les-max, none); overflow-y: auto; scrollbar-width: thin; padding: 18px 22px 14px; border-radius: inherit; }
+.les header { display: flex; align-items: center; gap: 12px; } .les header > div { flex: 1; } .les__n { font-size: 46px; font-weight: 250; line-height: 1; letter-spacing: -.05em; } .les header small { display: block; font-size: 13px; line-height: 1.3; color: var(--mute); } .les h2 { font-size: 20px; font-weight: 400; line-height: 1.2; letter-spacing: -.015em; } .les h2:focus { outline: none; } .les header .icon { background: var(--hover); }
 .les__bar { display: flex; align-items: center; gap: 12px; margin-top: 14px; font-size: 13px; line-height: 1.4; white-space: nowrap; color: var(--mute); } .les__bar .bar { flex: 1; } .les__bar i { height: 6px; }
-.les__now { margin-top: 15px; padding-top: 14px; border-top: 1px solid var(--line); } .les__now > p { display: flex; align-items: center; gap: 11px; font-size: 13px; line-height: 1.5; color: var(--mute); } .les__now > p svg { flex: none; color: var(--ember); } .les__now > p b { flex: 1; font-size: 15px; font-weight: 500; color: var(--ink); }
-.les__now h3 { margin-top: 11px; font-size: 27px; font-weight: 250; line-height: 1.16; letter-spacing: -.03em; }
-.les__now > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 15px; font-size: 13px; color: var(--mute); } .les__now > div > span { display: flex; align-items: baseline; gap: 6px; } .les__now .num { font-size: 32px; font-weight: 250; line-height: 1; letter-spacing: -.05em; color: var(--ink); } .les .btn.peekbtn { padding: 0 22px; }
-.les__rest { margin-top: 15px; padding-top: 5px; border-top: 1px solid var(--line); } .les__rest li + li { border-top: 1px solid var(--line); } .les__rest h4 { margin: 10px 0 2px; font-size: 13px; font-weight: 400; color: var(--mute); } .les__rest > p { margin: 8px 0 6px; color: var(--ink-2); }
+/* lecțiile stau mereu în ordine; cea aleasă se desface pe locul ei, cealaltă se strânge în același timp */
+.les__list { --fold: .45s cubic-bezier(.32, .72, 0, 1); margin-top: 15px; } .les__list li { border-top: 1px solid var(--line); transition: border-color .2s; }
 /* iconița, numărul, titlul; la titlurile pe două rânduri, primele două rămân pe primul rând */
-.les__row { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 12px 0; font-size: 14.5px; line-height: 19px; text-decoration: none; } .les__row > span:last-child { flex: 1; text-wrap: balance; } .les__row small { flex: none; width: 58px; font-size: inherit; color: var(--mute); } .les__row > :first-child { flex: none; width: 18px; margin-top: .5px; } .les__row > svg { height: 18px; color: var(--mute); }
-:is(button, a).les__row { width: calc(100% + 20px); margin: 3px -10px; padding: 9px 10px; border-radius: var(--r-small); transition: background .18s; } :is(button, a).les__row:hover { background: var(--gri); }
-.les__ok, .mod__ok { display: grid; place-items: center; border-radius: 50%; background: var(--good); color: var(--card); } .les__ok { height: 18px; }
-.les__ring { height: 18px; border-radius: 50%; background: conic-gradient(var(--ember) var(--p, 0%), color-mix(in srgb, var(--ink) 22%, transparent) 0); mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px)); }
-.les__hint { display: flex; align-items: center; gap: 12px; margin: 6px -8px 0; padding: 12px 14px; border-radius: 18px; background: var(--hover); font-size: 14px; line-height: 1.3; text-decoration: none; transition: background .18s; } .les__hint span { flex: 1; text-wrap: balance; } .les__hint svg { flex: none; } .les__hint svg:last-child { transition: transform .35s var(--ease); } .les__hint:hover { background: var(--gri); } .les__hint:hover svg:last-child { transform: translateX(4px); }
+.les__row { position: relative; isolation: isolate; display: grid; grid-template-columns: 18px 58px minmax(0, 1fr); align-items: start; column-gap: 12px; width: 100%; padding: 12px 0; font-size: 14.5px; line-height: 19px; } .les__row > :first-child { width: 18px; height: 18px; margin-top: .5px; } .les__row > svg { color: var(--mute); } .les__row > .les__here { width: 19px; height: 19px; margin: 0; color: var(--ember); }
+.les__row small { font-size: inherit; white-space: nowrap; color: var(--mute); transition: color .3s, font-weight .3s; } .is-on small { font-weight: 500; color: var(--ink); }
+.les__t, .les__s { grid-area: 1 / 3; } .les__t { display: grid; grid-template-rows: 1fr; min-height: 19px; transition: grid-template-rows var(--fold), opacity .25s .1s; } .les__t > span { overflow: hidden; text-wrap: balance; } .is-on .les__t { grid-template-rows: 0fr; height: auto; opacity: 0; transition-delay: 0s; }
+.les__s { justify-self: end; font-size: 13px; white-space: nowrap; color: var(--mute); opacity: 0; transition: opacity .2s; } .is-on .les__s { opacity: 1; transition-delay: .15s; }
+.les__fold { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows var(--fold), opacity .2s; } .les__fold > div { overflow: hidden; margin-inline: -8px; padding-inline: 8px; } .is-on .les__fold { grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows var(--fold), opacity .35s .1s; }
+.les h3 { font-size: 27px; font-weight: 250; line-height: 1.16; letter-spacing: -.03em; }
+.les__go { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 15px 0; font-size: 13px; color: var(--mute); } .les__go > span { display: flex; align-items: baseline; gap: 6px; } .les__go .num { font-size: 32px; font-weight: 250; line-height: 1; letter-spacing: -.05em; color: var(--ink); } .les .btn.peekbtn { padding: 0 22px; }
+/* la hover, lecția se luminează ca sticla de sub ea: griul controalelor ar păta lumina caldă a cardului */
+.les { --lumina: rgba(255, 255, 255, .72); } .raze .les { --lumina: rgba(255, 255, 255, .09); }
+button.les__row::before { content: ''; position: absolute; inset: 3px -12px; z-index: -1; border-radius: var(--r-small); background: var(--lumina); box-shadow: 0 8px 18px -12px rgba(21, 24, 26, .3); opacity: 0; transition: opacity .2s; } .is-on > button.les__row { cursor: default; }
+@media (hover: hover) { li:not(.is-on) > button.les__row:hover::before { opacity: 1; } .les__list li:not(.is-on):has(> button:hover), .les__list li:has(> button:hover):not(.is-on) + li { border-color: transparent; } }
+.les__ok, .mod__ok { display: grid; place-items: center; border-radius: 50%; background: var(--good); color: var(--card); }
+.les__ring { border-radius: 50%; background: conic-gradient(var(--ember) var(--p, 0%), color-mix(in srgb, var(--ink) 22%, transparent) 0); mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px)); }
+.les__hint { display: flex; align-items: center; gap: 12px; margin: 4px -8px 0; padding: 12px 14px; border-radius: 18px; background: var(--hover); font-size: 14px; line-height: 1.3; text-decoration: none; transition: background .2s; } .les__hint span { flex: 1; text-wrap: balance; } .les__hint svg { flex: none; } .les__hint svg:last-child { transition: transform .35s var(--ease); } .les__hint:hover { background: var(--lumina); } .les__hint:hover svg:last-child { transform: translateX(4px); }
+.les__note { margin: 4px 0 6px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--ink-2); }
+@media (prefers-reduced-motion: reduce) { .les *, .les::before, .les::after { transition: none !important; animation: none !important; } }
 
 /* ---------- panoul de la final ---------- */
 .side { grid-area: side; align-self: start; } .side--end { margin-top: 16px; padding: 10px; border-radius: var(--r-panel); }
@@ -33,8 +41,8 @@
 .side__acts { display: grid; gap: 8px; padding: 18px 12px 8px; } .side__acts p { font-size: 15px; line-height: 1.5; color: var(--ink-2); } .side__acts p:first-child { margin-bottom: 8px; } .side__acts .btn { justify-content: space-between; min-height: 52px; font-size: 16px; } .side__acts .btn--soft { background: var(--hover); }
 
 /* ---------- modulele: rândul stă peste casă, dar lasă mouse-ul să treacă prin locurile goale ---------- */
-.mods { --h: 140px; grid-area: 1 / 1 / -1 / -1; align-self: end; display: flex; align-items: flex-end; gap: 8px; pointer-events: none; z-index: 2; } .mods li { position: relative; flex: 1 1 0; perspective: 900px; transition: flex .5s var(--ease); } .mods li > :not(.mod__tip) { pointer-events: auto; }
-.mods .is-open { flex: 0 0 372px; perspective: 1400px; display: flex; justify-content: center; } .mods .les { flex: none; width: 372px; }
+.mods { --h: 140px; grid-area: 1 / 1 / -1 / -1; align-self: end; display: flex; align-items: flex-end; gap: 8px; pointer-events: none; z-index: 2; } .mods li { position: relative; flex: 1 1 0; perspective: 900px; } .mods li > :not(.mod__tip) { pointer-events: auto; }
+.mods .is-open { flex: 0 0 372px; } .mods .les { width: 372px; } .mods .les__in { width: 372px; }
 .track .mod { position: relative; isolation: isolate; overflow: hidden; width: 100%; height: var(--h); padding: 14px 12px 13px; border-radius: var(--r-card); display: grid; grid-template: 'n dot' auto 't t' 1fr 'bar bar' auto / 1fr auto; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--up, 0px)) scale(var(--sc, 1)); } .track .mod:active { --sc: .97; transition-duration: .12s; }
 .mod { transition: transform .5s var(--ease), box-shadow .4s, background-color .35s; }
 .mod__n { grid-area: n; font-size: 32px; font-weight: 250; line-height: 1; letter-spacing: -.05em; }
@@ -42,6 +50,7 @@
 .mod__t { grid-area: t; align-self: end; font-size: 13.5px; font-weight: 500; line-height: 1.25; } .mod .bar { grid-area: bar; margin-top: 10px; }
 .mod__tip { position: absolute; left: 0; bottom: calc(100% + 16px); width: 212px; padding: 12px 16px; border-radius: var(--r-card); background: color-mix(in srgb, var(--card) 88%, transparent); opacity: 0; visibility: hidden; translate: 0 6px; transition: opacity .2s, translate .35s var(--ease), visibility 0s .2s; } .mod__tip--end { left: auto; right: 0; } .mod__tip b { display: block; margin: 2px 0 3px; font-size: 15px; font-weight: 500; line-height: 1.3; text-wrap: balance; } .mod__tip small { display: block; font-size: 13px; line-height: 1.35; color: var(--mute); }
 .mods li:has(> .mod:focus-visible) > .mod__tip { opacity: 1; visibility: visible; translate: none; transition-delay: 0s; }
+.mods:has([data-ghost]) .mod__tip { display: none; } /* cât se mișcă rândul, sub cursor trec și alte carduri */
 /* hover-ul se ia de pe locul cardului, nu de pe card, ca ridicarea să nu-l scoată de sub cursor */
 @media (hover: hover) {
   .mods li:hover { z-index: 1; } .mods li:hover > .lit::before { opacity: 1; } .mods li:hover > .mod:not([aria-pressed=true]) { --up: -6px; background-color: var(--card); box-shadow: var(--shadow-up); }
@@ -53,14 +62,14 @@
 /* laptop scund: totul mai strâns */
 @media (min-width: 1240px) and (max-height: 799px) {
   .track { --les-max: calc(100dvh - 148px); padding: 80px 28px 20px; } .track__me { gap: 6px; } .track__me h1 { font-size: 38px; } .track__me .num { font-size: 26px; } .mods { --h: 112px; } .track .mod { padding-block: 11px; } .mod__n { font-size: 27px; } .mod .bar { margin-top: 8px; }
-  .les__in { padding: 14px 20px 10px; } .les header .num { font-size: 40px; } .les__bar { margin-top: 9px; } .les__now { margin-top: 10px; padding-top: 10px; } .les__now h3 { margin-top: 6px; font-size: 24px; } .les__now > div { margin-top: 10px; } .les .btn.peekbtn { min-height: 46px; } .les__rest { margin-top: 10px; padding-top: 2px; } .les__row { padding: 9px 0; } :is(button, a).les__row { margin-block: 2px; padding-block: 7px; } .les__hint { margin-top: 3px; padding-block: 8px; } .side__end { padding-top: 34px; }
+  .les__in { padding: 14px 20px 10px; } .les__n { font-size: 40px; } .les__bar { margin-top: 9px; } .les__list { margin-top: 10px; } .les h3 { font-size: 24px; } .les__go { padding: 10px 0; } .les .btn.peekbtn { min-height: 46px; } .les__row { padding: 9px 0; } button.les__row::before { inset-block: 2px; } .les__hint { margin-top: 2px; padding-block: 8px; } .side__end { padding-top: 34px; }
 }
 
 /* tabletă culcată sau fereastră îngustă: modulele pe două rânduri de câte 5, cardul deschis în dreapta, lângă ele */
 @media (max-width: 1239px) {
   .top:has(~ .track) .pill { min-height: 44px; padding: 0 15px; }
   .track { --les-max: calc(100dvh - 290px); grid-template: 'me prog' auto '. side' minmax(0, 1fr) 'mods mods' auto / minmax(0, 1fr) 356px; } .track__me h1 { font-size: 44px; } .track__me { gap: 8px; }
-  .side { align-self: end; perspective: 1400px; } .side__end { padding-top: 40px; }
+  .side { align-self: end; } .side .les__in { animation: les-glow .35s ease-out; } .side__end { padding-top: 40px; }
   .mods { grid-area: mods; align-self: auto; margin-top: 16px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); pointer-events: auto; }
   .track .mod { --lift: -4px; height: 62px; padding: 0 14px; column-gap: 8px; grid-template: 'n . dot' 1fr 'n t dot' auto 'n bar dot' auto 'n . dot' 1fr / 30px minmax(0, 1fr) auto; } .mod__n { align-self: center; font-size: 26px; } .mod__ok, .mod__here { align-self: center; } .mod__here { margin: 0; } .mod__t { line-height: 1.15; } .mod .bar { margin-top: 6px; }
   /* galbenul se întinde din punctul apăsat (--cx, --cy) și se stinge lin când alegi alt modul */
@@ -68,11 +77,11 @@
   .mod[aria-pressed=true]::after { opacity: 1; clip-path: circle(150% at var(--cx, 50%) var(--cy, 100%)); transition: clip-path .7s var(--ease); }
   .mod[aria-pressed=true] { --line: rgba(21, 24, 26, .22); --good: #1f7a4d; --ember: #d23c00; color: #15181a; } .track .mod[aria-pressed=true] { --glow: #fff3b8; --lum: 80%; --up: var(--lift); box-shadow: var(--shadow-up); } .mod[aria-pressed=true] .mod__ok { color: #fff; }
 }
-@media (max-width: 1239px) and (max-height: 799px) { .track { --les-max: calc(100dvh - 258px); padding: 84px 28px 20px; } .track__me h1 { font-size: 36px; } .les__in { padding: 14px 20px 10px; } .les__now h3 { font-size: 24px; } .les__row { padding: 9px 0; } }
+@media (max-width: 1239px) and (max-height: 799px) { .track { --les-max: calc(100dvh - 258px); padding: 84px 28px 20px; } .track__me h1 { font-size: 36px; } .les__in { padding: 14px 20px 10px; } .les h3 { font-size: 24px; } .les__row { padding: 9px 0; } }
 /* tabletă în picioare: casa sus, cardul sub ea pe două coloane, modulele jos */
 @media (max-width: 1239px) and (orientation: portrait) {
   .track { --les-max: none; min-height: 900px; grid-template: 'me prog' auto '. .' minmax(0, 1fr) 'side side' auto 'mods mods' auto / minmax(0, 1fr) auto; }
-  .les__in { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; } .les__rest { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; justify-content: space-between; }
+  .les__in { display: grid; grid-template: 'main list' 1fr 'foot list' auto / 1fr 1.25fr; column-gap: 32px; } .les__list { grid-area: list; margin: -8px 0 0; } .les__list li:first-child { border-color: transparent; } .les__hint, .les__note { grid-area: foot; }
   .side--end { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; } .side__end { display: flex; align-items: flex-end; }
   .track .mod { height: 102px; padding: 12px 13px; grid-template: 'n dot' auto 't t' 1fr 'bar bar' auto / 1fr auto; } .mod__n { align-self: start; font-size: 30px; } .mod__ok, .mod__here { align-self: start; } .mod__t { font-size: 14px; } .mod .bar { margin-top: 8px; }
 }
