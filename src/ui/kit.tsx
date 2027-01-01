@@ -11,17 +11,18 @@ type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { ref?: Ref<HTMLButton
 export const Button = ({ kind = 'solid', className, ...p }: BtnProps) => <button type="button" className={cx('btn', `btn--${kind}`, className)} {...p} />
 export const LinkButton = ({ kind = 'solid', href, children, className }: { kind?: BtnProps['kind']; href: string; children: ReactNode; className?: string }) => <a className={cx('btn', `btn--${kind}`, className)} href={href}>{children}</a>
 /** Butonul principal al unui ecran. Enter îl apasă; la hover se deschide și arată, cuvânt cu cuvânt, ce urmează (`peek`). */
-export function PeekButton({ label, peek, joined, arrow = true, enter = true, disabled, onClick }: { label: string; peek?: string; /** `peek` continuă propoziția din etichetă */ joined?: boolean; arrow?: boolean; /** Enter îl apasă de oriunde de pe ecran */ enter?: boolean; disabled?: boolean; onClick: () => void }) {
-  const ref = useRef<HTMLButtonElement>(null), words = peek?.split(' ') ?? []
+export function PeekButton({ label, peek, joined, arrow = true, enter = true, disabled, href, onClick }: { label: string; peek?: string; /** `peek` continuă propoziția din etichetă */ joined?: boolean; arrow?: boolean; /** Enter îl apasă de oriunde de pe ecran */ enter?: boolean; disabled?: boolean; /** cu `href` e un link */ href?: string; onClick?: () => void }) {
+  const ref = useRef<HTMLButtonElement & HTMLAnchorElement>(null), words = peek?.split(' ') ?? []
   useEffect(() => {
     if (!enter) return
     const f = (e: KeyboardEvent) => { if (e.key === 'Enter' && !(e.target as HTMLElement).closest('button, a, summary')) { e.preventDefault(); ref.current?.click() } }
     addEventListener('keydown', f); return () => removeEventListener('keydown', f)
   }, [enter])
-  return <Button ref={ref} className={`peekbtn ${joined ? 'peekbtn--joined' : ''}`} onClick={onClick} disabled={disabled}><span>{label}</span>
+  const look = cx('peekbtn', joined && 'peekbtn--joined'), body = <><span>{label}</span>
     {/* la textele lungi pauza dintre cuvinte scade, ca totul să se așeze la fel de repede */}
     {!!words.length && <span className="peek" style={{ '--gap': `${Math.round(Math.min(100, 320 / words.length))}ms` } as CSSProperties}><span>{words.map((w, i) => <span key={i}> <span className="peek__w" style={{ '--w': i } as CSSProperties}>{w}</span></span>)}</span></span>}
-    {arrow && <ArrowRight size={17} weight="bold" />}</Button>
+    {arrow && <ArrowRight size={17} weight="bold" />}</>
+  return href ? <a ref={ref} className={cx('btn btn--solid', look)} href={href}>{body}</a> : <Button ref={ref} className={look} onClick={onClick} disabled={disabled}>{body}</Button>
 }
 /** Buton rotund; `label` e obligatoriu, fiindcă nu are text. */
 export const IconButton = ({ label, badge, clear, className, children, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string; badge?: number; clear?: boolean }) =>
