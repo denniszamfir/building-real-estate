@@ -72,7 +72,6 @@ function Modul({ id, next, onClose }: { id: ModuleId; next?: Lesson; onClose?: (
     })}</ol>
     {/* cât timp nu se poate cumpăra, nu promitem că se deschid acum */}
     {!!locked.length && !paid && <a className="les__hint" data-late href={href('preturi')}><LockSimpleOpen size={19} aria-hidden /><span>{PLATA ? `Deblochezi ${locked.length === 1 ? 'lecția' : 'lecțiile'}\u00a0${nos} cu varianta completă.` : `${locked.length === 1 ? 'Lecția' : 'Lecțiile'}\u00a0${nos} ${locked.length === 1 ? 'vine' : 'vin'} în curând, în varianta completă.`}</span><ArrowRight size={17} weight="bold" aria-hidden /></a>}
-    {paid && <p className="les__note xs" data-late>Testezi varianta plătită. Doar tu o vezi, în fila asta, și lecțiile ei nu se salvează la progres.</p>}
   </div></article>
 }
 

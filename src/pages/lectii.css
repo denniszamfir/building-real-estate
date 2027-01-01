@@ -32,7 +32,6 @@ button.les__row::before { content: ''; position: absolute; inset: 3px -12px; z-i
 .les__ok, .mod__ok { display: grid; place-items: center; border-radius: 50%; background: var(--good); color: var(--card); }
 .les__ring { border-radius: 50%; background: conic-gradient(var(--ember) var(--p, 0%), color-mix(in srgb, var(--ink) 22%, transparent) 0); mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px)); }
 .les__hint { display: flex; align-items: center; gap: 12px; margin: 4px -8px 0; padding: 12px 14px; border-radius: 18px; background: var(--hover); font-size: 14px; line-height: 1.3; text-decoration: none; transition: background .2s; } .les__hint span { flex: 1; text-wrap: balance; } .les__hint svg { flex: none; } .les__hint svg:last-child { transition: transform .35s var(--ease); } .les__hint:hover { background: var(--lumina); } .les__hint:hover svg:last-child { transform: translateX(4px); }
-.les__note { margin: 4px 0 6px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--ink-2); }
 @media (prefers-reduced-motion: reduce) { .les *, .les::before, .les::after { transition: none !important; animation: none !important; } }
 
 /* ---------- panoul de la final ---------- */
@@ -81,7 +80,7 @@ button.les__row::before { content: ''; position: absolute; inset: 3px -12px; z-i
 /* tabletă în picioare: casa sus, cardul sub ea pe două coloane, modulele jos */
 @media (max-width: 1239px) and (orientation: portrait) {
   .track { --les-max: none; min-height: 900px; grid-template: 'me prog' auto '. .' minmax(0, 1fr) 'side side' auto 'mods mods' auto / minmax(0, 1fr) auto; }
-  .les__in { display: grid; grid-template: 'main list' 1fr 'foot list' auto / 1fr 1.25fr; column-gap: 32px; } .les__list { grid-area: list; margin: -8px 0 0; } .les__list li:first-child { border-color: transparent; } .les__hint, .les__note { grid-area: foot; }
+  .les__in { display: grid; grid-template: 'main list' 1fr 'foot list' auto / 1fr 1.25fr; column-gap: 32px; } .les__list { grid-area: list; margin: -8px 0 0; } .les__list li:first-child { border-color: transparent; } .les__hint { grid-area: foot; }
   .side--end { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; } .side__end { display: flex; align-items: flex-end; }
   .track .mod { height: 102px; padding: 12px 13px; grid-template: 'n dot' auto 't t' 1fr 'bar bar' auto / 1fr auto; } .mod__n { align-self: start; font-size: 30px; } .mod__ok, .mod__here { align-self: start; } .mod__t { font-size: 14px; } .mod .bar { margin-top: 8px; }
 }
