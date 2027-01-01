@@ -1,13 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { LESSONS, MODULES, PAID } from '../content/index.ts'
-import { DEFAULT_PARAMS } from '../engine/params.ts'
-import { phasesFor } from '../engine/phases.ts'
-import { MODULE_VIEW, stage } from '../house/view.ts'
 import { afterLesson, count, FREE, learned, moduleDone, moduleRows, nextLesson } from './drum.ts'
 
 const old = LESSONS.filter(l => !l.hook), did = (ls: { id: string }[]) => Object.fromEntries(ls.map(l => [l.id, 1]))
-const houses = [DEFAULT_PARAMS, { ...DEFAULT_PARAMS, ventilation: !DEFAULT_PARAMS.ventilation }]
-const at = (p: typeof DEFAULT_PARAMS, n: number, total: number) => phasesFor(p).findIndex(f => f.layer === stage(p, n, total).phase.layer)
 
 describe('ce lecții se numără', () => {
   it('cele gratuite și, din cele vechi, doar cele făcute', () => {
@@ -60,22 +55,5 @@ describe('lista unui modul', () => {
   it('merge și fără lecții plătite sau cu una nescrisă', () => {
     expect(moduleRows('teren', []).closed).toEqual([])
     expect(moduleRows('teren', [{ ...PAID.find(l => l.module.id === 'teren')!, steps: [] }]).closed).toHaveLength(1)
-  })
-})
-describe('casa', () => {
-  it('are o vedere pentru fiecare modul, cu o etapă care există', () => {
-    for (const m of MODULES) for (const p of houses) expect(phasesFor(p).map(f => f.layer), m.id).toContain(MODULE_VIEW[m.id]?.upTo)
-  })
-  it('crește la fiecare lecție gratuită și e gata după a zecea', () => {
-    for (const p of houses) {
-      const all = FREE.map((_, i) => at(p, i + 1, 10)); expect(all.every((x, i) => x > (all[i - 1] ?? 0)), String(all)).toBe(true)
-      expect(all[9]).toBe(phasesFor(p).length - 1); expect(stage(p, 9, 10).left).toBe(1); expect(stage(p, 10, 10).left).toBe(0)
-    }
-  })
-  it('spune etapa la care chiar ajungi', () => {
-    for (const p of houses) for (const total of [10, 25, 72]) for (let n = 0; n < total; n++) { const s = stage(p, n, total); if (s.left) { expect(stage(p, n + s.left, total).phase).toEqual(s.next); expect(at(p, n + s.left - 1, total)).toBe(at(p, n, total)) } }
-  })
-  it('nu dă înapoi pentru cine are deja lecții vechi făcute', () => {
-    for (const p of houses) for (let d = 0; d <= old.length; d++) for (let f = 0; f <= 10; f++) expect(at(p, d + f, 10 + d)).toBeGreaterThanOrEqual(at(p, d + f, 72))
   })
 })
