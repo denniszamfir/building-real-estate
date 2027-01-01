@@ -22,17 +22,19 @@ export const press = (e: MouseEvent<HTMLElement>) => {
 }
 
 let mouse: [number, number] | null = null
-/** Cardul urmărește mouse-ul pe tot ecranul, cu o mică întârziere. Ținta vine din locul de pe ecran, nu de pe card, deci marginea lui nu e un prag. */
-export function follow(el: HTMLElement) {
+/** Cardul urmărește mouse-ul pe tot ecranul, cu o mică întârziere. Ținta vine din locul de pe ecran, nu de pe card, deci marginea lui nu e un prag. `flat`: se mișcă doar lumina, pornind din locul dat (parte din lățime și înălțime). Cardurile cu text mic nu se înclină: literele s-ar redesena la fiecare cadru și ar clipi. */
+export function follow(el: HTMLElement, flat?: [number, number]) {
   let raf = 0, last = 0, x = 0, y = 0, light: [number, number] | null = null
   const step = (t: number) => {
     raf = 0
-    const k = 1 - Math.exp(-Math.min(50, last ? t - last : 16) / 130), still = !mouse || calm(), tx = still ? 0 : (.5 - mouse![1] / innerHeight) * 7, ty = still ? 0 : (mouse![0] / innerWidth - .5) * 9
+    const k = 1 - Math.exp(-Math.min(50, last ? t - last : 16) / 130), still = !mouse || !!flat || calm(), tx = still ? 0 : (.5 - mouse![1] / innerHeight) * 7, ty = still ? 0 : (mouse![0] / innerWidth - .5) * 9
     last = t; x += (tx - x) * k; y += (ty - y) * k
-    el.style.setProperty('--rx', `${x.toFixed(3)}deg`); el.style.setProperty('--ry', `${y.toFixed(3)}deg`); el.classList.toggle('is-live', !!mouse)
+    if (!flat) { el.style.setProperty('--rx', `${x.toFixed(3)}deg`); el.style.setProperty('--ry', `${y.toFixed(3)}deg`) }
+    el.classList.toggle('is-live', !!mouse)
     let far = 0
     if (mouse) {
       const r = el.getBoundingClientRect(), mx = mouse[0] - r.left, my = mouse[1] - r.top, q = calm() ? 1 : Math.min(1, k * 2)
+      if (flat) light ??= [flat[0] * r.width, flat[1] * r.height]
       light = light ? [light[0] + (mx - light[0]) * q, light[1] + (my - light[1]) * q] : [mx, my]; far = Math.hypot(mx - light[0], my - light[1])
       el.style.setProperty('--mx', `${light[0].toFixed(1)}px`); el.style.setProperty('--my', `${light[1].toFixed(1)}px`)
     }

@@ -20,10 +20,10 @@ export function afterLesson(lesson: Placed, done: Done): Placed | undefined {
   const todo = (l: Placed) => l.id !== lesson.id && !done[l.id]
   return FREE.slice(FREE.findIndex(l => l.id === lesson.id) + 1).find(todo) ?? FREE.find(todo)
 }
-/** Rândurile unui modul: cea gratuită, cele plătite (închise) și cele vechi, doar dacă le-ai făcut sau le-ai început. */
-export function moduleRows(id: ModuleId, done: Done, at: At, paid = PAID) {
+/** Lecțiile unui modul, în ordine: cea gratuită, apoi cele plătite. Cele vechi se deschid doar cu link. */
+export function moduleRows(id: ModuleId, paid = PAID) {
   const mine = (l: Placed) => l.module.id === id
-  return { free: FREE.filter(mine), closed: paid.filter(mine), old: LESSONS.filter(l => mine(l) && !l.hook && (done[l.id] || at[l.id])) }
+  return { free: FREE.filter(mine), closed: paid.filter(mine) }
 }
 /** Un modul e terminat când ai făcut toate lecțiile lui, și cele care acum sunt închise. */
-export function moduleDone(id: ModuleId, done: Done, paid = PAID) { const { free, closed } = moduleRows(id, done, {}, paid); return [...free, ...closed].every(l => done[l.id]) }
+export function moduleDone(id: ModuleId, done: Done, paid = PAID) { const { free, closed } = moduleRows(id, paid); return [...free, ...closed].every(l => done[l.id]) }

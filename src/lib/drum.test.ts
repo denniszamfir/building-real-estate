@@ -43,23 +43,23 @@ describe('următoarea lecție', () => {
 })
 describe('lista unui modul', () => {
   it('are 3-4 lecții: prima deschisă, restul închise', () => {
-    for (const m of MODULES) { const r = moduleRows(m.id, {}, {}); expect(r.free, m.id).toHaveLength(1); expect([2, 3], m.id).toContain(r.closed.length); expect(r.old, m.id).toEqual([]) }
-    expect(MODULES.flatMap(m => moduleRows(m.id, {}, {}).closed)).toHaveLength(PAID.length)
+    for (const m of MODULES) { const r = moduleRows(m.id); expect(r.free, m.id).toHaveLength(1); expect([2, 3], m.id).toContain(r.closed.length) }
+    expect(MODULES.flatMap(m => moduleRows(m.id).closed)).toHaveLength(PAID.length)
   })
   it('e terminat doar când sunt făcute toate lecțiile lui, nu doar cea gratuită', () => {
     for (const m of MODULES) {
-      const { free, closed } = moduleRows(m.id, {}, {})
+      const { free, closed } = moduleRows(m.id)
       expect(moduleDone(m.id, {}), m.id).toBe(false); expect(moduleDone(m.id, did(free)), m.id).toBe(false)
       expect(moduleDone(m.id, did([...free, ...closed.slice(1)])), m.id).toBe(false); expect(moduleDone(m.id, did([...free, ...closed])), m.id).toBe(true)
     }
   })
-  it('arată lecțiile vechi doar cui le-a făcut sau le-a început', () => {
-    const [a, b] = old, r = MODULES.flatMap(m => moduleRows(m.id, { [a.id]: 1 }, { [a.id]: 0, [b.id]: 2, [old[2].id]: 0 }).old)
-    expect(r.map(l => l.id)).toEqual([a.id, b.id])
+  it('nu are lecții vechi', () => {
+    const rows = MODULES.flatMap(m => { const { free, closed } = moduleRows(m.id); return [...free, ...closed].map(l => l.id) })
+    for (const l of old) expect(rows).not.toContain(l.id)
   })
   it('merge și fără lecții plătite sau cu una nescrisă', () => {
-    expect(moduleRows('teren', {}, {}, []).closed).toEqual([])
-    expect(moduleRows('teren', {}, {}, [{ ...PAID.find(l => l.module.id === 'teren')!, steps: [] }]).closed).toHaveLength(1)
+    expect(moduleRows('teren', []).closed).toEqual([])
+    expect(moduleRows('teren', [{ ...PAID.find(l => l.module.id === 'teren')!, steps: [] }]).closed).toHaveLength(1)
   })
 })
 describe('casa', () => {
