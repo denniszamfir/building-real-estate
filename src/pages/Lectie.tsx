@@ -5,7 +5,7 @@ import { isExercise, lessonById } from '../content/index.ts'
 import type { Step } from '../content/types.ts'
 import { LESSON_INSET } from '../house/frame.ts'
 import HouseScene from '../house/HouseScene.tsx'
-import { stage, viewFor } from '../house/view.ts'
+import { viewFor } from '../house/view.ts'
 import { Lab } from '../labs/index.tsx'
 import { afterLesson, count } from '../lib/drum.ts'
 import { usePlan } from '../lib/plan.ts'
@@ -15,16 +15,19 @@ import { calm } from '../lib/motion.ts'
 import { marks, textsOf } from '../lib/termeni.ts'
 import { Exercise, Foot } from '../ui/Exercise.tsx'
 import { Pic } from '../ui/desene/Pic.tsx'
+import { CASA } from '../ui/desene/macheta.tsx'
 import { Figure } from '../ui/Figure.tsx'
 import { Button, LinkButton, Rich } from '../ui/kit.tsx'
 import type { ExerciseStep } from '../ui/raspuns.ts'
 import { TermsCtx } from '../ui/Terms.tsx'
 import { nameOf, Timeline } from '../ui/Timeline.tsx'
 import { GoalCard } from './Goal.tsx'
+import { count as say } from './materiale/text.ts'
+import { GATA, SCENE } from './ilustratii.tsx'
 import './lectie.css'
 
 export default function Lectie({ id }: { id: string }) {
-  const lesson = lessonById(id), { params, at, done, bookmark, finish, answer } = useStore()
+  const lesson = lessonById(id), { at, done, bookmark, finish, answer } = useStore()
   const [i, setI] = useState(() => Math.min(at[id] ?? 0, lesson ? lesson.steps.length - 1 : 0)), [seen, setSeen] = useState(i), [score, setScore] = useState<Record<number, boolean>>({})
   // lecția se deschide cu scopul ei; dacă ai rămas la un pas de mai târziu, intri direct acolo
   const [intro, setIntro] = useState(i === 0)
@@ -49,7 +52,7 @@ export default function Lectie({ id }: { id: string }) {
   }
   const after = lesson.steps[i + 1], peek = after && nameOf(after), label = after ? 'Continuă' : 'Termină lecția'
   const next = () => { if (keep && i + 1 >= n) finish(id); setI(i + 1) }
-  const house = step?.type === 'house', dark = house && viewFor(step.layer) === 'raze'
+  const house = step?.type === 'house', dark = house ? viewFor(step.layer) === 'raze' : end && SCENE[lesson.module.id]?.house.view === 'raze'
   return <TermsCtx.Provider value={terms}><div className={`lesson ${dark ? 'raze' : ''}`}>
     <header className="lesson__top">
       <button className="icon" aria-label="Pasul anterior" title="Pasul anterior" disabled={intro} onClick={() => (i ? setI(i - 1) : morph(true))}><ArrowLeft size={19} /></button>
@@ -63,7 +66,7 @@ export default function Lectie({ id }: { id: string }) {
         {step && isExercise(step)
           ? <Exercise key={i} first={!i} step={step as ExerciseStep} onNext={next} nextLabel={label} peek={peek} onResult={ok => { setScore(s => (i in s ? s : { ...s, [i]: ok })); if (keep) answer(`${id}#${i}`, ok) }} />
           : step ? <><Show key={i} step={step} /><Foot key={`foot-${i}`} label={label} peek={step.type === 'lab' ? undefined : peek} onClick={next}>{step.type === 'lab' ? <span><b>Misiune.</b> <Rich text={step.mission} /></span> : null}</Foot></>
-            : <End lesson={lesson} score={score} done={done} params={params} />}
+            : <End lesson={lesson} score={score} done={done} />}
       </>}
     </main>
   </div></TermsCtx.Provider>
@@ -90,16 +93,16 @@ function Show({ step }: { step: Step }) {
   return step.figure ? <section className="lesson__two">{body}<div className="lesson__fig"><Figure fig={step.figure} /></div></section> : <section className="lesson__one">{body}</section>
 }
 
-function End({ lesson, score, done, params }: { lesson: NonNullable<ReturnType<typeof lessonById>>; score: Record<number, boolean>; done: Record<string, number>; params: ReturnType<typeof useStore.getState>['params'] }) {
-  const all = Object.values(score), good = all.filter(Boolean).length, after = afterLesson(lesson, done), { n, total } = count(done), st = stage(params, n, total), paid = usePlan(s => s.paid)
+function End({ lesson, score, done }: { lesson: NonNullable<ReturnType<typeof lessonById>>; score: Record<number, boolean>; done: Record<string, number> }) {
+  const all = Object.values(score), good = all.filter(Boolean).length, after = afterLesson(lesson, done), { n, total } = count(done), { alt, house } = SCENE[lesson.module.id] ?? GATA, paid = usePlan(s => s.paid)
   return <>
-    <div className="lesson__scene"><HouseScene params={params} upTo={st.phase.layer} view="exterior" pins={false} zoom={0.82} inset={{ left: 700, right: 20, top: 80, bottom: 80 }} /></div>
+    <div className="lesson__scene" role="img" aria-label={alt}><HouseScene params={CASA} {...house} pins={false} inset={{ left: 700, right: 20, top: 80, bottom: 80 }} /></div>
     <section className="lesson__end">
       <h1>Ai terminat lecția</h1>
       {!!all.length && <p>Ai răspuns bine din prima la {good} din {all.length} exerciții.</p>}
       <div className="card"><h2><BookmarkSimple size={20} weight="fill" />De ținut minte</h2><ul>{lesson.remember.map(r => <li key={r}><Rich text={r} /></li>)}</ul></div>
       {lesson.hook && <div className="card lesson__hook"><span className="small mute">{paid ? 'În lecțiile plătite' : 'În curând'}</span><p>{lesson.hook}</p>{!paid && <a className="small" href={href('preturi')}>Vezi ce primești</a>}</div>}
-      {!lesson.paid && <p><b>{n} din {total} lecții făcute.</b> {!st.left ? 'Casa ta e gata, până la ultimul fotoliu.' : `Casa ta a ajuns la etapa „${st.phase.name}”. Mai ${st.left === 1 ? 'e o lecție' : `sunt ${st.left} lecții`} până la „${st.next.name}”.`}</p>}
+      {!lesson.paid && <p>{n} din {say(total, 'lecție făcută', 'lecții făcute')}.</p>}
       <div className="lesson__acts">{after && <Button onClick={() => go('lectie', after.id)}>Următoarea: {after.title}</Button>}<LinkButton kind={after ? 'soft' : 'solid'} href={href('lectii')}>Toate lecțiile</LinkButton></div>
       <details className="small"><summary>Surse ({lesson.sources.length})</summary><ul>{lesson.sources.map(s => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.title}</a></li>)}</ul></details>
     </section>

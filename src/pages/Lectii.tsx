@@ -3,7 +3,6 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { isExercise, MODULES, PAID } from '../content/index.ts'
 import type { ModuleId } from '../content/types.ts'
 import HouseScene from '../house/HouseScene.tsx'
-import { MODULE_VIEW, stage } from '../house/view.ts'
 import { count, FREE, learned, moduleDone, moduleRows, nextLesson } from '../lib/drum.ts'
 import { usePlan } from '../lib/plan.ts'
 import { PLATA } from '../lib/plata.ts'
@@ -13,11 +12,13 @@ import { useStore } from '../lib/store.ts'
 import { IconButton, LinkButton, PeekButton } from '../ui/kit.tsx'
 import { follow, press, tilt, track, untilt } from '../ui/light.ts'
 import { LASTS, snapshot } from '../ui/morph.ts'
+import { CASA } from '../ui/desene/macheta.tsx'
 import { Progres } from '../ui/Progres.tsx'
+import { GATA, SCENE } from './ilustratii.tsx'
 import { list, count as say } from './materiale/text.ts'
 import './lectii.css'
 
-/** Locul casei, pe mărimi de ecran. Prima care se potrivește; aceleași praguri ca în lectii.css. `wide`: cardul modulului se deschide în rândul de jos. */
+/** Locul casei, pe mărimi de ecran. Prima care se potrivește; aceleași praguri ca în lectii.css. `wide`: cardul modulului se deschide în rândul de jos. `zoom`: doar pentru casa terminată, scenele modulelor au cadrul lor. */
 const ROOMS = [
   { q: '(min-width: 1240px) and (max-height: 799px)', wide: true, zoom: 0.95, inset: { left: 28, right: 28, top: 84, bottom: 130 } },
   { q: '(min-width: 1240px)', wide: true, zoom: 0.9, inset: { left: 28, right: 28, top: 90, bottom: 200 } },
@@ -31,7 +32,7 @@ function useRoom() {
   return { ...ROOMS[at.i], w: at.w }
 }
 /** Cât se dă casa la o parte din fața cardului deschis, ca parte din lățimea ecranului: la dreapta pentru modulele din stânga, apoi invers. */
-const aside = (i: number) => i < 2 ? 0.12 : i < 5 ? 0.17 : i < 6 ? 0.23 : i < 7 ? -0.14 : -0.08
+const ASIDE = [0.12, 0.12, 0.17, 0.2, 0.23, 0.23, -0.23, -0.17, -0.12, -0.08]
 /** Titlurile prea lungi pentru un card. */
 const SHORT: Partial<Record<ModuleId, string>> = { teren: 'Teren, acte, bani', incalzire: 'Încălzire și aer' }
 
@@ -76,15 +77,13 @@ function Modul({ id, next, onClose }: { id: ModuleId; next?: Lesson; onClose?: (
 }
 
 export default function Lectii({ onDark }: { onDark: (dark: boolean) => void }) {
-  const { params, done, at } = useStore(), { n, total } = count(done), { minutes } = learned(done)
-  const next = nextLesson(done, at), all = FREE.every(l => done[l.id]), st = stage(params, n, total), paid = usePlan(s => s.paid), { wide, zoom, inset, w } = useRoom()
+  const { done, at } = useStore(), { n, total } = count(done), { minutes } = learned(done)
+  const next = nextLesson(done, at), all = FREE.every(l => done[l.id]), paid = usePlan(s => s.paid), { wide, zoom, inset, w } = useRoom()
   const [open, setOpen] = useState<ModuleId | null>(all ? null : next?.module.id ?? null), moved = useRef<string | null>(null), row = useRef<HTMLOListElement>(null), play = useRef<(() => void) | null>(null)
   const i = MODULES.findIndex(m => m.id === open), [seen, setSeen] = useState(open)
   // altă vedere a casei ține pagina în loc o clipă, deci așteaptă să se termine deschiderea cardului
   useEffect(() => { const t = setTimeout(() => setSeen(open), wide && !calm() ? LASTS + 20 : 0); return () => clearTimeout(t) }, [open, wide])
-  const learnt = !!seen && moduleRows(seen).free.every(l => done[l.id])
-  // un modul terminat arată partea lui din casă; altfel casa e la etapa la care ai ajuns
-  const show = (learnt && MODULE_VIEW[seen]) || { upTo: st.phase.layer, view: 'exterior' as const, focus: undefined }, dark = show.view === 'raze'
+  const { alt, house } = (seen && SCENE[seen]) || GATA, dark = house.view === 'raze'
   useEffect(() => { onDark(dark) }, [dark, onDark])
   // cardul apăsat dispare când se deschide modulul, deci tastatura trece la titlul lui, iar la închidere înapoi pe card
   useEffect(() => { if (moved.current) document.getElementById(moved.current)?.focus({ preventScroll: true }); moved.current = null }, [open])
@@ -92,13 +91,13 @@ export default function Lectii({ onDark }: { onDark: (dark: boolean) => void }) 
   const turn = (id: ModuleId | null, focus: string | null) => { play.current = wide && row.current ? snapshot(row.current) : null; moved.current = focus; setOpen(id) }
   useLayoutEffect(() => { play.current?.(); play.current = null }, [open])
   const close = () => turn(null, `modul-${open}`)
-  const go = wide ? open ? aside(i) * 2 * w : -392 : 0, place = { ...inset, left: inset.left + Math.max(0, go), right: inset.right + Math.max(0, -go) }
+  const go = wide ? open ? ASIDE[i] * 2 * w : -392 : 0, place = { ...inset, left: inset.left + Math.max(0, go), right: inset.right + Math.max(0, -go) }
   const card = open && <Modul key={open} id={open} next={next} onClose={all ? close : undefined} />
 
   return <main className="track">
-    <div className="track__scene"><HouseScene params={params} upTo={show.upTo} view={show.view} focus={show.focus} pins={false} zoom={show.view === 'interior' ? zoom * 0.8 : zoom} inset={place} /></div>
+    <div className="track__scene" role="img" aria-label={alt}><HouseScene params={CASA} {...house} pins={false} zoom={zoom} inset={place} /></div>
     <section className="track__me">
-      <h1>Casa ta</h1>
+      <h1>Lecții</h1>
       <p><span className="num">{n}</span>din {say(total, 'lecție', 'lecții')}{minutes > 0 && `, ${say(minutes, 'minut învățat', 'minute învățate')}`}</p>
     </section>
     <ol ref={row} className="mods" aria-label="Module">{MODULES.map((x, k) => {
@@ -114,9 +113,9 @@ export default function Lectii({ onDark }: { onDark: (dark: boolean) => void }) 
       </button>{tip && <div className={`mod__tip glass ${(open ? k > i && k < 9 : k < 5) || k === 0 ? '' : 'mod__tip--end'}`} aria-hidden><small>Lecția 1</small><b>{l.title}</b><small>{done[l.id] ? 'Făcută' : at[l.id] ? `Pasul ${at[l.id] + 1} din ${l.steps.length}` : size(l)}</small></div>}</li>
     })}</ol>
     {open ? !wide && <aside className="side">{card}</aside> : <aside className="side side--end glass" aria-label="Toate lecțiile gratuite sunt făcute">
-      <div className="side__end warm"><h2>Casa e gata, până la ultimul fotoliu.</h2></div>
+      <div className="side__end warm"><h2>Ai făcut toate lecțiile gratuite.</h2></div>
       <div className="side__acts">
-        <p>Ai făcut toate lecțiile gratuite. Alege un modul de jos și vezi partea lui din casă.</p>
+        <p>Alege un modul de jos și vezi-i ilustrația.</p>
         {next && <LinkButton kind="soft" href={href('lectie', next.id)}>Continuă lecția începută<Play size={16} weight="fill" /></LinkButton>}
         <LinkButton href={href('casa')}>Plimbă-te prin casă<ArrowRight size={18} /></LinkButton>
         {!paid && <p className="mute">{PLATA ? `Încă ${say(PAID.length, 'lecție', 'lecții')} în varianta completă.` : `Alte ${say(PAID.length, 'lecție', 'lecții')} vin în curând.`} <a href={href('preturi')}>Vezi prețurile</a></p>}

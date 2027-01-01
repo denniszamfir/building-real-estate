@@ -44,6 +44,8 @@ export interface SceneProps {
   /** ce e colorat galben, respectiv ascuns: un strat („plansee”) sau o piesă din el („structura/centura”) */
   hot?: string[]
   hide?: string[]
+  /** piese tăiate fiecare de planul ei, ca să se vadă ce au dedesubt („izolatie/facade”); nu merge cu secțiunea și interiorul */
+  peel?: Record<string, THREE.Plane>
   /** cadru ales de lecție, în locul celui obișnuit */
   shot?: Shot
   /** semne puse pe casă: săgeți, fisuri, etichete */
@@ -69,7 +71,7 @@ const wipe = (gl: THREE.WebGLRenderer) => gl.clearStencil(), keep = () => {}
 /** Stratul de cameră al secțiunii: umbra de sub casă are camera ei și nu trebuie să vadă foile. */
 const CUTS = 1
 
-const LayerGroup = memo(function LayerGroup({ layer, parts, params, on, xray, lit, planes, both, pieces, apart, hot, turn, take }: { /** e etapa explicată acum: se construiește pe îndelete, de la început */ turn: boolean; take?: number; /** piesele galbene, despărțite prin virgulă */ hot: string; layer: HouseLayer; parts: Part[]; pieces: Piece[]; /** casa e desfăcută pe bucăți */ apart: boolean; params: HouseParams; on: boolean; xray: boolean; lit: boolean; planes: THREE.Plane[] | null; /** dispare doar ce taie ambele plane */ both: boolean }) {
+const LayerGroup = memo(function LayerGroup({ peel, layer, parts, params, on, xray, lit, planes, both, pieces, apart, hot, turn, take }: { peel?: SceneProps['peel']; /** e etapa explicată acum: se construiește pe îndelete, de la început */ turn: boolean; take?: number; /** piesele galbene, despărțite prin virgulă */ hot: string; layer: HouseLayer; parts: Part[]; pieces: Piece[]; /** casa e desfăcută pe bucăți */ apart: boolean; params: HouseParams; on: boolean; xray: boolean; lit: boolean; planes: THREE.Plane[] | null; /** dispare doar ce taie ambele plane */ both: boolean }) {
   const ref = useRef<THREE.Group>(null), capsRef = useRef<THREE.Group>(null), t = useRef(on ? 1 : 0), time = useMemo(() => ({ value: 1 }), []), was = useRef({ turn, take }), open = useRef(apart ? 1 : 0), invalidate = useThree(s => s.invalidate)
   const system = SYSTEMS.includes(layer)
   // cât se construiește, stratul e desenat cu materialele din `site`; la sfârșit se întorc cele obișnuite
@@ -79,12 +81,13 @@ const LayerGroup = memo(function LayerGroup({ layer, parts, params, on, xray, li
     const make = () => (xray ? (system ? glow(p.mat, lit) : ghost()) : sun ? sunny() : solid(p.mat, params)), site = moving(make(), time, core(p.mat)), shade = moving(new THREE.MeshDepthMaterial(), time)
     // un zid pe jumătate ridicat e deschis sus: se vede miezul lui, nu golul
     if (!xray && p.mat !== 'pane') { site.side = THREE.DoubleSide; site.shadowSide = THREE.BackSide }
+    const off = peel?.[p.key]; if (off && !planes) for (const x of [m, site]) { x.clippingPlanes = [off]; x.clipShadows = true; x.side = THREE.DoubleSide }
     if (!planes) return { m, site, shade, count: [], caps: [] }
     // fiecare plan umple doar partea lui: cu două plane, tăietura unuia se oprește la celălalt
     const counters = p.mat === 'pane' ? [] : [count(THREE.BackSide), count(THREE.FrontSide)], caps = p.mat === 'pane' ? [] : planes.map((_, i) => { const c = cut(p.mat, sun); c.clippingPlanes = planes.filter((_, j) => j !== i).map(q => q.clone().negate()); return c })
     for (const x of [m, site, ...counters]) { x.clippingPlanes = planes; x.clipIntersection = both }
     return { m, site, shade, count: counters, caps }
-  }), [parts, params.facade, params.interior, params.roof, params.cover, xray, lit, planes, both, system, hot])
+  }), [parts, params.facade, params.interior, params.roof, params.cover, xray, lit, planes, both, system, hot, peel])
   useEffect(() => () => mats.forEach(x => [x.m, x.site, x.shade, ...x.count, ...x.caps].forEach(m => m.dispose())), [mats])
   // întreaga casă are un singur corp de fiecare material; ca să se desfacă, fiecare bucată desenează doar partea ei din el
   const whole = xray || !!planes
@@ -256,7 +259,7 @@ function World(props: Omit<SceneProps, 'nav'> & { nav: Ref<Nav>; built: Built; s
   return <>
     <Rig nav={props.nav} built={built} view={view} level={level} vault={vault} west={(glassGable(params) || hasBalcony(params) || (params.stone && params.annex !== 'garaj')) && !props.fitPins} inset={inset} zoom={zoom} fit={props.fitPins ? shown : undefined} shot={props.shot} />
     <Studio far={built.outer.x + 8} />
-    {groups.map(([id, parts]) => <LayerGroup key={id} layer={parts[0].layer} parts={parts} params={params} on={visible(stepOf(parts[0]))} xray={xray} lit={!focus || !SYSTEMS.includes(focus) || focus === parts[0].layer} planes={planes} both={vault} pieces={built.pieces} apart={apart} hot={props.hot?.join() ?? ''} take={take} turn={focus === upTo && (id.startsWith('trasare') ? upTo === 'teren' : id.startsWith('capac') ? upTo === 'fundatie' : id.startsWith('teren') ? false : stepOf(parts[0]) === upTo)} />)}
+    {groups.map(([id, parts]) => <LayerGroup key={id} peel={parts.some(p => props.peel?.[p.key]) ? props.peel : undefined} layer={parts[0].layer} parts={parts} params={params} on={visible(stepOf(parts[0]))} xray={xray} lit={!focus || !SYSTEMS.includes(focus) || focus === parts[0].layer} planes={planes} both={vault} pieces={built.pieces} apart={apart} hot={props.hot?.join() ?? ''} take={take} turn={focus === upTo && (id.startsWith('trasare') ? upTo === 'teren' : id.startsWith('capac') ? upTo === 'fundatie' : id.startsWith('teren') ? false : stepOf(parts[0]) === upTo)} />)}
     {props.extra?.(built)}
     {!xray && <GroundShadow y={GROUND - 2.12} scale={60} far={6} blur={2.6} opacity={0.42} />}
     <PinTracker pins={shown} box={box} right={inset.right ?? 0} side={apart} />
