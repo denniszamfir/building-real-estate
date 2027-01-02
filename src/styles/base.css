@@ -67,9 +67,13 @@ input, select { font: inherit; color: inherit; }
 .plan, .side, .lab-side, .dic-end { --gri: color-mix(in srgb, var(--ink) 14%, var(--card)); }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 46px; padding: 0 22px; border-radius: 99px; font-size: 15.5px; font-weight: 500; white-space: nowrap; text-decoration: none; transition: background .18s, transform .18s var(--ease), box-shadow .18s; }
 .btn:active { transform: scale(.975); }
-/* butonul principal: portocaliul și negrul sunt un singur fundal care alunecă, așa nu rămâne o margine întunecată pe colțuri. --from: culoarea de la început */
-.btn--solid { color: var(--on-solid); } .btn--solid, .slide { background: linear-gradient(90deg, var(--ember) 0, var(--sun) 47%, var(--sun) 50%, var(--from, var(--solid)) 50%) 100% 0 / 210% 100% no-repeat; transition: background-position .55s var(--ease), color .25s, transform .35s var(--ease), box-shadow .4s, opacity .3s; }
-:is(.btn--solid, .slide):not(:disabled):is(:hover, :focus-visible), a:is(:hover, :focus-visible) .slide { color: #15181a; background-position: 0 0; box-shadow: 0 14px 26px -12px color-mix(in srgb, var(--ember) 80%, transparent); }
+/* butonul principal: negrul stă peste portocaliu și se retrage spre dreapta cu o margine moale (--moale, cât din lățime), care trece prin jar. --cald: 0 rece, 1 cald. --from: culoarea de la început */
+@property --cald { syntax: '<number>'; inherits: false; initial-value: 0; }
+.btn--solid { color: var(--on-solid); } .btn--solid, .slide {
+  --moale: 90%; --b: calc(var(--cald) * (100% + var(--moale))); --a: calc(var(--b) - var(--moale)); --rece: var(--from, var(--solid));
+  background: linear-gradient(100deg, transparent var(--a), color-mix(in srgb, var(--ember) 55%, transparent) calc(var(--a) + var(--moale) * .3), color-mix(in srgb, var(--ember) 82%, var(--rece)) calc(var(--a) + var(--moale) * .5), color-mix(in srgb, var(--ember) 38%, var(--rece)) calc(var(--a) + var(--moale) * .74), var(--rece) var(--b)), linear-gradient(90deg, var(--ember), var(--sun) 94%);
+  transition: --cald .7s cubic-bezier(.35, .3, .2, 1), color .1s .17s, transform .35s var(--ease), box-shadow .4s, opacity .3s; }
+:is(.btn--solid, .slide):not(:disabled):is(:hover, :focus-visible), a:is(:hover, :focus-visible) .slide { --cald: 1; color: #15181a; box-shadow: 0 14px 26px -12px color-mix(in srgb, var(--ember) 80%, transparent); }
 .btn--soft { background: var(--card); } .btn--soft:hover:not(:disabled) { background: var(--gri); }
 .btn--line { box-shadow: inset 0 0 0 1px var(--line); } .btn--line:hover:not(:disabled) { background: var(--hover); }
 .icon { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--card); transition: background .18s, color .18s; position: relative; }
